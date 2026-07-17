@@ -19,6 +19,8 @@ const BookSchema = new Schema(
   { timestamps: true }
 );
 
+BookSchema.index({ subjectId: 1 });
+
 const Book = models.Book || model("Book", BookSchema);
 
 export default Book;

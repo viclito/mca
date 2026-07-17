@@ -34,9 +34,12 @@ async function dbConnect() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      autoIndex: false, // Turn off auto-indexing to speed up connection initialization
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+      // Also apply globally to guarantee Mongoose respects it
+      mongoose.set("autoIndex", false);
       return mongoose.connection;
     });
   }

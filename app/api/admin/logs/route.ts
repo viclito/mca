@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Log from "@/lib/models/Log";
+import { withLogging } from "@/lib/api-helper";
 
-export async function GET(req: Request) {
+export const GET = withLogging(async function GET(req: Request) {
   try {
     const session = await auth();
 
@@ -44,6 +45,7 @@ export async function GET(req: Request) {
 
     const [logs, total] = await Promise.all([
       Log.find(query)
+        .select("level category message timestamp user details context")
         .sort({ timestamp: -1 })
         .skip(skip)
         .limit(limit)
@@ -65,4 +67,4 @@ export async function GET(req: Request) {
     console.error("Error fetching logs:", error);
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
-}
+});

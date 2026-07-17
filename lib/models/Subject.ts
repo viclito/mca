@@ -20,6 +20,8 @@ const SubjectSchema = new Schema(
   { timestamps: true }
 );
 
+SubjectSchema.index({ semesterId: 1 });
+
 const Subject = models.Subject || model("Subject", SubjectSchema);
 
 export default Subject;

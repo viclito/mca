@@ -24,6 +24,9 @@ const ContentSchema = new Schema(
   { timestamps: true }
 );
 
+ContentSchema.index({ unitId: 1, createdAt: -1 });
+ContentSchema.index({ createdAt: -1 });
+
 // Force delete model in development to enable schema changes to take effect
 if (process.env.NODE_ENV === "development" && models.Content) {
   delete models.Content;

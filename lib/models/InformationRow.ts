@@ -22,6 +22,8 @@ const InformationRowSchema = new Schema(
   { timestamps: true }
 );
 
+InformationRowSchema.index({ informationId: 1 });
+
 // Prevent duplicate model compilation in dev with Hot Reload
 if (process.env.NODE_ENV !== "production") {
   delete models.InformationRow;

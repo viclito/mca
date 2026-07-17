@@ -7,11 +7,12 @@ import Unit from "@/lib/models/Unit";
 import Subject from "@/lib/models/Subject";
 import Semester from "@/lib/models/Semester";
 import Degree from "@/lib/models/Degree";
+import { withLogging } from "@/lib/api-helper";
 
 // Ensure all models are loaded for populate to work
 const models = { Unit, Subject, Semester, Degree, Content };
 
-export async function GET(req: Request) {
+export const GET = withLogging(async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const unitId = searchParams.get("unitId");
@@ -50,16 +51,23 @@ export async function GET(req: Request) {
     }
 
     console.log('[Content API] Fetching content with query:', JSON.stringify(query));
-    const content = await Content.find(query).populate({
-        path: 'unitId',
-        populate: {
-             path: 'subjectId',
-             populate: {
-                 path: 'semesterId',
-                 populate: { path: 'degreeId' }
-             }
-        }
-    }).sort({ createdAt: -1 });
+    const content = await Content.find(query)
+        .select("title type url unitId createdAt")
+        .populate({
+            path: 'unitId',
+            select: 'name subjectId',
+            populate: {
+                 path: 'subjectId',
+                 select: 'name semesterId',
+                 populate: {
+                     path: 'semesterId',
+                     select: 'name degreeId',
+                     populate: { path: 'degreeId', select: 'name' }
+                 }
+            }
+        })
+        .sort({ createdAt: -1 })
+        .lean();
 
     console.log('[Content API] Successfully fetched', content.length, 'items');
     return NextResponse.json(content);
@@ -72,7 +80,7 @@ export async function GET(req: Request) {
       error: process.env.NODE_ENV === 'development' ? error.message : undefined 
     }, { status: 500 });
   }
-}
+});
 
 export async function POST(req: Request) {
   try {

@@ -116,7 +116,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <ListItem key={item.href} disablePadding sx={{ mb: 0.5 }}>
-                <Link href={item.href} style={{ textDecoration: "none", width: "100%" }} onClick={onLinkClick}>
+                <Link href={item.href} prefetch={false} style={{ textDecoration: "none", width: "100%" }} onClick={onLinkClick}>
                   <ListItemButton
                     selected={isActive}
                     sx={{
@@ -170,7 +170,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
 
       {/* Footer Account Links */}
       <Box sx={{ p: 2, spaceY: 1 }}>
-        <Link href="/admin/settings" style={{ textDecoration: "none" }} onClick={onLinkClick}>
+        <Link href="/admin/settings" prefetch={false} style={{ textDecoration: "none" }} onClick={onLinkClick}>
           <ListItemButton sx={{ borderRadius: 2, py: 0.75, px: 2, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
             <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
               <Settings className="h-4 w-4" />
@@ -184,7 +184,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
             />
           </ListItemButton>
         </Link>
-        <Link href="/about" style={{ textDecoration: "none" }} onClick={onLinkClick}>
+        <Link href="/about" prefetch={false} style={{ textDecoration: "none" }} onClick={onLinkClick}>
           <ListItemButton sx={{ borderRadius: 2, py: 0.75, px: 2, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
             <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
               <Info className="h-4 w-4" />

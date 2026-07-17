@@ -43,7 +43,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
     <div className="h-full flex flex-col bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       {/* Brand Header */}
       <div className="h-14 flex items-center px-6 border-b border-border/40">
-        <Link href="/" className="flex items-center gap-2.5 font-semibold text-lg tracking-tight">
+        <Link href="/" prefetch={false} className="flex items-center gap-2.5 font-semibold text-lg tracking-tight">
           <div className="h-8 w-8 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shadow-sm">
              <GraduationCap className="h-5 w-5" />
           </div>
@@ -55,7 +55,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
          {/* Main Navigation Group */}
          <div className="space-y-1">
              <h4 className="px-3 text-xs font-medium text-muted-foreground/70 uppercase tracking-widest mb-2">Platform</h4>
-             <Link href={`/${mainCourse.slug}`}>
+             <Link href={`/${mainCourse.slug}`} prefetch={false}>
                <div className={cn(
                    "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-200",
                    pathname === `/${mainCourse.slug}` 
@@ -71,7 +71,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
          {/* Tools Group */}
           <div className="space-y-1">
              <h4 className="px-3 text-xs font-medium text-muted-foreground/70 uppercase tracking-widest mb-2">Tools</h4>
-             <Link href="/student/forms">
+             <Link href="/student/forms" prefetch={false}>
                <div className={cn(
                    "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-200",
                    pathname.startsWith("/student/forms")
@@ -82,7 +82,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                   Forms & Surveys
                </div>
              </Link>
-             <Link href="/student/information">
+             <Link href="/student/information" prefetch={false}>
                <div className={cn(
                    "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-200",
                    pathname.startsWith("/student/information")
@@ -120,7 +120,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                                                             "flex-1 px-3 py-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 rounded-md transition-all duration-200 decoration-0 hover:no-underline",
                                                             isActiveSubject && "text-foreground font-semibold bg-muted/40"
                                                        )}>
-                                                          <Link href={`/${mainCourse.slug}/${sem.slug}/${sub.slug}`} className="flex-1 text-left flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
+                                                          <Link href={`/${mainCourse.slug}/${sem.slug}/${sub.slug}`} prefetch={false} className="flex-1 text-left flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
                                                                {sub.name}
                                                           </Link>
                                                           {(sub.units.length > 0) && (
@@ -136,7 +136,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                                                                     const unitHref = `/${mainCourse.slug}/${sem.slug}/${sub.slug}/unit/${unit.id}`; // using unit ID for URL
                                                                     const isUnitActive = pathname === unitHref;
                                                                     return (
-                                                                        <Link key={unit.id} href={unitHref}>
+                                                                        <Link key={unit.id} href={unitHref} prefetch={false}>
                                                                             <div className={cn(
                                                                                 "text-[12px] py-1.5 px-3 rounded-md transition-colors duration-200 flex items-center gap-2",
                                                                                 isUnitActive 
@@ -169,6 +169,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
              <div className="flex flex-col gap-3">
                  <Link 
                     href="/about"
+                    prefetch={false}
                     className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline"
                  >
                     <Info className="h-3.5 w-3.5" />
@@ -193,7 +194,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                      </div>
                  ) : (
                     <div className="space-y-4">
-                      <Link href="/student/login" className="block">
+                      <Link href="/student/login" prefetch={false} className="block">
                         <Button variant="default" className="w-full h-9 rounded-lg text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm hover:opacity-90">
                            <LogIn className="h-3.5 w-3.5 mr-2" />
                            Sign In

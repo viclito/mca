@@ -120,33 +120,28 @@ export default function Home() {
 
 
 
+  const { data: userProfile } = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: async () => {
+      const res = await fetch("/api/user/me");
+      if (!res.ok) throw new Error("Failed to fetch profile");
+      return res.json();
+    },
+    enabled: !!session?.user,
+  });
+
   useEffect(() => {
     const checkName = async () => {
         if (session?.user && (!session.user.name || session.user.name === "Student")) {
-            // Session says no name. Let's double check with the DB just in case session is stale.
-            try {
-                const res = await fetch("/api/user/me");
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data?.name && data?.name !== "Student") {
-                        console.log("data   :" ,data.name)
-                        // DB has name! Session is stale. Update it.
-                        await update({ name: data.name });
-                        return; // Don't show modal
-                    }
-                }
-            } catch (e) {
-                console.error("Failed to verify name", e);
+            if (userProfile?.name && userProfile?.name !== "Student") {
+                await update({ name: userProfile.name });
+                return;
             }
-            // If we get here, name is really missing.
             setShowNameModal(true);
         }
     };
-    
-    if (session?.user) {
-        checkName();
-    }
-  }, [session, update]);
+    checkName();
+  }, [session, userProfile, update]);
 
   const handleNameUpdate = async () => {
     if (!newName.trim()) return;

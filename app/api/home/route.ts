@@ -6,8 +6,9 @@ import Unit from "@/lib/models/Unit";
 import Subject from "@/lib/models/Subject";
 import Semester from "@/lib/models/Semester";
 import Degree from "@/lib/models/Degree";
+import { withLogging } from "@/lib/api-helper";
 
-export async function GET() {
+export const GET = withLogging(async function GET() {
   try {
     await dbConnect();
 
@@ -35,20 +36,26 @@ export async function GET() {
     // 2. Fetch Recent Content (last 6 items)
     // We need to populate all the way up to Degree to show context
     const recentContent = await Content.find({})
+      .select("title type url unitId createdAt")
       .sort({ createdAt: -1 })
       .limit(6)
       .populate({
         path: "unitId",
+        select: "name subjectId",
         populate: {
           path: "subjectId",
+          select: "name semesterId",
           populate: {
             path: "semesterId",
+            select: "name degreeId",
             populate: {
               path: "degreeId",
+              select: "name",
             },
           },
         },
-      });
+      })
+      .lean();
 
     return NextResponse.json({
       notifications,
@@ -58,4 +65,4 @@ export async function GET() {
     console.error("Error fetching home data:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
-}
+});

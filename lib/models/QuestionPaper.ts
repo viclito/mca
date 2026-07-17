@@ -23,6 +23,8 @@ const QuestionPaperSchema = new Schema(
   { timestamps: true }
 );
 
+QuestionPaperSchema.index({ subjectId: 1 });
+
 const QuestionPaper = models.QuestionPaper || model("QuestionPaper", QuestionPaperSchema);
 
 export default QuestionPaper;

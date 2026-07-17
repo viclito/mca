@@ -20,6 +20,8 @@ const UnitSchema = new Schema(
   { timestamps: true }
 );
 
+UnitSchema.index({ subjectId: 1 });
+
 const Unit = models.Unit || model("Unit", UnitSchema);
 
 export default Unit;

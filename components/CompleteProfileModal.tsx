@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 
 export default function CompleteProfileModal() {
@@ -28,38 +28,26 @@ export default function CompleteProfileModal() {
    const startYear = 2025;
    const batchOptions = [];
    const endYear = Math.max(currentYear + 1, 2028); 
- 
+
    for (let y = startYear; y <= endYear; y++) {
        batchOptions.push(`${y}-${y + 2}`);
    }
 
-  useEffect(() => {
-    // Only check for logged-in users who are NOT checking out/registering etc if needed
-    // But main criteria is: if they lack batch/degree/college
-    if (session?.user) {
-        // We need to fetch the FULL user profile because session might be stale or incomplete
-        // Or we rely on session. But session usually doesn't have custom fields unless we add them to callbacks.
-        // Let's assume we need to check if these fields are missing.
-        // Since we didn't add them to the session callback in auth.config.ts yet, we might need to fetch user status.
-        // OR better: Update auth.config.ts to include these fields in session to avoid extra fetch.
-        // For now, let's fetch the user profile to check.
-        fetchUserProfile();
-    }
-  }, [session, pathname]);
+  const { data: userProfile } = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: async () => {
+      const res = await fetch("/api/user/me");
+      if (!res.ok) throw new Error("Failed to fetch profile");
+      return res.json();
+    },
+    enabled: !!session?.user,
+  });
 
-  const fetchUserProfile = async () => {
-      try {
-          const res = await fetch("/api/user/me"); // We need an endpoint to get current user details
-          if(res.ok) {
-              const data = await res.json();
-              if (!data.batch || !data.degree || !data.college) {
-                  setIsOpen(true);
-              }
-          }
-      } catch (err) {
-          console.error(err);
-      }
-  };
+  useEffect(() => {
+    if (userProfile && (!userProfile.batch || !userProfile.degree || !userProfile.college)) {
+      setIsOpen(true);
+    }
+  }, [userProfile, pathname]);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {

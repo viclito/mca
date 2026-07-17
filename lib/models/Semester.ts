@@ -20,6 +20,8 @@ const SemesterSchema = new Schema(
   { timestamps: true }
 );
 
+SemesterSchema.index({ degreeId: 1 });
+
 const Semester = models.Semester || model("Semester", SemesterSchema);
 
 export default Semester;
