@@ -4,12 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -20,9 +14,10 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Trash, Pencil } from "lucide-react";
+import { Plus, Loader2, Tag, GraduationCap } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, useCreateSemester, useUpdateSemester, useDeleteSemester, Semester } from "@/hooks/admin/use-semesters";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function SemestersPage() {
   const [newSemesterName, setNewSemesterName] = useState("");
@@ -179,44 +174,29 @@ export default function SemestersPage() {
         </Sheet>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingSemesters ? (
             <p>Loading...</p>
         ) : semesters.length === 0 ? (
             <p className="text-muted-foreground col-span-full text-center py-10">No semesters found.</p>
         ) : (
-            semesters.map((sem) => (
-                <Card key={sem._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg">{sem.name}</CardTitle>
-                        <div className="flex items-center gap-1">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-blue-500"
-                                onClick={() => {
-                                    setEditingSemester(sem);
-                                    setEditName(sem.name);
-                                    setEditDegreeId(typeof sem.degreeId === 'string' ? sem.degreeId : sem.degreeId?._id || "");
-                                }}
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-red-500"
-                                onClick={() => handleDelete(sem._id)}
-                            >
-                                 <Trash className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-sm font-medium text-foreground/80 mb-2">{typeof sem.degreeId === 'object' ? sem.degreeId?.name : ''}</p>
-                        <p className="text-xs text-muted-foreground">Slug: {sem.slug}</p>
-                    </CardContent>
-                </Card>
+            semesters.map((sem, i) => (
+                <AdminItemCard
+                  key={sem._id}
+                  index={i}
+                  title={sem.name}
+                  badge={typeof sem.degreeId === 'object' ? sem.degreeId?.name : ''}
+                  onEdit={() => {
+                    setEditingSemester(sem);
+                    setEditName(sem.name);
+                    setEditDegreeId(typeof sem.degreeId === 'string' ? sem.degreeId : sem.degreeId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(sem._id)}
+                  metaRows={[
+                    { icon: GraduationCap, label: typeof sem.degreeId === 'object' ? sem.degreeId?.name : '', value: sem.name },
+                    { icon: Tag, label: "Slug", value: sem.slug },
+                  ]}
+                />
             ))
         )}
       </div>

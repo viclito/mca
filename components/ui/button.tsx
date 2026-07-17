@@ -1,56 +1,49 @@
+"use client"
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import { Button as MuiButton } from "@mui/material"
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+  size?: "default" | "sm" | "lg" | "icon";
+  asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+  ({ className, variant = "default", size = "default", asChild, ...props }, ref) => {
+    let muiVariant: "contained" | "outlined" | "text" = "contained";
+    let color: "primary" | "secondary" | "error" | "inherit" = "primary";
+    
+    if (variant === "outline") {
+      muiVariant = "outlined";
+    } else if (variant === "ghost" || variant === "link") {
+      muiVariant = "text";
+    } else if (variant === "destructive") {
+      color = "error";
+    } else if (variant === "secondary") {
+      color = "secondary";
+    }
+
+    const sizeStyles = 
+      size === "sm" ? { py: 0.5, px: 1.5, fontSize: "0.75rem", minWidth: "auto" } :
+      size === "lg" ? { py: 1.5, px: 3, fontSize: "1rem" } :
+      size === "icon" ? { p: 1, minWidth: "auto", borderRadius: "50%" } : {};
+
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
+      <MuiButton
+        ref={ref as any}
+        variant={muiVariant}
+        color={color}
+        className={className}
+        sx={{
+          textTransform: "none",
+          ...(variant === "link" && { textDecoration: "underline" }),
+          ...sizeStyles,
+        }}
+        {...(props as any)}
       />
     )
   }
 )
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button }

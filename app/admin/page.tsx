@@ -1,7 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GraduationCap, BookOpen, Users, FileVideo, Layers, LibraryBig, ArrowRight } from "lucide-react";
 import { PendingAdmins } from "@/components/PendingAdmins";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import connectDB from "@/lib/db";
 import Degree from "@/lib/models/Degree";
@@ -10,6 +8,17 @@ import Content from "@/lib/models/Content";
 import Unit from "@/lib/models/Unit";
 import Semester from "@/lib/models/Semester";
 import User from "@/lib/models/User";
+import {
+  Box,
+  Card,
+  CardContent,
+  CardHeader,
+  Typography,
+  Grid,
+  Button,
+  Stack,
+  Avatar
+} from "@mui/material";
 
 async function getStats() {
     try {
@@ -43,7 +52,6 @@ async function getRecentActivity() {
     try {
         await connectDB();
         
-        // Fetch recent items from each collection
         const [degrees, semesters, subjects, units, contents] = await Promise.all([
             Degree.find().sort({ createdAt: -1 }).limit(2).lean(),
             Semester.find().sort({ createdAt: -1 }).limit(2).lean(),
@@ -52,16 +60,14 @@ async function getRecentActivity() {
             Content.find().sort({ createdAt: -1 }).limit(2).lean(),
         ]);
 
-        // Combine all activities
         const activities = [
-            ...degrees.map(item => ({ type: 'Degree', name: item.name, createdAt: item.createdAt, href: '/admin/degrees' })),
-            ...semesters.map(item => ({ type: 'Semester', name: item.name, createdAt: item.createdAt, href: '/admin/semesters' })),
-            ...subjects.map(item => ({ type: 'Subject', name: item.name, createdAt: item.createdAt, href: '/admin/subjects' })),
-            ...units.map(item => ({ type: 'Unit', name: item.name, createdAt: item.createdAt, href: '/admin/units' })),
-            ...contents.map(item => ({ type: 'Content', name: item.title, createdAt: item.createdAt, href: '/admin/content' })),
+            ...degrees.map((item: any) => ({ type: 'Degree', name: item.name, createdAt: item.createdAt, href: '/admin/degrees' })),
+            ...semesters.map((item: any) => ({ type: 'Semester', name: item.name, createdAt: item.createdAt, href: '/admin/semesters' })),
+            ...subjects.map((item: any) => ({ type: 'Subject', name: item.name, createdAt: item.createdAt, href: '/admin/subjects' })),
+            ...units.map((item: any) => ({ type: 'Unit', name: item.name, createdAt: item.createdAt, href: '/admin/units' })),
+            ...contents.map((item: any) => ({ type: 'Content', name: item.title, createdAt: item.createdAt, href: '/admin/content' })),
         ];
 
-        // Sort by creation date and take top 10
         return activities
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
             .slice(0, 10);
@@ -88,136 +94,170 @@ export default async function AdminDashboardPage() {
     getRecentActivity()
   ]);
 
+  const statItems = [
+    { title: "Total Degrees", value: stats.degrees, icon: GraduationCap, color: "primary.main", bg: "rgba(37, 99, 235, 0.1)" },
+    { title: "Active Subjects", value: stats.subjects, icon: BookOpen, color: "secondary.main", bg: "rgba(124, 58, 237, 0.1)" },
+    { title: "Content Items", value: stats.content, icon: FileVideo, color: "success.main", bg: "rgba(16, 185, 129, 0.1)" },
+    { title: "Admins", value: stats.admins, icon: Users, color: "warning.main", bg: "rgba(245, 158, 11, 0.1)" },
+  ];
+
   return (
-    <div className="space-y-4 md:space-y-8">
-      <div className="hidden md:block">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Dashboard</h2>
-        <p className="text-sm md:text-base text-muted-foreground">Overview of your educational content and platform stats.</p>
-      </div>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 3, md: 4 } }}>
+      {/* Title & Description */}
+      <Box sx={{ display: { xs: "none", md: "block" } }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, color: "text.primary", mb: 0.5 }}>
+          Dashboard
+        </Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          Overview of your educational content and platform stats.
+        </Typography>
+      </Box>
 
       {/* Pending Admin Approvals */}
       <PendingAdmins />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Degrees</CardTitle>
-            <GraduationCap className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.degrees}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Subjects</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.subjects}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Content Items</CardTitle>
-            <FileVideo className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.content}</div>
-          </CardContent>
-        </Card>
-        <Card>
-           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Admins</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-             <div className="text-2xl font-bold">{stats.admins}</div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
-            <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-                {recentActivity.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No recent activity.</p>
-                ) : (
-                    <div className="space-y-3">
-                        {recentActivity.map((activity, index) => {
-                            const IconComponent = 
-                                activity.type === 'Degree' ? GraduationCap :
-                                activity.type === 'Semester' ? LibraryBig :
-                                activity.type === 'Subject' ? BookOpen :
-                                activity.type === 'Unit' ? Layers :
-                                FileVideo;
-                            
-                            return (
-                                <Link 
-                                    key={index} 
-                                    href={activity.href}
-                                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors group"
-                                >
-                                    <div className="p-2 rounded-md bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                                        <IconComponent className="h-4 w-4" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium truncate">
-                                            {activity.type}: {activity.name}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {getRelativeTime(activity.createdAt)}
-                                        </p>
-                                    </div>
-                                    <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+      {/* Statistics Cards */}
+      <Grid container spacing={3}>
+        {statItems.map((item, index) => (
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={index}>
+            <Card sx={{ transition: "transform 0.2s, box-shadow 0.2s", "&:hover": { transform: "translateY(-4px)", boxShadow: "0 10px 25px -5px rgba(0,0,0,0.08)" } }}>
+              <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <Stack spacing={0.5}>
+                    <Typography variant="subtitle2" sx={{ color: "text.secondary", fontWeight: 600 }}>
+                      {item.title}
+                    </Typography>
+                    <Typography variant="h3" sx={{ fontWeight: 800, color: "text.primary" }}>
+                      {item.value}
+                    </Typography>
+                  </Stack>
+                  <Avatar sx={{ bgcolor: item.bg, color: item.color, width: 48, height: 48 }}>
+                    <item.icon className="h-6 w-6" />
+                  </Avatar>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Grid: Recent Activity & Quick Actions */}
+      <Grid container spacing={3}>
+        {/* Recent Activity */}
+        <Grid size={{ xs: 12, lg: 7 }}>
+          <Card>
+            <CardHeader 
+              title="Recent Activity" 
+              titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
+              sx={{ borderBottom: 1, borderColor: "divider", py: 2.5, px: 3 }}
+            />
+            <CardContent sx={{ p: 3 }}>
+              {recentActivity.length === 0 ? (
+                <Typography variant="body2" sx={{ color: "text.secondary", py: 4, textAlign: "center" }}>
+                  No recent activity.
+                </Typography>
+              ) : (
+                <Stack spacing={1.5}>
+                  {recentActivity.map((activity, index) => {
+                    const IconComponent = 
+                      activity.type === 'Degree' ? GraduationCap :
+                      activity.type === 'Semester' ? LibraryBig :
+                      activity.type === 'Subject' ? BookOpen :
+                      activity.type === 'Unit' ? Layers :
+                      FileVideo;
+                    
+                    return (
+                      <Link 
+                        key={index} 
+                        href={activity.href}
+                        style={{ textDecoration: "none", color: "inherit" }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 2,
+                            p: 2,
+                            borderRadius: 2,
+                            border: "1px solid",
+                            borderColor: "transparent",
+                            transition: "all 0.2s ease-in-out",
+                            "&:hover": {
+                              bgcolor: "action.hover",
+                              borderColor: "divider",
+                              "& .arrow-icon": { opacity: 1, transform: "translateX(0)" }
+                            }
+                          }}
+                        >
+                          <Avatar sx={{ bgcolor: "primary.lighter", color: "primary.main", width: 40, height: 40 }}>
+                            <IconComponent className="h-5 w-5" />
+                          </Avatar>
+                          <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography variant="subtitle2" noWrap sx={{ fontWeight: 700, color: "text.primary" }}>
+                              {activity.type}: {activity.name}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                              {getRelativeTime(activity.createdAt)}
+                            </Typography>
+                          </Box>
+                          <ArrowRight 
+                            className="arrow-icon h-4 w-4 text-primary" 
+                            style={{ 
+                              opacity: 0, 
+                              transform: "translateX(-4px)", 
+                              transition: "all 0.2s" 
+                            }} 
+                          />
+                        </Box>
+                      </Link>
+                    );
+                  })}
+                </Stack>
+              )}
             </CardContent>
-        </Card>
-        <Card className="col-span-3">
-             <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-                 <Link href="/admin/degrees" className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                        <GraduationCap className="mr-2 h-4 w-4" />
-                        Add New Degree
-                    </Button>
-                 </Link>
-                 <Link href="/admin/semesters" className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                        <LibraryBig className="mr-2 h-4 w-4" />
-                        Add New Semester
-                    </Button>
-                 </Link>
-                 <Link href="/admin/subjects" className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                        <BookOpen className="mr-2 h-4 w-4" />
-                        Add New Subject
-                    </Button>
-                 </Link>
-                 <Link href="/admin/units" className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                        <Layers className="mr-2 h-4 w-4" />
-                        Add New Unit
-                    </Button>
-                 </Link>
-                 <Link href="/admin/content" className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                        <FileVideo className="mr-2 h-4 w-4" />
-                        Add New Content
-                    </Button>
-                 </Link>
+          </Card>
+        </Grid>
+
+        {/* Quick Actions */}
+        <Grid size={{ xs: 12, lg: 5 }}>
+          <Card sx={{ height: "100%" }}>
+            <CardHeader 
+              title="Quick Actions" 
+              titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
+              sx={{ borderBottom: 1, borderColor: "divider", py: 2.5, px: 3 }}
+            />
+            <CardContent sx={{ p: 3 }}>
+              <Stack spacing={2}>
+                <Link href="/admin/degrees" style={{ textDecoration: "none", width: "100%" }}>
+                  <Button variant="outlined" fullWidth startIcon={<GraduationCap className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
+                    Add New Degree
+                  </Button>
+                </Link>
+                <Link href="/admin/semesters" style={{ textDecoration: "none", width: "100%" }}>
+                  <Button variant="outlined" fullWidth startIcon={<LibraryBig className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
+                    Add New Semester
+                  </Button>
+                </Link>
+                <Link href="/admin/subjects" style={{ textDecoration: "none", width: "100%" }}>
+                  <Button variant="outlined" fullWidth startIcon={<BookOpen className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
+                    Add New Subject
+                  </Button>
+                </Link>
+                <Link href="/admin/units" style={{ textDecoration: "none", width: "100%" }}>
+                  <Button variant="outlined" fullWidth startIcon={<Layers className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
+                    Add New Unit
+                  </Button>
+                </Link>
+                <Link href="/admin/content" style={{ textDecoration: "none", width: "100%" }}>
+                  <Button variant="outlined" fullWidth startIcon={<FileVideo className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
+                    Add New Content
+                  </Button>
+                </Link>
+              </Stack>
             </CardContent>
-        </Card>
-      </div>
-    </div>
+          </Card>
+        </Grid>
+      </Grid>
+    </Box>
   );
 }

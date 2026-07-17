@@ -20,12 +20,13 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Loader2, Filter, X, Tag, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, Trash, Pencil, Filter, X } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
 import { useSubjects, Subject } from "@/hooks/admin/use-subjects";
 import { useUnits, useCreateUnit, useUpdateUnit, useDeleteUnit, Unit } from "@/hooks/admin/use-units";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function UnitsPage() {
   // Create State
@@ -452,48 +453,31 @@ export default function UnitsPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingUnits ? (
             <p>Loading...</p>
         ) : units.length === 0 ? (
             <p className="text-muted-foreground col-span-full text-center py-10">No units found.</p>
         ) : (
-            units.map((unit) => (
-                <Card key={unit._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg">{unit.name}</CardTitle>
-                         <div className="flex items-center gap-1">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-blue-500"
-                                onClick={() => {
-                                    setEditingUnit(unit);
-                                    setEditName(unit.name);
-                                    setEditDegreeId(unit.subjectId?.semesterId?.degreeId?._id || "");
-                                    setEditSemesterId(unit.subjectId?.semesterId?._id || "");
-                                    setEditSubjectId(unit.subjectId?._id || "");
-                                }}
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-red-500"
-                                onClick={() => handleDelete(unit._id)}
-                            >
-                                 <Trash className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <div className="text-sm text-foreground/80 mb-1">
-                             {unit.subjectId?.name}
-                         </div>
-                        <p className="text-xs text-muted-foreground">Slug: {unit.slug}</p>
-                    </CardContent>
-                </Card>
+            units.map((unit, i) => (
+                <AdminItemCard
+                  key={unit._id}
+                  index={i}
+                  title={unit.name}
+                  badge={unit.subjectId?.name}
+                  onEdit={() => {
+                    setEditingUnit(unit);
+                    setEditName(unit.name);
+                    setEditDegreeId(unit.subjectId?.semesterId?.degreeId?._id || "");
+                    setEditSemesterId(unit.subjectId?.semesterId?._id || "");
+                    setEditSubjectId(unit.subjectId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(unit._id)}
+                  metaRows={[
+                    { icon: BookOpen, label: "Subject", value: unit.subjectId?.name || "" },
+                    { icon: Tag, label: "Slug", value: unit.slug },
+                  ]}
+                />
             ))
         )}
       </div>

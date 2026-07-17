@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   try {
     const session = await auth();
 
-    if (!session || (session.user.role !== "admin" && session.user.role !== "super_admin")) {
+    if (!session || session.user.role !== "super_admin") {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
@@ -20,12 +20,8 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const search = searchParams.get("search");
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = {};
-
-    // Filter restricted logs for non-super_admins
-    if (session.user.role !== "super_admin") {
-        query.restricted = { $ne: true };
-    }
 
     if (level && level !== "ALL") {
       query.level = level;

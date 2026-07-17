@@ -4,12 +4,6 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -20,10 +14,11 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Trash, Pencil } from "lucide-react";
+import { Plus, Loader2, Tag, GraduationCap, Layers } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
 import { useSubjects, useCreateSubject, useUpdateSubject, useDeleteSubject, Subject } from "@/hooks/admin/use-subjects";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function SubjectsPage() {
   const [filteredSemesters, setFilteredSemesters] = useState<Semester[]>([]);
@@ -225,49 +220,37 @@ export default function SubjectsPage() {
         </Sheet>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingSubjects ? (
             <p>Loading...</p>
         ) : subjects.length === 0 ? (
             <p className="text-muted-foreground col-span-full text-center py-10">No subjects found.</p>
         ) : (
-            subjects.map((sub) => (
-                <Card key={sub._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg">{sub.name}</CardTitle>
-                         <div className="flex items-center gap-1">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-blue-500"
-                                onClick={() => {
-                                    setEditingSubject(sub);
-                                    setEditName(sub.name);
-                                    const semId = typeof sub.semesterId === 'string' ? sub.semesterId : sub.semesterId;
-                                    setEditDegreeId(typeof semId === 'object' && semId?.degreeId ? (typeof semId.degreeId === 'string' ? semId.degreeId : semId.degreeId._id) : "");
-                                    setEditSemesterId(typeof semId === 'string' ? semId : semId?._id || "");
-                                }}
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-red-500"
-                                onClick={() => handleDelete(sub._id)}
-                            >
-                                 <Trash className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <div className="text-sm text-foreground/80 mb-1">
-                             {typeof sub.semesterId === 'object' && sub.semesterId?.degreeId ? (typeof sub.semesterId.degreeId === 'object' ? sub.semesterId.degreeId.name : '') : ''} &gt; {typeof sub.semesterId === 'object' ? sub.semesterId?.name : ''}
-                         </div>
-                        <p className="text-xs text-muted-foreground">Slug: {sub.slug}</p>
-                    </CardContent>
-                </Card>
-            ))
+            subjects.map((sub, i) => {
+              const semObj = typeof sub.semesterId === 'object' ? sub.semesterId : null;
+              const degName = semObj?.degreeId ? (typeof semObj.degreeId === 'object' ? semObj.degreeId.name : '') : '';
+              const semName = semObj?.name || '';
+              return (
+                <AdminItemCard
+                  key={sub._id}
+                  index={i}
+                  title={sub.name}
+                  badge={semObj?.name || ''}
+                  onEdit={() => {
+                    setEditingSubject(sub);
+                    setEditName(sub.name);
+                    const semId = typeof sub.semesterId === 'string' ? sub.semesterId : sub.semesterId;
+                    setEditDegreeId(typeof semId === 'object' && semId?.degreeId ? (typeof semId.degreeId === 'string' ? semId.degreeId : semId.degreeId._id) : "");
+                    setEditSemesterId(typeof semId === 'string' ? semId : semId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(sub._id)}
+                  metaRows={[
+                    { icon: GraduationCap, label: semName, value: `${degName} > ${semName}` },
+                    { icon: Tag, label: "Slug", value: sub.slug },
+                  ]}
+                />
+              );
+            })
         )}
       </div>
     </div>

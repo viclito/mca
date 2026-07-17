@@ -48,9 +48,19 @@ export async function POST(req: Request) {
       emailVerificationExpiry: verificationExpiry,
     });
 
-    // Send verification email
-    const requestUrl = new URL(req.url);
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || `${requestUrl.protocol}//${requestUrl.host}`;
+    // Send verification email — dynamically resolve baseUrl using environment variables and request headers
+    const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+    const forwardedHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const headerOrigin = req.headers.get("origin") || (forwardedHost ? `${forwardedProto}://${forwardedHost}` : null);
+
+    let baseUrl = 
+      process.env.NEXTAUTH_URL || 
+      process.env.NEXT_PUBLIC_APP_URL || 
+      headerOrigin || 
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) || 
+      "http://localhost:3000";
+
+    baseUrl = baseUrl.replace(/\/$/, "");
     const verificationLink = `${baseUrl}/api/auth/verify?token=${verificationToken}`;
 
     await transporter.sendMail({

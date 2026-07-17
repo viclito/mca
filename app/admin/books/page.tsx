@@ -20,12 +20,12 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, Trash, Pencil, Book as BookIcon, Filter, X } from "lucide-react";
+import { Plus, Loader2, Filter, X, Link as LinkIcon, BookOpen } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
 import { useSubjects, Subject } from "@/hooks/admin/use-subjects";
 import { useBooks, useCreateBook, useUpdateBook, useDeleteBook, Book } from "@/hooks/admin/use-books";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function BooksPage() {
   // Create State
@@ -285,31 +285,28 @@ export default function BooksPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingBooks ? <p>Loading...</p> : booksList.length === 0 ? <p className="text-muted-foreground col-span-full text-center py-10">No books found.</p> : (
-            booksList.map((b) => (
-                <Card key={b._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg line-clamp-1">{b.title}</CardTitle>
-                        <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-emerald-600" onClick={() => {
-                                setEditingBook(b);
-                                setEditTitle(b.title);
-                                setEditUrl(b.url);
-                                setEditDegreeId(b.subjectId?.semesterId?.degreeId?._id || "");
-                                setEditSemesterId(b.subjectId?.semesterId?._id || "");
-                                setEditSubjectId(b.subjectId?._id || "");
-                            }}><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-red-500" onClick={() => handleDelete(b._id)}><Trash className="h-4 w-4" /></Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-xs text-muted-foreground mb-1 break-all line-clamp-1">{b.url}</p>
-                         <div className="text-xs font-medium bg-muted px-2 py-1 rounded inline-block mt-2">
-                             {b.subjectId?.name}
-                         </div>
-                    </CardContent>
-                </Card>
+            booksList.map((b, i) => (
+                <AdminItemCard
+                  key={b._id}
+                  index={i}
+                  title={b.title}
+                  badge={b.subjectId?.name}
+                  onEdit={() => {
+                    setEditingBook(b);
+                    setEditTitle(b.title);
+                    setEditUrl(b.url);
+                    setEditDegreeId(b.subjectId?.semesterId?.degreeId?._id || "");
+                    setEditSemesterId(b.subjectId?.semesterId?._id || "");
+                    setEditSubjectId(b.subjectId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(b._id)}
+                  metaRows={[
+                    { icon: BookOpen, label: "Subject", value: b.subjectId?.name || "" },
+                    { icon: LinkIcon, label: "URL", value: b.url },
+                  ]}
+                />
             ))
         )}
       </div>

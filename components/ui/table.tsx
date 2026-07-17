@@ -1,113 +1,85 @@
 "use client"
-
 import * as React from "react"
+import {
+  Table as MuiTable,
+  TableBody as MuiTableBody,
+  TableCell as MuiTableCell,
+  TableContainer as MuiTableContainer,
+  TableFooter as MuiTableFooter,
+  TableHead as MuiTableHead,
+  TableRow as MuiTableRow,
+  Paper
+} from "@mui/material"
 
-import { cn } from "@/lib/utils"
+type TableProps = React.HTMLAttributes<HTMLTableElement>
+type SectionProps = React.HTMLAttributes<HTMLTableSectionElement>
+type RowProps = React.HTMLAttributes<HTMLTableRowElement>
+type HeadCellProps = React.ThHTMLAttributes<HTMLTableCellElement>
+type DataCellProps = React.TdHTMLAttributes<HTMLTableCellElement>
+type CaptionProps = React.HTMLAttributes<HTMLTableCaptionElement>
 
-const Table = React.forwardRef<
-  HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-))
+const Table = React.forwardRef<HTMLDivElement, TableProps>(
+  ({ className, ...props }, ref) => (
+    <MuiTableContainer component={Paper} elevation={0} ref={ref} sx={{ border: "1px solid rgba(226, 232, 240, 0.8)", borderRadius: 4, overflow: "hidden" }}>
+      <MuiTable className={className} {...(props as React.HTMLAttributes<HTMLTableElement>)} />
+    </MuiTableContainer>
+  )
+)
 Table.displayName = "Table"
 
-const TableHeader = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
-))
+const TableHeader = React.forwardRef<HTMLTableSectionElement, SectionProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableHead ref={ref as React.Ref<any>} className={className} {...(props as React.HTMLAttributes<HTMLTableSectionElement>)} />
+  )
+)
 TableHeader.displayName = "TableHeader"
 
-const TableBody = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <tbody
-    ref={ref}
-    className={cn("[&_tr:last-child]:border-0", className)}
-    {...props}
-  />
-))
+const TableBody = React.forwardRef<HTMLTableSectionElement, SectionProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableBody ref={ref as React.Ref<any>} className={className} {...(props as React.HTMLAttributes<HTMLTableSectionElement>)} />
+  )
+)
 TableBody.displayName = "TableBody"
 
-const TableFooter = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <tfoot
-    ref={ref}
-    className={cn(
-      "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
-      className
-    )}
-    {...props}
-  />
-))
+const TableFooter = React.forwardRef<HTMLTableSectionElement, SectionProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableFooter ref={ref as React.Ref<any>} className={className} {...(props as React.HTMLAttributes<HTMLTableSectionElement>)} />
+  )
+)
 TableFooter.displayName = "TableFooter"
 
-const TableRow = React.forwardRef<
-  HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
-  <tr
-    ref={ref}
-    className={cn(
-      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
-      className
-    )}
-    {...props}
-  />
-))
+const TableRow = React.forwardRef<HTMLTableRowElement, RowProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableRow ref={ref as React.Ref<any>} className={className} {...(props as React.HTMLAttributes<HTMLTableRowElement>)} />
+  )
+)
 TableRow.displayName = "TableRow"
 
-const TableHead = React.forwardRef<
-  HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <th
-    ref={ref}
-    className={cn(
-      "h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-      className
-    )}
-    {...props}
-  />
-))
+const TableHead = React.forwardRef<HTMLTableCellElement, HeadCellProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableCell ref={ref as React.Ref<any>} variant="head" className={className} {...(props as React.HTMLAttributes<HTMLTableCellElement>)} />
+  )
+)
 TableHead.displayName = "TableHead"
 
-const TableCell = React.forwardRef<
-  HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <td
-    ref={ref}
-    className={cn(
-      "p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-      className
-    )}
-    {...props}
-  />
-))
+const TableCell = React.forwardRef<HTMLTableCellElement, DataCellProps>(
+  ({ className, ...props }, ref) => (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <MuiTableCell ref={ref as React.Ref<any>} variant="body" className={className} {...(props as React.HTMLAttributes<HTMLTableCellElement>)} />
+  )
+)
 TableCell.displayName = "TableCell"
 
-const TableCaption = React.forwardRef<
-  HTMLTableCaptionElement,
-  React.HTMLAttributes<HTMLTableCaptionElement>
->(({ className, ...props }, ref) => (
-  <caption
-    ref={ref}
-    className={cn("mt-4 text-sm text-muted-foreground", className)}
-    {...props}
-  />
-))
+const TableCaption = React.forwardRef<HTMLTableCaptionElement, CaptionProps>(
+  ({ className, ...props }, ref) => (
+    <caption ref={ref} className={className} {...props} />
+  )
+)
 TableCaption.displayName = "TableCaption"
 
 export {

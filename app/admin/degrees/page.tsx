@@ -4,12 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -19,9 +13,10 @@ import {
   SheetFooter,
   SheetClose,
 } from "@/components/ui/sheet";
-import { Plus, Loader2, Trash, Pencil } from "lucide-react";
+import { Plus, Loader2, Tag, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { useDegrees, useCreateDegree, useUpdateDegree, useDeleteDegree, Degree } from "@/hooks/admin/use-degrees";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function DegreesPage() {
   const [newDegreeName, setNewDegreeName] = useState("");
@@ -157,7 +152,7 @@ export default function DegreesPage() {
         </Sheet>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <p>Loading...</p>
         ) : degrees.length === 0 ? (
@@ -165,43 +160,19 @@ export default function DegreesPage() {
             No degrees found.
           </p>
         ) : (
-          degrees.map((degree) => (
-            <Card key={degree._id}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="font-semibold text-lg">
-                  {degree.name}
-                </CardTitle>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-blue-500"
-                    onClick={() => {
-                      setEditingDegree(degree);
-                      setEditName(degree.name);
-                    }}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-red-500"
-                    onClick={() => handleDelete(degree._id)}
-                  >
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-xs text-muted-foreground">
-                  Slug: {degree.slug}
-                </p>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Added: {format(new Date(degree.createdAt), "PPP")}
-                </p>
-              </CardContent>
-            </Card>
+          degrees.map((degree, i) => (
+            <AdminItemCard
+              key={degree._id}
+              index={i}
+              title={degree.name}
+              badge="Degree"
+              onEdit={() => { setEditingDegree(degree); setEditName(degree.name); }}
+              onDelete={() => handleDelete(degree._id)}
+              metaRows={[
+                { icon: Tag, label: "Slug", value: degree.slug },
+                { icon: Calendar, label: "Added", value: format(new Date(degree.createdAt), "PPP") },
+              ]}
+            />
           ))
         )}
       </div>

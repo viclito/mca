@@ -20,13 +20,14 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Loader2, FileText, Video as VideoIcon, Filter, X, StickyNote, Layers, Link as LinkIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, Trash, Pencil, FileText, Video as VideoIcon, Filter, X, StickyNote } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
 import { useSubjects, Subject } from "@/hooks/admin/use-subjects";
 import { useUnits, Unit } from "@/hooks/admin/use-units";
 import { useContent, useCreateContent, useUpdateContent, useDeleteContent, Content } from "@/hooks/admin/use-content";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function ContentPage() {
   // Create State
@@ -563,55 +564,38 @@ export default function ContentPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingContent ? (
             <p>Loading...</p>
         ) : contentList.length === 0 ? (
             <p className="text-muted-foreground col-span-full text-center py-10">No content found.</p>
         ) : (
-            contentList.map((c) => (
-                <Card key={c._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg line-clamp-1">{c.title}</CardTitle>
-                        <div className="flex items-center gap-2">
-                            {c.type === "video" ? <VideoIcon className="h-4 w-4 text-blue-500" /> : c.type === "note" ? <StickyNote className="h-4 w-4 text-yellow-500" /> : <FileText className="h-4 w-4 text-red-500" />}
-                            <div className="flex items-center gap-1">
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="h-8 w-8 text-muted-foreground hover:text-blue-500"
-                                    onClick={() => {
-                                        setEditingContent(c);
-                                        setEditTitle(c.title);
-                                        setEditType(c.type);
-                                        setEditUrl(c.url);
-                                        setEditDegreeId(c.unitId?.subjectId?.semesterId?.degreeId?._id || "");
-                                        setEditSemesterId(c.unitId?.subjectId?.semesterId?._id || "");
-                                        setEditSubjectId(c.unitId?.subjectId?._id || "");
-                                        setEditUnitId(c.unitId?._id || "");
-                                    }}
-                                >
-                                    <Pencil className="h-4 w-4" />
-                                </Button>
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="h-8 w-8 text-muted-foreground hover:text-red-500"
-                                    onClick={() => handleDelete(c._id)}
-                                >
-                                    <Trash className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-xs text-muted-foreground mb-1 break-all line-clamp-1">{c.url}</p>
-                         <div className="text-xs font-medium bg-muted px-2 py-1 rounded inline-block mt-2">
-                             {c.unitId?.name}
-                         </div>
-                    </CardContent>
-                </Card>
-            ))
+            contentList.map((c, i) => {
+              const TypeIcon = c.type === "video" ? VideoIcon : c.type === "note" ? StickyNote : FileText;
+              return (
+                <AdminItemCard
+                  key={c._id}
+                  index={i}
+                  title={c.title}
+                  badge={c.type}
+                  onEdit={() => {
+                    setEditingContent(c);
+                    setEditTitle(c.title);
+                    setEditType(c.type);
+                    setEditUrl(c.url);
+                    setEditDegreeId(c.unitId?.subjectId?.semesterId?.degreeId?._id || "");
+                    setEditSemesterId(c.unitId?.subjectId?.semesterId?._id || "");
+                    setEditSubjectId(c.unitId?.subjectId?._id || "");
+                    setEditUnitId(c.unitId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(c._id)}
+                  metaRows={[
+                    { icon: Layers, label: "Unit", value: c.unitId?.name || "" },
+                    { icon: LinkIcon, label: "URL", value: c.url },
+                  ]}
+                />
+              );
+            })
         )}
       </div>
     </div>

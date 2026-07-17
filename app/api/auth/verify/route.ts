@@ -38,9 +38,19 @@ export async function GET(req: Request) {
     await user.save();
 
     // Redirect to the appropriate login page with a success message
-    // Use the request URL to determine the base URL if NEXT_PUBLIC_APP_URL is not set
-    const requestUrl = new URL(req.url);
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || `${requestUrl.protocol}//${requestUrl.host}`;
+    // Dynamically resolve baseUrl using environment variables and request headers
+    const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+    const forwardedHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const headerOrigin = req.headers.get("origin") || (forwardedHost ? `${forwardedProto}://${forwardedHost}` : null);
+
+    let baseUrl = 
+      process.env.NEXTAUTH_URL || 
+      process.env.NEXT_PUBLIC_APP_URL || 
+      headerOrigin || 
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) || 
+      "http://localhost:3000";
+
+    baseUrl = baseUrl.replace(/\/$/, "");
     const redirectPath = user.role === "student" ? "/student/login" : "/login";
     
     return NextResponse.redirect(`${baseUrl}${redirectPath}?verified=true`);

@@ -20,12 +20,12 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, Trash, Pencil, FileQuestion, Filter, X } from "lucide-react";
+import { Plus, Loader2, Filter, X, BookOpen, Link as LinkIcon, Calendar } from "lucide-react";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
 import { useSubjects, Subject } from "@/hooks/admin/use-subjects";
 import { useQuestionPapers, useCreateQuestionPaper, useUpdateQuestionPaper, useDeleteQuestionPaper, QuestionPaper } from "@/hooks/admin/use-question-papers";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function QuestionPapersPage() {
   // Create State
@@ -296,35 +296,30 @@ export default function QuestionPapersPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoadingPapers ? <p>Loading...</p> : papersList.length === 0 ? <p className="text-muted-foreground col-span-full text-center py-10">No question papers found.</p> : (
-            papersList.map((p) => (
-                <Card key={p._id}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="font-semibold text-lg line-clamp-1">{p.title}</CardTitle>
-                        <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-emerald-600" onClick={() => {
-                                setEditingPaper(p);
-                                setEditTitle(p.title);
-                                setEditYear(p.year);
-                                setEditLink(p.link);
-                                setEditDegreeId(p.subjectId?.semesterId?.degreeId?._id || "");
-                                setEditSemesterId(p.subjectId?.semesterId?._id || "");
-                                setEditSubjectId(p.subjectId?._id || "");
-                            }}><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-red-500" onClick={() => handleDelete(p._id)}><Trash className="h-4 w-4" /></Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-xs text-muted-foreground mb-1 break-all line-clamp-1">{p.link}</p>
-                         <div className="flex items-center gap-2 mt-2">
-                             <Badge variant="outline">{p.year}</Badge>
-                             <div className="text-xs font-medium bg-muted px-2 py-1 rounded inline-block">
-                                 {p.subjectId?.name}
-                             </div>
-                         </div>
-                    </CardContent>
-                </Card>
+            papersList.map((p, i) => (
+                <AdminItemCard
+                  key={p._id}
+                  index={i}
+                  title={p.title}
+                  badge={p.year}
+                  onEdit={() => {
+                    setEditingPaper(p);
+                    setEditTitle(p.title);
+                    setEditYear(p.year);
+                    setEditLink(p.link);
+                    setEditDegreeId(p.subjectId?.semesterId?.degreeId?._id || "");
+                    setEditSemesterId(p.subjectId?.semesterId?._id || "");
+                    setEditSubjectId(p.subjectId?._id || "");
+                  }}
+                  onDelete={() => handleDelete(p._id)}
+                  metaRows={[
+                    { icon: BookOpen, label: "Subject", value: p.subjectId?.name || "" },
+                    { icon: Calendar, label: "Year", value: p.year },
+                    { icon: LinkIcon, label: "Link", value: p.link },
+                  ]}
+                />
             ))
         )}
       </div>

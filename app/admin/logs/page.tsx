@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useSession } from "next-auth/react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -29,10 +30,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Search, AlertCircle, Info, AlertTriangle, Eye, RefreshCw, Shield, User, Settings, Lock } from "lucide-react";
 import { format } from "date-fns";
-import { cn } from "@/lib/utils";
 
 // Define Log Interface
 interface Log {
@@ -40,6 +40,7 @@ interface Log {
   level: "INFO" | "WARN" | "ERROR";
   message: string;
   category: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   details?: any;
   user?: {
     name: string;
@@ -65,6 +66,7 @@ interface LogResponse {
 }
 
 export default function LogsPage() {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -121,7 +123,47 @@ export default function LogsPage() {
     },
     // Refetch every 30 seconds to keep logs fresh
     refetchInterval: 30000, 
+    enabled: session?.user?.role === "super_admin",
   });
+
+  // Check authorization and session loading states
+  if (status === "loading") {
+    return (
+      <div className="flex h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground animate-pulse">Verifying authorization...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session || session.user.role !== "super_admin") {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-6">
+        <div className="relative">
+          <div className="absolute inset-0 bg-red-500/20 blur-2xl rounded-full scale-150 animate-pulse" />
+          <div className="relative bg-gradient-to-br from-red-500 to-rose-600 text-white p-6 rounded-2xl shadow-xl">
+            <Lock className="h-12 w-12 stroke-[2.5]" />
+          </div>
+        </div>
+        <div className="space-y-2 max-w-md">
+          <h3 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-red-600 to-rose-500 bg-clip-text text-transparent dark:from-red-400 dark:to-rose-300">
+            Access Denied
+          </h3>
+          <p className="text-muted-foreground font-medium">
+            You do not have the required permissions to view the system logs. This area is restricted to Super Administrators only.
+          </p>
+        </div>
+        <Button 
+          onClick={() => router.push("/admin")} 
+          className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white px-6 py-2 rounded-xl font-semibold shadow-lg shadow-red-500/20 hover:shadow-red-500/30 transition-all duration-300 hover:scale-[1.02]"
+        >
+          Return to Dashboard
+        </Button>
+      </div>
+    );
+  }
 
   const getLevelBadge = (level: string) => {
     switch (level) {
@@ -393,6 +435,7 @@ export default function LogsPage() {
                                       </TableRow>
                                   </TableHeader>
                                   <TableBody>
+                                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                                       {Object.entries(selectedLog.details.changes).map(([key, value]: [string, any]) => (
                                           <TableRow key={key}>
                                               <TableCell className="font-medium font-mono text-xs">{key}</TableCell>

@@ -42,7 +42,7 @@ export async function broadcastNotification(title: string, message: string | und
     }
 
     // Determine Base URL
-    let baseUrl = origin || process.env.NEXTAUTH_URL;
+    let baseUrl = origin || process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
     if (!baseUrl && process.env.VERCEL_URL) {
       baseUrl = `https://${process.env.VERCEL_URL}`;
     }
@@ -126,8 +126,8 @@ export async function broadcastInformation(title: string, description?: string, 
       return;
     }
 
-    // Determine Base URL: 1. Passed Origin, 2. NEXTAUTH_URL, 3. VERCEL_URL, 4. Localhost
-    let baseUrl = origin || process.env.NEXTAUTH_URL;
+    // Determine Base URL: 1. Passed Origin, 2. NEXTAUTH_URL, 3. NEXT_PUBLIC_APP_URL, 4. VERCEL_URL, 5. Localhost
+    let baseUrl = origin || process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
     if (!baseUrl && process.env.VERCEL_URL) {
       baseUrl = `https://${process.env.VERCEL_URL}`;
     }

@@ -7,9 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import {
   Sheet,
@@ -28,11 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Loader2, Trash, Pencil, Megaphone, CheckCircle, XCircle, CalendarClock } from "lucide-react";
+import { Plus, Loader2, Megaphone, CheckCircle, XCircle, CalendarClock, Bell, Link as LinkIcon, Trash } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { AdminItemCard } from "@/components/AdminItemCard";
 
 interface TimetableEntry {
   date: string;
@@ -538,47 +536,27 @@ export default function NotificationsPage() {
         </Sheet>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <p>Loading...</p>
         ) : notifications.length === 0 ? (
           <p className="text-muted-foreground col-span-full text-center py-10">No notifications found.</p>
         ) : (
-          notifications.map((n) => (
-            <Card key={n._id} className={cn(!n.active ? "opacity-60" : "", n.isMain ? "border-primary border-2" : "")}>
-              <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                <div className="space-y-1 pr-2">
-                  <CardTitle className="text-base font-semibold leading-tight line-clamp-1 flex items-center gap-2">
-                    {n.title}
-                    {n.isMain && <Megaphone className="h-4 w-4 text-primary animate-pulse" />}
-                  </CardTitle>
-                  <CardDescription className="text-xs capitalize flex items-center gap-1">
-                     {n.type} • {n.active ? <span className="text-green-600 flex items-center gap-0.5"><CheckCircle className="h-3 w-3"/> Active</span> : <span className="text-muted-foreground flex items-center gap-0.5"><XCircle className="h-3 w-3"/> Inactive</span>}
-                  </CardDescription>
-                </div>
-                <div className="flex gap-1 shrink-0">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-blue-500" onClick={() => openEdit(n)}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-red-500" onClick={() => handleDelete(n._id)}>
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground line-clamp-3 mb-2">{n.message}</p>
-                 {n.type === 'exam' && n.timetable && n.timetable.length > 0 && (
-                    <div className="mt-2 flex items-center gap-1 text-xs text-blue-600 font-medium">
-                        <CalendarClock className="h-3 w-3" />
-                        {n.timetable.length} exam dates scheduled
-                    </div>
-                )}
-                {n.link && <a href={n.link} target="_blank" rel="noreferrer" className={cn("text-xs text-primary hover:underline break-all block truncate", n.type === 'exam' && n.timetable && n.timetable.length > 0 ? "mt-2" : "")}>{n.link}</a>}
-                <div className="text-[10px] text-muted-foreground mt-3">
-                    Created: {new Date(n.createdAt).toLocaleDateString()}
-                </div>
-              </CardContent>
-            </Card>
+          notifications.map((n, i) => (
+            <AdminItemCard
+              key={n._id}
+              index={i}
+              title={n.title}
+              badge={n.active ? "Active" : "Inactive"}
+              onEdit={() => openEdit(n)}
+              onDelete={() => handleDelete(n._id)}
+              metaRows={[
+                { icon: Bell, label: "Type", value: n.type + (n.isMain ? " • Main" : "") },
+                ...(n.timetable && n.timetable.length > 0 ? [{ icon: CalendarClock, label: "Exams", value: `${n.timetable.length} dates scheduled` }] : []),
+                ...(n.link ? [{ icon: LinkIcon, label: "Link", value: n.link }] : []),
+                { icon: Bell, label: "Created", value: new Date(n.createdAt).toLocaleDateString() },
+              ]}
+            />
           ))
         )}
       </div>

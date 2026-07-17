@@ -49,8 +49,20 @@ export async function POST(req: Request) {
       { runValidators: false } // Skip validation to prevent "name required" errors on existing users
     );
 
-    // Create reset link
-    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${resetToken}`;
+    // Create reset link — dynamically resolve baseUrl using environment variables and request headers
+    const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+    const forwardedHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const headerOrigin = req.headers.get("origin") || (forwardedHost ? `${forwardedProto}://${forwardedHost}` : null);
+
+    let baseUrl = 
+      process.env.NEXTAUTH_URL || 
+      process.env.NEXT_PUBLIC_APP_URL || 
+      headerOrigin || 
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) || 
+      "http://localhost:3000";
+
+    baseUrl = baseUrl.replace(/\/$/, "");
+    const resetLink = `${baseUrl}/reset-password?token=${resetToken}`;
 
     // Send email
     const htmlContent = `
