@@ -30,7 +30,12 @@ function Badge({ className, variant = "default", children, ...props }: BadgeProp
         fontSize: "0.75rem",
         fontWeight: 600,
         borderRadius: "9999px",
-        px: 0.5,
+        "& .MuiChip-label": {
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "4px",
+          px: 1.25,
+        }
       }}
       {...(props as any)}
     />

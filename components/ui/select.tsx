@@ -83,7 +83,7 @@ const Select = ({ children, value, defaultValue, onValueChange, name, disabled, 
   const contentChildren = extractContent(children);
 
   return (
-    <FormControl size="small" sx={{ minWidth: 80 }}>
+    <FormControl size="small" fullWidth sx={{ width: "100%", display: "flex" }}>
       <MuiSelect
         value={activeValue ?? ""}
         onChange={handleChange}
@@ -94,8 +94,10 @@ const Select = ({ children, value, defaultValue, onValueChange, name, disabled, 
         sx={{
           borderRadius: "8px",
           fontSize: "0.875rem",
+          bgcolor: "background.paper",
           "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.5)" },
           "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "primary.main" },
+          "& .MuiSelect-select": { py: 1.25, px: 2 } // Keep height uniform and matching input elements
         }}
         renderValue={(val) => {
           if (!val) return placeholder ? <span style={{ color: "#94a3b8" }}>{placeholder}</span> : "";
