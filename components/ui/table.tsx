@@ -20,7 +20,7 @@ type CaptionProps = React.HTMLAttributes<HTMLTableCaptionElement>
 
 const Table = React.forwardRef<HTMLDivElement, TableProps>(
   ({ className, ...props }, ref) => (
-    <MuiTableContainer component={Paper} elevation={0} ref={ref} sx={{ border: "1px solid rgba(226, 232, 240, 0.8)", borderRadius: 4, overflow: "hidden" }}>
+    <MuiTableContainer component={Paper} elevation={0} ref={ref} sx={{ border: "1px solid #e2eae6", borderRadius: "16px", overflow: "hidden", boxShadow: "0px 8px 30px rgba(26, 178, 147, 0.02)" }}>
       <MuiTable className={className} {...(props as React.HTMLAttributes<HTMLTableElement>)} />
     </MuiTableContainer>
   )

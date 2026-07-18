@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import dbConnect from "@/lib/db";
 import Degree from "@/lib/models/Degree";
 import Semester from "@/lib/models/Semester";
-import Subject from "@/lib/models/Subject"; // Import for count
+import Subject from "@/lib/models/Subject";
 import { Metadata } from "next";
-import { generatePageMetadata, siteConfig } from "@/lib/seo-config";
+import { generatePageMetadata } from "@/lib/seo-config";
 import { generateCourseSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
@@ -24,11 +24,8 @@ async function getCourseData(slug: string) {
     const degree = await Degree.findOne({ slug });
     if (!degree) return null;
     
-    // Fetch semesters with subject count if possible, or just fetch subjects separately
     const semesters = await Semester.find({ degreeId: degree._id }).sort({ name: 1 });
     
-    // Populate counts manually or using aggregate
-    // For simplicity, let's Map over semesters and find subjects count
     const semestersWithCounts = await Promise.all(semesters.map(async (sem: any) => {
         const subjectCount = await Subject.countDocuments({ semesterId: sem._id });
         return {
@@ -106,11 +103,11 @@ export default async function SemesterPage({ params }: PageProps) {
           __html: JSON.stringify(courseSchema),
         }}
       />
-    <div className="min-h-screen bg-[#F4F7FB] p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Bar with Breadcrumbs */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl shadow-sm shadow-primary/5 border border-[#e2eae6] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <Breadcrumbs 
               items={[
@@ -118,10 +115,10 @@ export default async function SemesterPage({ params }: PageProps) {
               ]} 
               className="mb-2"
             />
-            <h1 className="text-2xl font-bold text-slate-900">{degree.name}</h1>
+            <h1 className="text-2xl font-bold text-[#1c2421]">{degree.name}</h1>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-500">
-            <GraduationCap className="h-4 w-4 text-primary" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-bold text-primary">
+            <GraduationCap className="h-4 w-4" />
             <span>Masters Program</span>
           </div>
         </div>
@@ -133,7 +130,7 @@ export default async function SemesterPage({ params }: PageProps) {
           <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center gap-2 px-2">
               <Layers className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-bold text-slate-800">Academic Semesters</h2>
+              <h2 className="text-lg font-bold text-[#1c2421]">Academic Semesters</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -142,34 +139,34 @@ export default async function SemesterPage({ params }: PageProps) {
                 
                 return (
                   <Link key={sem._id.toString()} href={`/${course}/${sem.slug}`} className="block group h-full">
-                    <Card className="h-full border border-slate-200 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-xl overflow-hidden flex flex-col">
+                    <Card className="h-full border border-[#e2eae6] shadow-sm shadow-primary/5 hover:shadow-md hover:scale-[1.01] transition-all duration-300 bg-white rounded-2xl overflow-hidden flex flex-col">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
-                          <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary transition-colors">
+                          <div className="p-2.5 rounded-xl bg-primary/5 group-hover:bg-primary transition-colors">
                             <Layers className="h-5 w-5 text-primary group-hover:text-white" />
                           </div>
-                          <Badge className="bg-slate-50 text-slate-500 border-slate-200 flex items-center gap-1 font-bold text-[10px] uppercase shadow-none">
+                          <Badge className="font-bold text-[10px] uppercase shadow-none" variant="outline">
                             Semester {semesterNumber}
                           </Badge>
                         </div>
-                        <CardTitle className="text-xl font-bold text-slate-800 group-hover:text-primary transition-colors">
+                        <CardTitle className="text-xl font-bold text-[#1c2421] group-hover:text-primary transition-colors">
                           {sem.name}
                         </CardTitle>
-                        <CardDescription className="text-sm mt-2 text-slate-500 font-medium leading-relaxed">
+                        <CardDescription className="text-sm mt-2 text-[#687771] font-semibold leading-relaxed">
                           Comprehensive study materials and core subjects for this term.
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="pt-0 flex-1">
-                        <div className="pt-4 border-t border-slate-50 flex items-center gap-4">
+                        <div className="pt-4 border-t border-[#e2eae6] flex items-center gap-4">
                           <div className="flex items-center gap-2">
                             <BookOpen className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-xs font-bold text-slate-700">{sem.subjectCount} Subjects</span>
+                            <span className="text-xs font-bold text-[#1c2421]">{sem.subjectCount} Subjects</span>
                           </div>
                         </div>
                       </CardContent>
                       <CardFooter className="p-0">
-                         <div className="w-full bg-slate-50 p-3 text-center border-t border-slate-100">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest group-hover:text-primary transition-colors">Explore Curriculum</span>
+                         <div className="w-full bg-[#f3f8f6] p-3 text-center border-t border-[#e2eae6]">
+                            <span className="text-[10px] font-bold text-[#687771] uppercase tracking-widest group-hover:text-primary transition-colors">Explore Curriculum</span>
                          </div>
                       </CardFooter>
                     </Card>
@@ -181,34 +178,34 @@ export default async function SemesterPage({ params }: PageProps) {
 
           {/* Sidebar Area */}
           <div className="space-y-6">
-            <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
-              <CardHeader className="border-b border-slate-100 pb-4">
-                <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider">Course Overview</CardTitle>
+            <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+              <CardHeader className="border-b border-[#e2eae6] pb-4">
+                <CardTitle className="text-sm font-bold text-[#1c2421] uppercase tracking-wider">Course Overview</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#687771] leading-relaxed font-semibold">
                   The {degree.name} program is designed to provide advanced knowledge and practical training in modern computing concepts and applications.
                 </p>
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-500">Duration</span>
-                    <span className="text-sm font-bold text-slate-700">2 Years</span>
+                    <span className="text-sm font-semibold text-[#687771]">Duration</span>
+                    <span className="text-sm font-bold text-[#1c2421]">2 Years</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-500">Total Semesters</span>
-                    <span className="text-sm font-bold text-slate-700">{semesters.length}</span>
+                    <span className="text-sm font-semibold text-[#687771]">Total Semesters</span>
+                    <span className="text-sm font-bold text-[#1c2421]">{semesters.length}</span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="bg-gradient-to-br from-primary to-primary/80 rounded-xl shadow-lg p-6 text-white overflow-hidden relative group">
+            <div className="bg-primary/5 rounded-2xl border border-primary/15 p-6 text-[#1c2421] overflow-hidden relative group">
               <div className="relative z-10 space-y-3">
-                <h4 className="font-bold text-lg leading-tight">Academic Support</h4>
-                <p className="text-white/80 text-xs font-medium leading-relaxed">
+                <h4 className="font-bold text-lg leading-tight text-[#1c2421]">Academic Support</h4>
+                <p className="text-[#687771] text-xs font-semibold leading-relaxed">
                   Access the complete academic calendar and department guidelines for this academic session.
                 </p>
-                <Button variant="secondary" size="sm" className="w-full font-bold bg-white text-primary border-none hover:bg-slate-100 mt-2">
+                <Button variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
                   Download Prospectus
                 </Button>
               </div>

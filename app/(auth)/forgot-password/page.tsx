@@ -48,66 +48,64 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-      <Card className="w-full max-w-md border-0 shadow-lg">
-        <CardHeader className="space-y-1 flex flex-col items-center">
-          <div className="bg-primary/10 p-3 rounded-full mb-2">
-            <Mail className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl font-bold tracking-tight text-center">
-            Forgot Password?
-          </CardTitle>
-          <CardDescription className="text-center">
-            Enter your email and we'll send you a reset link
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {success ? (
-            <div className="space-y-4">
-              <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
-                <p className="font-medium">Check your email!</p>
-                <p className="text-sm mt-2">
-                  If an account exists with this email, you will receive a password reset link shortly.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => router.push("/login")}
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Login
-              </Button>
+    <Card className="w-full max-w-md">
+      <CardHeader className="space-y-1 flex flex-col items-center">
+        <div className="bg-primary/10 p-3 rounded-full mb-2">
+          <Mail className="h-8 w-8 text-primary" />
+        </div>
+        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+          Forgot Password?
+        </CardTitle>
+        <CardDescription className="text-center">
+          Enter your email and we'll send you a reset link
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {success ? (
+          <div className="space-y-4">
+            <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
+              <p className="font-medium">Check your email!</p>
+              <p className="text-sm mt-2">
+                If an account exists with this email, you will receive a password reset link shortly.
+              </p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  type="email"
-                  placeholder="Email Address"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Send Reset Link
-              </Button>
-              <div className="text-center">
-                <Link
-                  href="/login"
-                  className="text-sm text-muted-foreground hover:text-primary"
-                >
-                  <ArrowLeft className="inline h-3 w-3 mr-1" />
-                  Back to Login
-                </Link>
-              </div>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => router.push("/login")}
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Login
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Input
+                type="email"
+                placeholder="Email Address"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            {error && <p className="text-sm text-red-500 text-center">{error}</p>}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Send Reset Link
+            </Button>
+            <div className="text-center">
+              <Link
+                href="/login"
+                className="text-sm text-muted-foreground hover:text-primary"
+              >
+                <ArrowLeft className="inline h-3 w-3 mr-1" />
+                Back to Login
+              </Link>
+            </div>
+          </form>
+        )}
+      </CardContent>
+    </Card>
   );
 }

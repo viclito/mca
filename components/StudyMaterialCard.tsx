@@ -25,31 +25,25 @@ export function StudyMaterialCard({ title, type, url, contentId, basePath, isLas
 
   return (
     <div className={cn(
-      "flex items-center justify-between p-4 transition-all duration-200 hover:bg-emerald-500/5 group",
-      !isLast && "border-b border-border/40"
+      "flex items-center justify-between p-4.5 transition-all duration-200 hover:bg-primary/5 group",
+      !isLast && "border-b border-[#e2eae6]"
     )}>
       <div className="flex items-center gap-4 min-w-0">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/5 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors shrink-0">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
           {type === 'note' ? <StickyNote className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
         </div>
         <div className="min-w-0">
-          <h3 className="font-semibold text-foreground group-hover:text-emerald-700 transition-colors truncate pr-4">{title}</h3>
-          <p className="text-[12px] text-muted-foreground mt-0.5 uppercase tracking-wider font-medium">
+          <h3 className="font-bold text-[#1c2421] group-hover:text-primary transition-colors truncate pr-4">{title}</h3>
+          <p className="text-[11px] text-[#687771] mt-0.5 uppercase tracking-wider font-bold">
             {type === 'note' ? 'Study Note' : 'PDF Document'}
           </p>
         </div>
       </div>
       
       <div className="flex items-center gap-2 shrink-0">
-         {/* <Button variant="ghost" size="icon" asChild title="Open in Drive" className="h-9 w-9 text-muted-foreground/50 hover:text-emerald-600 hover:bg-emerald-500/10">
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="h-4 w-4" />
-              </a>
-         </Button> */}
-
-         <Button variant="ghost" size="icon" asChild title="Download PDF" className="h-9 w-9 text-muted-foreground/50 hover:text-emerald-600 hover:bg-emerald-500/10">
+         <Button variant="ghost" size="icon" asChild title="Download PDF" className="h-9 w-9 text-[#687771]/60 hover:text-primary hover:bg-primary/10 rounded-xl">
             <a href={getDownloadUrl(url)} download target="_blank" rel="noopener noreferrer">
-              <Download className="h-4 w-4" />
+              <Download className="h-4.5 w-4.5" />
             </a>
          </Button>
          
@@ -57,11 +51,11 @@ export function StudyMaterialCard({ title, type, url, contentId, basePath, isLas
            href={url}
            target="_blank"
            rel="noopener noreferrer"
-           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all text-sm font-semibold ml-2"
+           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold ml-2 border border-primary/10"
          >
-           <BookOpen className="h-4 w-4" />
+           <BookOpen className="h-3.5 w-3.5" />
            <span className="hidden sm:inline">Read Online</span>
-           <ChevronRight className="h-4 w-4" />
+           <ChevronRight className="h-3.5 w-3.5" />
          </a>
       </div>
     </div>

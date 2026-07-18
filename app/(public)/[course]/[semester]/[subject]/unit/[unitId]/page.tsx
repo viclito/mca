@@ -115,7 +115,7 @@ export default async function UnitDetailsPage({
       />
     <div className="min-h-screen bg-background">
        {/* Header */}
-      <div className="px-6 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b bg-muted/10">
+      <div className="px-6 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b border-[#e2eae6] bg-white">
         <div className="max-w-6xl mx-auto">
           <Breadcrumbs 
             items={[
@@ -127,7 +127,7 @@ export default async function UnitDetailsPage({
             className="mb-4"
           />
           <div className="flex flex-col gap-1">
-             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{unit.name}</h1>
+             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1c2421]">{unit.name}</h1>
           </div>
         </div>
       </div>

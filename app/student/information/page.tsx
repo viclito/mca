@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FileSpreadsheet, ArrowRight, Table as TableIcon, Loader2, Info, CheckCircle, Clock } from "lucide-react";
 import Link from "next/link";
-import { motion, Variants } from "framer-motion";
 
 interface Information {
   _id: string;
@@ -24,29 +23,6 @@ interface Information {
   active: boolean;
   createdAt: string;
 }
-
-const container: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { 
-      type: "spring" as const, 
-      stiffness: 300, 
-      damping: 24 
-    } 
-  }
-};
 
 export default function StudentInformationListPage() {
   const { data: informationList = [], isLoading } = useQuery<Information[]>({
@@ -59,18 +35,18 @@ export default function StudentInformationListPage() {
   });
 
     return (
-        <div className="min-h-screen bg-[#F4F7FB] p-8">
+        <div className="min-h-screen bg-background p-8">
             <div className="max-w-7xl mx-auto space-y-6">
                 
                 {/* Header Bar with Breadcrumbs */}
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl shadow-sm shadow-primary/5 border border-[#e2eae6] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#687771] uppercase tracking-wider">
                             <Link href="/" className="hover:text-primary transition-colors">Home</Link>
                             <span>/</span>
-                            <span className="text-slate-600">Information</span>
+                            <span className="text-[#1c2421]">Information</span>
                         </div>
-                        <h1 className="text-2xl font-bold text-slate-900">Administrative Resources</h1>
+                        <h1 className="text-2xl font-bold text-[#1c2421]">Administrative Resources</h1>
                     </div>
                 </div>
 
@@ -81,54 +57,60 @@ export default function StudentInformationListPage() {
                     <div className="lg:col-span-2 space-y-6">
                         <div className="flex items-center gap-2 px-2">
                             <Info className="h-5 w-5 text-primary" />
-                            <h2 className="text-lg font-bold text-slate-800">Shared Data Tables</h2>
+                            <h2 className="text-lg font-bold text-[#1c2421]">Shared Data Tables</h2>
                         </div>
 
-                        {informationList.length === 0 ? (
-                            <div className="bg-white p-12 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
-                                <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
-                                    <FileSpreadsheet className="h-8 w-8 text-slate-300" />
+                        {isLoading ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {[1, 2, 3, 4].map(i => (
+                                    <div key={i} className="h-52 bg-white rounded-2xl border border-[#e2eae6] animate-pulse" />
+                                ))}
+                            </div>
+                        ) : informationList.length === 0 ? (
+                            <div className="bg-white p-12 rounded-2xl border border-[#e2eae6] flex flex-col items-center justify-center text-center shadow-sm shadow-primary/5">
+                                <div className="w-16 h-16 bg-[#f3f8f6] rounded-full flex items-center justify-center mb-4 border border-[#e2eae6]">
+                                    <FileSpreadsheet className="h-8 w-8 text-[#687771]/40" />
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-800">No resources shared yet</h3>
-                                <p className="text-sm text-slate-500 mt-1 max-w-xs">
+                                <h3 className="text-lg font-bold text-[#1c2421]">No resources shared yet</h3>
+                                <p className="text-sm text-[#687771] mt-1 max-w-xs font-semibold">
                                     Administrative resources and shared data tables will appear here once they are published.
                                 </p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {informationList.map((info) => (
-                                    <Card key={info._id} className="group border border-slate-200 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-xl overflow-hidden flex flex-col h-full">
+                                    <Card key={info._id} className="group border border-[#e2eae6] shadow-sm shadow-primary/5 hover:shadow-md hover:scale-[1.01] transition-all duration-300 bg-white rounded-2xl overflow-hidden flex flex-col h-full">
                                         <CardHeader className="p-6 pb-4">
                                             <div className="flex justify-between items-start mb-4">
-                                                <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary transition-colors">
-                                                    <TableIcon className="h-5 w-5 text-primary group-hover:text-white" />
+                                                <div className="p-2.5 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                                    <TableIcon className="h-5 w-5" />
                                                 </div>
-                                                <Badge className="bg-slate-50 text-slate-500 border-slate-200 flex items-center gap-1 font-bold text-[10px] uppercase shadow-none">
+                                                <Badge variant="outline" className="font-bold text-[10px] uppercase shadow-none rounded-lg border-primary/20 bg-primary/5 text-primary">
                                                     {info.permissionMode.replace(/-/g, ' ')}
                                                 </Badge>
                                             </div>
-                                            <CardTitle className="text-lg font-bold text-slate-800 group-hover:text-primary transition-colors">
+                                            <CardTitle className="text-lg font-bold text-[#1c2421] group-hover:text-primary transition-colors">
                                                 {info.title}
                                             </CardTitle>
-                                            <CardDescription className="line-clamp-2 mt-2 text-slate-500 font-medium leading-relaxed min-h-[40px]">
+                                            <CardDescription className="line-clamp-2 mt-2 text-[#687771] font-semibold leading-relaxed min-h-[40px]">
                                                 {info.description || "Administrative data shared for your reference and action."}
                                             </CardDescription>
                                         </CardHeader>
                                         <CardContent className="p-6 pt-0 flex-1">
-                                            <div className="pt-4 border-t border-slate-50 grid grid-cols-2 gap-4">
+                                            <div className="pt-4 border-t border-[#e2eae6] grid grid-cols-2 gap-4">
                                                 <div className="space-y-0.5">
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Structure</p>
-                                                    <p className="text-xs font-bold text-slate-700">{info.columns.length} Columns</p>
+                                                    <p className="text-[10px] font-bold text-[#687771]/60 uppercase tracking-widest leading-none">Structure</p>
+                                                    <p className="text-xs font-bold text-[#1c2421]">{info.columns.length} Columns</p>
                                                 </div>
                                                 <div className="space-y-0.5">
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Shared On</p>
-                                                    <p className="text-xs font-bold text-slate-700">{new Date(info.createdAt).toLocaleDateString()}</p>
+                                                    <p className="text-[10px] font-bold text-[#687771]/60 uppercase tracking-widest leading-none">Shared On</p>
+                                                    <p className="text-xs font-bold text-[#1c2421]">{new Date(info.createdAt).toLocaleDateString()}</p>
                                                 </div>
                                             </div>
                                         </CardContent>
                                         <CardFooter className="p-6 pt-0">
                                             <Link href={`/student/information/${info._id}`} className="w-full">
-                                                <Button className="w-full h-10 font-bold shadow-sm rounded-lg group/btn active:scale-[0.98]">
+                                                <Button className="w-full h-10 font-bold shadow-sm shadow-primary/10 rounded-xl group/btn active:scale-[0.98] border-none bg-primary text-white hover:bg-primary-dark">
                                                     Open Table 
                                                     <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
                                                 </Button>
@@ -142,53 +124,53 @@ export default function StudentInformationListPage() {
 
                     {/* Information Sidebar */}
                     <div className="space-y-6">
-                        <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
-                            <CardHeader className="border-b border-slate-100 pb-4">
-                                <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider">About Resources</CardTitle>
+                        <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+                            <CardHeader className="border-b border-[#e2eae6] pb-4">
+                                <CardTitle className="text-sm font-bold text-[#1c2421] uppercase tracking-wider">About Resources</CardTitle>
                             </CardHeader>
                             <CardContent className="pt-6 space-y-4">
-                                <p className="text-sm text-slate-600 leading-relaxed">
+                                <p className="text-sm text-[#687771] leading-relaxed font-semibold">
                                     These tables are provided by the administration to share important data, track progress, or collect specific informational updates.
                                 </p>
                                 <div className="space-y-3 pt-2">
                                     <div className="flex gap-3">
-                                        <div className="mt-1 p-1 bg-green-50 rounded border border-green-100">
-                                            <CheckCircle className="h-3 w-3 text-green-600" />
+                                        <div className="mt-1 p-1 bg-primary/10 rounded-lg border border-primary/20 text-primary">
+                                            <CheckCircle className="h-3.5 w-3.5" />
                                         </div>
                                         <div>
-                                            <p className="text-xs font-bold text-slate-700">View Data</p>
-                                            <p className="text-[11px] text-slate-500 font-medium">Access shared lists and records.</p>
+                                            <p className="text-xs font-bold text-[#1c2421]">View Data</p>
+                                            <p className="text-[11px] text-[#687771] font-semibold">Access shared lists and records.</p>
                                         </div>
                                     </div>
                                     <div className="flex gap-3">
-                                        <div className="mt-1 p-1 bg-blue-50 rounded border border-blue-100">
-                                            <Clock className="h-3 w-3 text-blue-600" />
+                                        <div className="mt-1 p-1 bg-primary/10 rounded-lg border border-primary/20 text-primary">
+                                            <Clock className="h-3.5 w-3.5" />
                                         </div>
                                         <div>
-                                            <p className="text-xs font-bold text-slate-700">Live Updates</p>
-                                            <p className="text-[11px] text-slate-500 font-medium">Stay updated with administrative changes.</p>
+                                            <p className="text-xs font-bold text-[#1c2421]">Live Updates</p>
+                                            <p className="text-[11px] text-[#687771] font-semibold">Stay updated with administrative changes.</p>
                                         </div>
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white">
-                            <CardContent className="p-6 space-y-4">
-                                <div className="p-3 bg-white/10 rounded-xl w-fit">
-                                    <Info className="h-6 w-6 text-blue-400" />
+                        <div className="bg-primary/5 border border-primary/15 rounded-2xl p-6 text-[#1c2421] overflow-hidden relative group">
+                            <div className="relative z-10 space-y-3">
+                                <div className="p-3 bg-primary/10 rounded-xl w-fit">
+                                    <Info className="h-6 w-6 text-primary" />
                                 </div>
                                 <div className="space-y-2">
-                                    <h4 className="font-bold text-lg leading-tight">Usage Guidelines</h4>
-                                    <p className="text-white/70 text-xs font-medium leading-relaxed">
+                                    <h4 className="font-bold text-lg leading-tight text-[#1c2421]">Usage Guidelines</h4>
+                                    <p className="text-[#687771] text-xs font-semibold leading-relaxed">
                                         Some tables may allow direct editing. Please ensure all data entered is accurate and follows institutional policy.
                                     </p>
                                 </div>
-                                <Button variant="secondary" size="sm" className="w-full font-bold bg-white/10 hover:bg-white/20 text-white border-none mt-2">
+                                <Button variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
                                     Policy Guidelines
                                 </Button>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -67,7 +67,7 @@ function LoginContent() {
   }
 
   return (
-    <Card className="w-full max-w-md border-0 shadow-lg">
+    <Card className="w-full max-w-md">
       <CardHeader className="space-y-1 flex flex-col items-center">
         <div className="bg-primary/10 p-3 rounded-full mb-2">
           <GraduationCap className="h-8 w-8 text-primary" />
@@ -131,16 +131,14 @@ function LoginContent() {
 
 export default function StudentLoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-      <Suspense fallback={
-        <Card className="w-full max-w-md border-0 shadow-lg p-8">
-           <div className="flex justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-           </div>
-        </Card>
-      }>
-        <LoginContent />
-      </Suspense>
-    </div>
+    <Suspense fallback={
+      <Card className="w-full max-w-md p-8">
+         <div className="flex justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+         </div>
+      </Card>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }

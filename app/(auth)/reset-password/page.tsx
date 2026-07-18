@@ -76,102 +76,96 @@ function ResetPasswordContent() {
 
   if (!token && !error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-        <Card className="w-full max-w-md border-0 shadow-lg">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="w-full max-w-md">
+        <CardContent className="pt-6">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-      <Card className="w-full max-w-md border-0 shadow-lg">
-        <CardHeader className="space-y-1 flex flex-col items-center">
-          <div className="bg-primary/10 p-3 rounded-full mb-2">
-            <Lock className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl font-bold tracking-tight text-center">
-            Reset Password
-          </CardTitle>
-          <CardDescription className="text-center">
-            Enter your new password
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {success ? (
-            <div className="space-y-4">
-              <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
-                <CheckCircle className="h-8 w-8 mx-auto mb-2" />
-                <p className="font-medium">Password Reset Successful!</p>
-                <p className="text-sm mt-2">
-                  Redirecting to login...
-                </p>
-              </div>
+    <Card className="w-full max-w-md">
+      <CardHeader className="space-y-1 flex flex-col items-center">
+        <div className="bg-primary/10 p-3 rounded-full mb-2">
+          <Lock className="h-8 w-8 text-primary" />
+        </div>
+        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+          Reset Password
+        </CardTitle>
+        <CardDescription className="text-center">
+          Enter your new password
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {success ? (
+          <div className="space-y-4">
+            <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
+              <CheckCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="font-medium">Password Reset Successful!</p>
+              <p className="text-sm mt-2">
+                Redirecting to login...
+              </p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  type="password"
-                  placeholder="New Password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={!!error && !token}
-                />
-              </div>
-              <div className="space-y-2">
-                <Input
-                  type="password"
-                  placeholder="Confirm New Password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={!!error && !token}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isLoading || (!!error && !token)}
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Input
+                type="password"
+                placeholder="New Password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={!!error && !token}
+              />
+            </div>
+            <div className="space-y-2">
+              <Input
+                type="password"
+                placeholder="Confirm New Password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={!!error && !token}
+              />
+            </div>
+            {error && <p className="text-sm text-red-500 text-center">{error}</p>}
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || (!!error && !token)}
+            >
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Reset Password
+            </Button>
+            <div className="text-center">
+              <Link
+                href="/login"
+                className="text-sm text-muted-foreground hover:text-primary"
               >
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Reset Password
-              </Button>
-              <div className="text-center">
-                <Link
-                  href="/login"
-                  className="text-sm text-muted-foreground hover:text-primary"
-                >
-                  Back to Login
-                </Link>
-              </div>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+                Back to Login
+              </Link>
+            </div>
+          </form>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-        <Card className="w-full max-w-md border-0 shadow-lg">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="w-full max-w-md p-8">
+        <CardContent className="pt-6">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          </div>
+        </CardContent>
+      </Card>
     }>
       <ResetPasswordContent />
     </Suspense>

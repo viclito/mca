@@ -3,45 +3,45 @@ import { createTheme } from "@mui/material/styles";
 export const theme = createTheme({
   palette: {
     primary: {
-      main: "#2563eb", // Royal Blue
-      light: "#60a5fa",
-      dark: "#1d4ed8",
+      main: "#1ab293", // TeamHub Mint Green
+      light: "#4fd1b5",
+      dark: "#15987d",
       contrastText: "#ffffff",
     },
     secondary: {
-      main: "#7c3aed", // Purple
-      light: "#a78bfa",
-      dark: "#6d28d9",
+      main: "#0ea5e9", // Sky Blue
+      light: "#38bdf8",
+      dark: "#0284c7",
       contrastText: "#ffffff",
     },
     success: {
-      main: "#10b981", // Emerald
+      main: "#10b981", // Emerald Success
       light: "#34d399",
       dark: "#047857",
       contrastText: "#ffffff",
     },
     warning: {
-      main: "#f59e0b", // Amber
+      main: "#f59e0b", // Warning
       light: "#fbbf24",
       dark: "#b45309",
       contrastText: "#ffffff",
     },
     error: {
-      main: "#ef4444", // Rose/Red
+      main: "#ef4444", // Error
       light: "#f87171",
       dark: "#b91c1c",
       contrastText: "#ffffff",
     },
     background: {
-      default: "#f8fafc", // Slate 50
-      paper: "#ffffff", // Pure White
+      default: "#f3f8f6", // Pale minty background canvas
+      paper: "#ffffff", // Pure White cards
     },
     text: {
-      primary: "#0f172a", // Slate 900
-      secondary: "#475569", // Slate 600
-      disabled: "#94a3b8",
+      primary: "#1c2421", // Deep charcoal-green text
+      secondary: "#687771", // Muted green-gray text
+      disabled: "#a0afaa",
     },
-    divider: "rgba(226, 232, 240, 0.8)", // Slate 200 equivalent
+    divider: "rgba(226, 234, 230, 0.8)", // Soft border
   },
   typography: {
     fontFamily: [
@@ -58,41 +58,49 @@ export const theme = createTheme({
       fontSize: "2.25rem",
       lineHeight: 1.25,
       letterSpacing: "-0.02em",
+      color: "#1c2421",
     },
     h2: {
       fontWeight: 700,
       fontSize: "1.875rem",
       lineHeight: 1.3,
       letterSpacing: "-0.02em",
+      color: "#1c2421",
     },
     h3: {
       fontWeight: 700,
       fontSize: "1.5rem",
       lineHeight: 1.35,
       letterSpacing: "-0.01em",
+      color: "#1c2421",
     },
     h4: {
       fontWeight: 600,
       fontSize: "1.25rem",
       lineHeight: 1.4,
+      color: "#1c2421",
     },
     h5: {
       fontWeight: 600,
       fontSize: "1.125rem",
       lineHeight: 1.4,
+      color: "#1c2421",
     },
     h6: {
       fontWeight: 600,
       fontSize: "1rem",
       lineHeight: 1.45,
+      color: "#1c2421",
     },
     body1: {
       fontSize: "0.9375rem",
       lineHeight: 1.5,
+      color: "#1c2421",
     },
     body2: {
       fontSize: "0.875rem",
       lineHeight: 1.5,
+      color: "#687771",
     },
     button: {
       textTransform: "none",
@@ -101,26 +109,25 @@ export const theme = createTheme({
     },
   },
   shape: {
-    borderRadius: 12,
+    borderRadius: 16, // Matching --radius: 1rem (16px)
   },
   shadows: [
     "none",
-    "0px 1px 2px rgba(0, 0, 0, 0.05)",
-    "0px 2px 4px rgba(0, 0, 0, 0.05)",
-    "0px 4px 6px rgba(0, 0, 0, 0.05)",
-    "0px 8px 16px -4px rgba(0, 0, 0, 0.04), 0px 4px 8px -2px rgba(0, 0, 0, 0.02)",
-    "0px 10px 20px -5px rgba(0, 0, 0, 0.04), 0px 4px 10px -3px rgba(0, 0, 0, 0.02)",
-    "0 4px 20px -2px rgba(0, 0, 0, 0.05)", // Card soft shadow
+    "0px 1px 2px rgba(26, 178, 147, 0.02)",
+    "0px 2px 4px rgba(26, 178, 147, 0.02)",
+    "0px 4px 6px rgba(26, 178, 147, 0.02)",
+    "0px 8px 16px -4px rgba(26, 178, 147, 0.03), 0px 4px 8px -2px rgba(26, 178, 147, 0.02)",
+    "0px 10px 20px -5px rgba(26, 178, 147, 0.03), 0px 4px 10px -3px rgba(26, 178, 147, 0.02)",
+    "0px 8px 30px rgba(26, 178, 147, 0.04), 0px 4px 10px rgba(0, 0, 0, 0.02)", // Card soft shadow
     ...Array(18).fill("none"), // Fill remaining shadows to satisfy the 25 elevation levels
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ] as any,
+  ] as unknown as import("@mui/material/styles").Shadows,
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
-          padding: "8px 16px",
-          fontWeight: 600,
+          borderRadius: 12,
+          padding: "8px 18px",
+          fontWeight: 700,
           boxShadow: "none",
           transition: "all 0.2s ease-in-out",
           "&:hover": {
@@ -131,10 +138,34 @@ export const theme = createTheme({
             transform: "translateY(0)",
           },
           "&.MuiButton-containedPrimary": {
-            background: "linear-gradient(to right, #2563eb, #1d4ed8)",
+            background: "#1ab293",
+            color: "#ffffff",
             "&:hover": {
-              background: "linear-gradient(to right, #1d4ed8, #1e40af)",
+              background: "#15987d",
               transform: "translateY(-1px)",
+            },
+          },
+          "&.MuiButton-outlinedPrimary": {
+            borderColor: "#1ab293",
+            color: "#1ab293",
+            "&:hover": {
+              background: "rgba(26, 178, 147, 0.04)",
+              borderColor: "#15987d",
+            },
+          },
+          "&.MuiButton-containedSecondary": {
+            background: "#0ea5e9",
+            color: "#ffffff",
+            "&:hover": {
+              background: "#0284c7",
+            },
+          },
+          "&.MuiButton-outlinedSecondary": {
+            borderColor: "#0ea5e9",
+            color: "#0ea5e9",
+            "&:hover": {
+              background: "rgba(14, 165, 233, 0.04)",
+              borderColor: "#0284c7",
             },
           },
         },
@@ -144,8 +175,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 16,
-          boxShadow: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
-          border: "1px solid rgba(226, 232, 240, 0.8)",
+          boxShadow: "0px 8px 30px rgba(26, 178, 147, 0.04), 0px 4px 10px rgba(0, 0, 0, 0.02)",
+          border: "1px solid rgba(226, 234, 230, 0.6)",
           backgroundImage: "none",
         },
       },
@@ -163,10 +194,11 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 12,
           transition: "all 0.2s ease-in-out",
           backgroundColor: "#ffffff",
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderColor: "#1ab293",
             borderWidth: 1.5,
           },
         },
@@ -175,11 +207,11 @@ export const theme = createTheme({
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: "#f8fafc",
+          backgroundColor: "#f3f8f6",
           "& .MuiTableCell-head": {
-            color: "#475569",
-            fontWeight: 600,
-            fontSize: "0.8125rem",
+            color: "#687771",
+            fontWeight: 700,
+            fontSize: "0.75rem",
             textTransform: "uppercase",
             letterSpacing: "0.05em",
           },
@@ -189,8 +221,9 @@ export const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         root: {
-          padding: "16px 20px",
-          borderColor: "rgba(226, 232, 240, 0.8)",
+          padding: "16px 24px",
+          borderColor: "rgba(226, 234, 230, 0.6)",
+          color: "#1c2421",
         },
       },
     },
@@ -198,7 +231,7 @@ export const theme = createTheme({
       styleOverrides: {
         paper: {
           borderRadius: 16,
-          boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+          boxShadow: "0 20px 25px -5px rgba(26, 178, 147, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02)",
         },
       },
     },

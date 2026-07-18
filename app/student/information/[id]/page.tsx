@@ -86,7 +86,6 @@ export default function StudentInformationDetailPage() {
     },
   });
 
-  // Sorting logic for the first column (usually Serial Number)
   const sortedRows = useMemo(() => {
     const rows = data?.rows;
     const information = data?.information;
@@ -97,7 +96,6 @@ export default function StudentInformationDetailPage() {
       const valA = a.data[firstCol];
       const valB = b.data[firstCol];
       
-      // Try numeric sort first
       const numA = parseFloat(String(valA));
       const numB = parseFloat(String(valB));
       
@@ -105,7 +103,6 @@ export default function StudentInformationDetailPage() {
         return numA - numB;
       }
       
-      // Fallback to string sort
       return String(valA || "").localeCompare(String(valB || ""), undefined, { numeric: true, sensitivity: 'base' });
     });
   }, [data]);
@@ -207,44 +204,40 @@ export default function StudentInformationDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center gap-2">
-        <Loader2 className="h-6 w-6 animate-spin text-black" />
-        <p className="text-gray-400 text-[10px] font-bold tracking-tight uppercase">Syncing...</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-2">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <p className="text-[#687771] text-[10px] font-bold tracking-tight uppercase">Syncing...</p>
       </div>
     );
   }
 
-  if (!data) return <div className="container py-20 text-center font-semibold text-lg">Table not found.</div>;
+  if (!data) return <div className="container py-20 text-center font-bold text-[#1c2421] text-lg">Table not found.</div>;
 
   const { information, rows } = data;
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] pb-10">
+    <div className="min-h-screen bg-background pb-10">
       <div className="container py-4 lg:py-6 max-w-[1400px] mx-auto px-4 md:px-6 space-y-4">
         
         {/* Navigation & Title Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1"
-        >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
           <div className="space-y-2">
             <Link 
               href="/student/information" 
-              className="group flex items-center gap-1.5 text-[8px] font-black text-gray-400 hover:text-black transition-colors uppercase tracking-[0.2em]"
+              className="group flex items-center gap-1.5 text-[10px] font-bold text-[#687771] hover:text-primary transition-colors uppercase tracking-[0.1em]"
             >
-              <ArrowLeft className="h-2.5 w-2.5 group-hover:-translate-x-0.5 transition-transform text-gray-300" /> 
+              <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform text-primary" /> 
               Directory
             </Link>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl md:text-3xl font-bold tracking-tight text-gray-900 leading-none">{information.title}</h1>
-                <Badge variant="outline" className="rounded-full px-2 py-0 bg-gray-100 text-gray-600 border-gray-200 text-[8px] font-black uppercase tracking-widest shadow-none">
+                <h1 className="text-xl md:text-3xl font-bold tracking-tight text-[#1c2421] leading-none">{information.title}</h1>
+                <Badge variant="outline" className="rounded-lg px-2 py-0.5 border-primary/20 bg-primary/5 text-primary text-[9px] font-bold uppercase tracking-wider shadow-none">
                   {information.permissionMode.replace(/-/g, ' ')}
                 </Badge>
               </div>
               {information.description && (
-                <p className="text-xs text-gray-500 font-medium leading-tight max-w-xl">
+                <p className="text-xs text-[#687771] font-semibold leading-tight max-w-xl">
                   {information.description}
                 </p>
               )}
@@ -254,188 +247,167 @@ export default function StudentInformationDetailPage() {
             <Button 
               variant="outline" 
               onClick={handleExport} 
-              className="rounded-full h-8 px-4 text-[10px] font-bold border hover:bg-white bg-white/50 backdrop-blur-md shadow-none transition-all active:scale-95"
+              className="rounded-xl h-9 px-4 text-xs font-bold border border-[#e2eae6] hover:bg-[#f3f8f6] bg-white shadow-none transition-all active:scale-95 text-[#687771]"
             >
-              <Download className="mr-1.5 h-3 w-3 text-gray-400" /> Export CSV
+              <Download className="mr-1.5 h-3.5 w-3.5 text-primary" /> Export CSV
             </Button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Dynamic Table Card */}
-        <motion.div
-           initial={{ opacity: 0, y: 10 }}
-           animate={{ opacity: 1, y: 0 }}
-           transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.05 }}
-        >
-          <Card className="rounded-[1.5rem] border-0 shadow-lg bg-white/95 backdrop-blur-2xl overflow-hidden ring-1 ring-black/5">
-            <CardContent className="p-0">
-              <div className="relative overflow-x-auto">
-                <Table className="border-collapse">
-                  <TableHeader>
-                    <TableRow className="border-b border-gray-100 bg-gray-50/50">
-                      {information.columns.map((col) => (
-                        <TableHead key={col} className="font-black text-black/40 py-3 uppercase text-[8px] tracking-[0.2em] whitespace-nowrap pl-6 pr-3">
-                          {col}
-                        </TableHead>
+        <div className="rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5 bg-white overflow-hidden">
+          <div className="relative overflow-x-auto">
+            <Table className="border-collapse">
+              <TableHeader>
+                <TableRow className="border-b border-[#e2eae6] bg-[#f3f8f6]">
+                  {information.columns.map((col) => (
+                    <TableHead key={col} className="font-bold text-[#687771] py-3.5 uppercase text-[10px] whitespace-nowrap pl-6 pr-3">
+                      {col}
+                    </TableHead>
+                  ))}
+                  {information.permissionMode !== "view-only" && (
+                    <TableHead className="sticky right-0 edit-header-cell z-20 bg-[#f3f8f6] border-b border-[#e2eae6] text-right py-3.5 uppercase text-[10px] font-bold pr-6 text-[#687771]">
+                      Actions
+                    </TableHead>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sortedRows.length === 0 ? (
+                  <TableRow key="empty">
+                    <TableCell colSpan={information.columns.length + (information.permissionMode !== "view-only" ? 1 : 0)} className="h-32 text-center">
+                      <div className="flex flex-col items-center gap-1.5 text-[#687771] font-bold text-xs">
+                        <FileSpreadsheet className="h-6 w-6 text-primary opacity-20" />
+                        EMPTY DATASET
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  sortedRows.map((row, index) => (
+                    <TableRow 
+                      key={row._id}
+                      className="hover:bg-primary/5 transition-colors group border-b border-[#e2eae6] last:border-0"
+                    >
+                      {information.columns.map((col, cIdx) => (
+                        <TableCell key={col} className={cn("py-3 whitespace-nowrap", cIdx === 0 && "pl-6")}>
+                          {editingRowId === row._id ? (
+                            <Input 
+                              value={editedData[col] || ""} 
+                              onChange={(e) => setEditedData({ ...editedData, [col]: e.target.value })}
+                              className="h-9 text-xs font-bold rounded-xl border-[#e2eae6] focus-visible:ring-primary min-w-[120px] shadow-none bg-white px-3 py-1"
+                            />
+                          ) : (
+                            <div className="flex flex-col">
+                              <span className="font-bold text-[#1c2421] group-hover:text-primary transition-colors text-xs tracking-tight">{row.data[col]}</span>
+                              {cIdx === 0 && (row.lastEditedBy || row.lastEditedAt) && (
+                                <div className="flex items-center gap-1.5 mt-0.5 text-[8px] font-bold text-[#687771]/60 uppercase tracking-widest leading-none">
+                                  {row.lastEditedBy && <span className="flex items-center gap-0.5"><Users className="h-2 w-2 text-primary" /> {row.lastEditedBy.name}</span>}
+                                  {row.lastEditedAt && <span className="flex items-center gap-0.5"><ClockIcon className="h-2 w-2 text-primary" /> {format(new Date(row.lastEditedAt), "MMM d")}</span>}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </TableCell>
                       ))}
                       {information.permissionMode !== "view-only" && (
-                        <TableHead className="sticky right-0 z-20 bg-gray-50/90 backdrop-blur shadow-[-4px_0_4px_-2px_rgba(0,0,0,0.02)] text-right py-3 uppercase text-[8px] font-black tracking-[0.2em] pr-6 text-black/40">
-                          Actions
-                        </TableHead>
+                        <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-[#f3f8f6] transition-colors text-right py-2 pr-6">
+                          {editingRowId === row._id ? (
+                            <div className="flex justify-end gap-1.5">
+                              <Button size="icon" className="h-8 w-8 rounded-xl bg-primary text-white hover:bg-primary-dark border-none shadow-sm shadow-primary/10" onClick={handleSave}>
+                                <Check className="h-4 w-4" />
+                              </Button>
+                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary/5 hover:text-primary" onClick={() => setEditingRowId(null)}>
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary hover:text-white transition-all duration-200 border border-[#e2eae6]" 
+                              onClick={() => startEditing(row)}
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        </TableCell>
                       )}
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <AnimatePresence mode="popLayout">
-                      {sortedRows.length === 0 ? (
-                        <TableRow key="empty">
-                          <TableCell colSpan={information.columns.length + (information.permissionMode !== "view-only" ? 1 : 0)} className="h-32 text-center">
-                            <div className="flex flex-col items-center gap-1.5 text-gray-400 font-bold text-[10px]">
-                              <FileSpreadsheet className="h-6 w-6 opacity-10" />
-                              EMPTY DATASET
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        sortedRows.map((row, index) => (
-                          <motion.tr 
-                            key={row._id}
-                            initial={{ opacity: 0, y: 2 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.02 }}
-                            className="hover:bg-gray-50/30 transition-colors group border-b border-gray-50/50 last:border-0"
-                          >
-                            {information.columns.map((col, cIdx) => (
-                              <TableCell key={col} className={cn("py-2.5 whitespace-nowrap", cIdx === 0 && "pl-6")}>
-                                {editingRowId === row._id ? (
-                                  <Input 
-                                    value={editedData[col] || ""} 
-                                    onChange={(e) => setEditedData({ ...editedData, [col]: e.target.value })}
-                                    className="h-7 text-[10px] font-bold rounded border-gray-200 focus-visible:ring-black min-w-[100px] shadow-none bg-white p-2"
-                                  />
-                                ) : (
-                                  <div className="flex flex-col">
-                                    <span className="font-bold text-gray-900 group-hover:text-black transition-colors text-[10px] tracking-tight">{row.data[col]}</span>
-                                    {cIdx === 0 && (row.lastEditedBy || row.lastEditedAt) && (
-                                      <div className="flex items-center gap-1.5 mt-0.5 text-[7px] font-black text-gray-300 uppercase tracking-widest leading-none">
-                                        {row.lastEditedBy && <span className="flex items-center gap-0.5"><Users className="h-1.5 w-1.5" /> {row.lastEditedBy.name}</span>}
-                                        {row.lastEditedAt && <span className="flex items-center gap-0.5"><ClockIcon className="h-1.5 w-1.5" /> {format(new Date(row.lastEditedAt), "MMM d")}</span>}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </TableCell>
-                            ))}
-                            {information.permissionMode !== "view-only" && (
-                              <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-gray-50/90 transition-colors shadow-[-4px_0_4px_-2px_rgba(0,0,0,0.02)] text-right py-2 pr-6">
-                                {editingRowId === row._id ? (
-                                  <div className="flex justify-end gap-1">
-                                    <Button size="icon" className="h-6 w-6 rounded bg-black text-white hover:bg-zinc-800 shadow-none" onClick={handleSave}>
-                                      <Check className="h-3 w-3" />
-                                    </Button>
-                                    <Button size="icon" variant="ghost" className="h-6 w-6 rounded text-gray-400 hover:bg-gray-50" onClick={() => setEditingRowId(null)}>
-                                      <X className="h-3 w-3" />
-                                    </Button>
-                                  </div>
-                                ) : (
-                                  <Button 
-                                    size="icon" 
-                                    variant="ghost" 
-                                    className="h-7 w-7 rounded-lg text-gray-400 hover:bg-black hover:text-white transition-all duration-200 shadow-none border border-transparent" 
-                                    onClick={() => startEditing(row)}
-                                  >
-                                    <Edit2 className="h-3 w-3" />
-                                  </Button>
-                                )}
-                              </TableCell>
-                            )}
-                          </motion.tr>
-                        ))
-                      )}
-                    </AnimatePresence>
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
 
         {/* Footer info */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="flex flex-col md:flex-row items-center justify-between gap-6 px-10"
-        >
-          <div className="flex items-center gap-3 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-            <ShieldCheck className="h-4 w-4 text-green-500" />
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 px-10">
+          <div className="flex items-center gap-3 text-[10px] font-bold text-[#687771]/60 uppercase tracking-widest">
+            <ShieldCheck className="h-4.5 w-4.5 text-primary" />
             Verified data hub • SECURE ENDPOINT
           </div>
-          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter text-center md:text-right">
+          <p className="text-[10px] text-[#687771] font-semibold uppercase tracking-tighter text-center md:text-right">
              Tables are generated dynamically. {information.permissionMode === 'edit-with-proof' && 'Changes require verification proof for administrative safety.'}
           </p>
-        </motion.div>
+        </div>
       </div>
 
       {/* Proof Modal */}
       <Dialog open={proofDialogOpen} onOpenChange={setProofDialogOpen}>
-        <DialogContent className="sm:max-w-xl rounded-[3rem] border-0 shadow-3xl bg-white/95 backdrop-blur-2xl p-0 overflow-hidden ring-1 ring-black/5">
-          <div className="p-10 space-y-8">
+        <DialogContent className="sm:max-w-xl rounded-2xl border border-[#e2eae6] bg-white p-0 overflow-hidden shadow-2xl">
+          <div className="p-8 space-y-6">
             <DialogHeader>
-               <div className="h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
-                  <ShieldCheck className="h-8 w-8" />
+               <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
+                  <ShieldCheck className="h-6 w-6" />
                </div>
-              <DialogTitle className="text-3xl font-bold tracking-tight">Security Verification</DialogTitle>
-              <DialogDescription className="text-lg font-medium text-gray-500 leading-relaxed">
+              <DialogTitle className="text-2xl font-bold tracking-tight text-[#1c2421]">Security Verification</DialogTitle>
+              <DialogDescription className="text-sm font-semibold text-[#687771] leading-relaxed">
                 To maintain data integrity, please provide photo evidence (Identification, Form Proof, etc.) for administrative review.
               </DialogDescription>
             </DialogHeader>
             
-            <div className="space-y-6">
-               <div className="space-y-4">
-                  <Label className="text-xs font-black uppercase tracking-widest text-gray-400 pl-1">Documentation Proof</Label>
+            <div className="space-y-4">
+               <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#687771] pl-1">Documentation Proof</Label>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     {proofImages.map((img, idx) => (
-                      <motion.div 
+                      <div 
                         key={idx} 
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="relative group rounded-2xl overflow-hidden border-2 border-gray-100 aspect-square shadow-sm"
+                        className="relative group rounded-xl overflow-hidden border border-[#e2eae6] aspect-square shadow-sm"
                       >
-                        <img src={img} alt="Proof" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                        <img src={img} alt="Proof" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <Button 
                             variant="destructive" 
                             size="icon" 
-                            className="h-10 w-10 rounded-xl"
+                            className="h-9 w-9 rounded-xl border-none shadow-sm"
                             onClick={() => removeProofImage(idx)}
                           >
-                            <Trash2 className="h-5 w-5" />
+                            <Trash2 className="h-4.5 w-4.5" />
                           </Button>
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
                     <label className={cn(
-                      "cursor-pointer flex flex-col items-center justify-center border-3 border-dashed rounded-3xl transition-all duration-300 aspect-square group",
-                      uploading ? "opacity-50 pointer-events-none" : "hover:bg-blue-50 hover:border-blue-200 border-gray-100"
+                      "cursor-pointer flex flex-col items-center justify-center border-2 border-dashed rounded-xl transition-all duration-300 aspect-square group",
+                      uploading ? "opacity-50 pointer-events-none" : "hover:bg-primary/5 hover:border-primary/30 border-[#e2eae6] bg-[#f3f8f6]/50"
                     )}>
-                      {uploading ? <Loader2 className="h-8 w-8 animate-spin text-blue-600" /> : <ImageIcon className="h-8 w-8 text-gray-300 group-hover:text-blue-500" />}
-                      <span className="text-[10px] font-black uppercase text-gray-400 mt-2 group-hover:text-blue-600">Add Image</span>
+                      {uploading ? <Loader2 className="h-7 w-7 animate-spin text-primary" /> : <ImageIcon className="h-7 w-7 text-[#687771]/60 group-hover:text-primary transition-colors" />}
+                      <span className="text-[10px] font-bold uppercase text-[#687771] mt-2 group-hover:text-primary transition-colors">Add Image</span>
                       <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileUpload} />
                     </label>
                   </div>
                </div>
             </div>
             
-            <DialogFooter className="pt-4 border-t border-gray-100">
-              <Button variant="ghost" className="rounded-2xl h-14 font-bold text-gray-500 hover:text-black" onClick={() => setProofDialogOpen(false)}>Cancel</Button>
+            <DialogFooter className="pt-4 border-t border-[#e2eae6]">
+              <Button variant="ghost" className="rounded-xl h-11 font-bold text-[#687771] hover:bg-[#f3f8f6]" onClick={() => setProofDialogOpen(false)}>Cancel</Button>
               <Button 
-                className="rounded-2xl bg-black text-white hover:bg-zinc-800 h-14 px-10 font-bold shadow-2xl flex-1 md:flex-none" 
+                className="rounded-xl bg-primary text-white hover:bg-primary-dark h-11 px-8 font-bold shadow-md shadow-primary/10 flex-1 md:flex-none border-none" 
                 onClick={submitWithProof} 
                 disabled={proofImages.length === 0 || updateMutation.isPending}
               >
-                {updateMutation.isPending && <Loader2 className="mr-3 h-5 w-5 animate-spin" />}
+                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Transmit Request
               </Button>
             </DialogFooter>

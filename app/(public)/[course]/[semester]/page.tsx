@@ -21,7 +21,6 @@ async function getSemesterData(semesterSlug: string) {
 
     const subjects = await Subject.find({ semesterId: semester._id }).sort({ name: 1 });
     
-    // Fetch unit counts
     const subjectsWithCounts = await Promise.all(subjects.map(async (sub: any) => {
         const unitCount = await Unit.countDocuments({ subjectId: sub._id });
         return {
@@ -104,11 +103,11 @@ export default async function SemesterDetailsPage({
           __html: JSON.stringify(courseSchema),
         }}
       />
-    <div className="min-h-screen bg-[#F4F7FB] p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Bar with Breadcrumbs */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl shadow-sm shadow-primary/5 border border-[#e2eae6] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <Breadcrumbs 
               items={[
@@ -117,10 +116,10 @@ export default async function SemesterDetailsPage({
               ]}
               className="mb-2"
             />
-            <h1 className="text-2xl font-bold text-slate-900">{semesterData.name} Overview</h1>
+            <h1 className="text-2xl font-bold text-[#1c2421]">{semesterData.name} Overview</h1>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-500">
-            <BookOpen className="h-4 w-4 text-primary" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-bold text-primary">
+            <BookOpen className="h-4 w-4" />
             <span>{subjects.length} Core Subjects</span>
           </div>
         </div>
@@ -132,38 +131,38 @@ export default async function SemesterDetailsPage({
           <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center gap-2 px-2">
               <BookOpen className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-bold text-slate-800">Available Subjects</h2>
+              <h2 className="text-lg font-bold text-[#1c2421]">Available Subjects</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {subjects.map((sub: any) => (
                 <Link key={sub._id.toString()} href={`/${course}/${semester}/${sub.slug}`} className="block group h-full">
-                  <Card className="h-full border border-slate-200 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-xl overflow-hidden flex flex-col">
+                  <Card className="h-full border border-[#e2eae6] shadow-sm shadow-primary/5 hover:shadow-md hover:scale-[1.01] transition-all duration-300 bg-white rounded-2xl overflow-hidden flex flex-col">
                     <CardHeader className="p-6 pb-4">
                       <div className="flex justify-between items-start mb-3">
-                        <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary transition-colors">
+                        <div className="p-2.5 rounded-xl bg-primary/5 group-hover:bg-primary transition-colors">
                           <BookOpen className="h-5 w-5 text-primary group-hover:text-white" />
                         </div>
-                        <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-primary transition-colors mt-1" />
+                        <ChevronRight className="h-4 w-4 text-[#687771]/50 group-hover:text-primary transition-colors mt-1" />
                       </div>
-                      <CardTitle className="text-lg font-bold text-slate-800 group-hover:text-primary transition-colors">
+                      <CardTitle className="text-lg font-bold text-[#1c2421] group-hover:text-primary transition-colors">
                         {sub.name}
                       </CardTitle>
-                      <CardDescription className="text-sm mt-2 text-slate-500 font-medium leading-relaxed">
+                      <CardDescription className="text-sm mt-2 text-[#687771] font-semibold leading-relaxed">
                         Access all units, notes, and reference materials for this subject.
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="pt-0 flex-1">
-                      <div className="pt-4 border-t border-slate-50 flex items-center justify-between">
+                      <div className="pt-4 border-t border-[#e2eae6] flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          <span className="text-xs font-bold text-slate-700">{sub.unitCount} Study Units</span>
+                          <span className="text-xs font-bold text-[#1c2421]">{sub.unitCount} Study Units</span>
                         </div>
                       </div>
                     </CardContent>
                     <CardFooter className="p-0">
-                       <div className="w-full bg-slate-50 p-3 text-center border-t border-slate-100">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest group-hover:text-primary transition-colors">View Materials</span>
+                       <div className="w-full bg-[#f3f8f6] p-3 text-center border-t border-[#e2eae6]">
+                          <span className="text-[10px] font-bold text-[#687771] uppercase tracking-widest group-hover:text-primary transition-colors">View Materials</span>
                        </div>
                     </CardFooter>
                   </Card>
@@ -174,39 +173,39 @@ export default async function SemesterDetailsPage({
 
           {/* Sidebar Area */}
           <div className="space-y-6">
-            <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
-              <CardHeader className="border-b border-slate-100 pb-4">
-                <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider">Semester Details</CardTitle>
+            <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+              <CardHeader className="border-b border-[#e2eae6] pb-4">
+                <CardTitle className="text-sm font-bold text-[#1c2421] uppercase tracking-wider">Semester Details</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#687771] leading-relaxed font-semibold">
                   This semester focuses on advanced subject matters and specialized topics within the {course.toUpperCase()} curriculum.
                 </p>
-                <div className="p-4 bg-slate-50 rounded-lg space-y-3">
+                <div className="p-4 bg-[#f3f8f6] rounded-xl border border-[#e2eae6] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">Academic Year</span>
-                    <span className="text-xs font-bold text-slate-700">2025-26</span>
+                    <span className="text-xs font-semibold text-[#687771]">Academic Year</span>
+                    <span className="text-xs font-bold text-[#1c2421]">2025-26</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">Evaluation Type</span>
-                    <span className="text-xs font-bold text-slate-700">Semester Pattern</span>
+                    <span className="text-xs font-semibold text-[#687771]">Evaluation Type</span>
+                    <span className="text-xs font-bold text-[#1c2421]">Semester Pattern</span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-[#1e293b] text-white">
+            <Card className="border border-primary/15 bg-primary/5 text-[#1c2421] rounded-2xl overflow-hidden shadow-sm shadow-primary/5">
               <CardContent className="p-6 space-y-4">
-                <div className="p-3 bg-white/10 rounded-xl w-fit">
-                   <ChevronRight className="h-6 w-6 text-white" />
+                <div className="p-3 bg-primary/10 rounded-xl w-fit">
+                   <ChevronRight className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="font-bold text-lg leading-tight">Exam Schedule</h4>
-                  <p className="text-white/70 text-xs font-medium leading-relaxed">
+                  <h4 className="font-bold text-lg leading-tight text-[#1c2421]">Exam Schedule</h4>
+                  <p className="text-[#687771] text-xs font-semibold leading-relaxed">
                     Check the latest examination portal updates for this semester's finals and internals.
                   </p>
                 </div>
-                <Button variant="secondary" size="sm" className="w-full font-bold bg-white/10 hover:bg-white/20 text-white border-none mt-2">
+                <Button variant="default" className="w-full font-bold bg-primary hover:bg-primary-dark text-white border-none mt-2 rounded-xl">
                   View Schedule
                 </Button>
               </CardContent>

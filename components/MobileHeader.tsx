@@ -15,28 +15,29 @@ interface MobileHeaderProps {
 
 export function MobileHeader({ courses, user }: MobileHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur md:hidden flex items-center h-14 px-4 gap-4 justify-between">
-      <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-50 w-full border-b border-[#e2eae6] bg-white/95 backdrop-blur-md md:hidden flex items-center h-16 px-5 gap-4 justify-between">
+      <div className="flex items-center gap-3">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-primary/5 hover:text-primary">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-72">
+            <SheetContent side="left" className="p-0 w-72 border-r border-[#e2eae6]">
                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                <AppSidebarClient courses={courses} user={user} />
             </SheetContent>
           </Sheet>
-          <div className="font-semibold">MCA Study Hub</div>
+          <div className="font-bold text-[#1c2421] text-md">MCA Study Hub</div>
       </div>
       {user ? (
-          <div className="text-sm font-medium text-muted-foreground truncate max-w-[120px]">
+          <div className="text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full truncate max-w-[140px]">
               {user.name || "Student"}
           </div>
       ) : (
           <Link href="/student/login">
-            <Button size="sm" variant="default" className="h-8 rounded-full px-4 text-xs">
+            <Button size="sm" variant="default" className="h-8.5 rounded-xl px-4 text-xs font-bold bg-primary text-white border-none hover:bg-primary-dark">
+               <LogIn className="h-3.5 w-3.5 mr-1.5" />
                Sign In
             </Button>
           </Link>

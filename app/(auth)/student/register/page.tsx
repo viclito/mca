@@ -90,121 +90,119 @@ export default function StudentRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-      <Card className="w-full max-w-md border-0 shadow-lg">
-        <CardHeader className="space-y-1 flex flex-col items-center">
-           <div className="bg-primary/10 p-3 rounded-full mb-2">
-            <GraduationCap className="h-8 w-8 text-primary" />
+    <Card className="w-full max-w-md">
+      <CardHeader className="space-y-1 flex flex-col items-center">
+         <div className="bg-primary/10 p-3 rounded-full mb-2">
+          <GraduationCap className="h-8 w-8 text-primary" />
+        </div>
+        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+          Student Registration
+        </CardTitle>
+        <CardDescription className="text-center">
+          Join the portal to access course materials
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {success ? (
+          <div className="text-center space-y-4">
+             <div className="text-green-600 bg-green-100 p-3 rounded-md dark:bg-green-900/30 dark:text-green-400 font-medium">
+                {success}
+             </div>
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight text-center">
-            Student Registration
-          </CardTitle>
-          <CardDescription className="text-center">
-            Join the portal to access course materials
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {success ? (
-            <div className="text-center space-y-4">
-               <div className="text-green-600 bg-green-100 p-3 rounded-md dark:bg-green-900/30 dark:text-green-400 font-medium">
-                  {success}
-               </div>
-            </div>
-          ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Input
-                type="text"
-                placeholder="Full Name"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Input
-                type="email"
-                placeholder="Email Address"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <select 
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        value={batch}
-                        onChange={(e) => setBatch(e.target.value)}
-                        required
-                    >
-                        <option value="" disabled>Select Batch</option>
-                        {batchOptions.map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                    </select>
-                </div>
-                <div className="space-y-2">
-                    <select 
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        value={degree}
-                        onChange={(e) => setDegree(e.target.value)}
-                        disabled
-                    >
-                        <option value="MCA">MCA</option>
-                    </select>
-                </div>
-            </div>
+        ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Input
+              type="text"
+              placeholder="Full Name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Input
+              type="email"
+              placeholder="Email Address"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                  <select 
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      value={batch}
+                      onChange={(e) => setBatch(e.target.value)}
+                      required
+                  >
+                      <option value="" disabled>Select Batch</option>
+                      {batchOptions.map(opt => (
+                          <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                  </select>
+              </div>
+              <div className="space-y-2">
+                  <select 
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      value={degree}
+                      onChange={(e) => setDegree(e.target.value)}
+                      disabled
+                  >
+                      <option value="MCA">MCA</option>
+                  </select>
+              </div>
+          </div>
 
-            <div className="space-y-2">
-                <select 
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    value={college}
-                    onChange={(e) => setCollege(e.target.value)}
-                    disabled
-                >
-                    <option value="CSI Institute of Technology, Thovalai">CSI Institute of Technology, Thovalai</option>
-                </select>
-            </div>
+          <div className="space-y-2">
+              <select 
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={college}
+                  onChange={(e) => setCollege(e.target.value)}
+                  disabled
+              >
+                  <option value="CSI Institute of Technology, Thovalai">CSI Institute of Technology, Thovalai</option>
+              </select>
+          </div>
 
-            <div className="space-y-2">
-              <Input
-                type="password"
-                placeholder="Password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Input
-                type="password"
-                placeholder="Confirm Password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
-             {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-            <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
-              {registerMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Register
-            </Button>
-          </form>
-          )}
-        </CardContent>
-        {!success && (
-        <CardFooter className="flex justify-center">
-          <p className="text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/student/login" className="text-primary hover:underline font-medium">
-              Login here
-            </Link>
-          </p>
-        </CardFooter>
+          <div className="space-y-2">
+            <Input
+              type="password"
+              placeholder="Password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Input
+              type="password"
+              placeholder="Confirm Password"
+              required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </div>
+           {error && <p className="text-sm text-red-500 text-center">{error}</p>}
+          <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
+            {registerMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Register
+          </Button>
+        </form>
         )}
-      </Card>
-    </div>
+      </CardContent>
+      {!success && (
+      <CardFooter className="flex justify-center">
+        <p className="text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/student/login" className="text-primary hover:underline font-medium">
+            Login here
+          </Link>
+        </p>
+      </CardFooter>
+      )}
+    </Card>
   );
 }

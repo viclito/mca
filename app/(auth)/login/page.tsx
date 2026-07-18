@@ -59,7 +59,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="glass border-0 shadow-lg dark:bg-gray-900/50 dark:backdrop-blur-xl">
+    <Card className="w-full max-w-md">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold tracking-tight text-center">
           Admin Login

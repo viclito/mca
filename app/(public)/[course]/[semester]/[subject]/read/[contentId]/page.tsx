@@ -22,7 +22,6 @@ interface ReadPageProps {
   }>;
 }
 
-// Function to convert Google Drive view link to download link
 const getDownloadUrl = (viewUrl: string) => {
   if (viewUrl.includes('drive.google.com')) {
     const match = viewUrl.match(/\/d\/(.+?)\//) || viewUrl.match(/id=(.+?)(&|$)/);
@@ -121,9 +120,6 @@ export default async function ReadPage({ params }: ReadPageProps) {
       });
   }
 
-  // Find the unit to generate back link correctly? 
-  // We can just go back to subject page or try to link back to unit if we fetch it.
-  // For simplicity, let's link back to unit if we can find it, otherwise subject.
   let backLink = `/${course}/${semester}/${subject}`;
   if (content.unitId) {
       backLink += `/unit/${content.unitId._id?.toString() || content.unitId.toString()}`;
@@ -153,16 +149,16 @@ export default async function ReadPage({ params }: ReadPageProps) {
       )}
     <div className="min-h-screen bg-background flex flex-col">
        {/* Minimal Reader Header */}
-       <div className="h-14 border-b flex items-center px-4 justify-between bg-background sticky top-0 z-10">
-          <Link href={backLink} className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground">
-             <ArrowLeft className="mr-2 h-4 w-4" />
+       <div className="h-16 border-b border-[#e2eae6] flex items-center px-6 justify-between bg-white sticky top-0 z-10">
+          <Link href={backLink} className="flex items-center text-sm font-bold text-[#687771] hover:text-primary transition-colors">
+             <ArrowLeft className="mr-2 h-4.5 w-4.5 text-primary" />
              Back
           </Link>
-          <div className="font-semibold text-sm truncate max-w-[150px] md:max-w-md">
+          <div className="font-bold text-sm text-[#1c2421] truncate max-w-[150px] md:max-w-md">
              {content.title}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" asChild title="Download PDF">
+            <Button variant="ghost" size="icon" asChild title="Download PDF" className="h-9 w-9 rounded-xl hover:bg-primary/5 hover:text-primary">
                <a href={getDownloadUrl(content.url)} download target="_blank" rel="noopener noreferrer">
                  <Download className="h-4 w-4" />
                </a>
@@ -170,7 +166,7 @@ export default async function ReadPage({ params }: ReadPageProps) {
           </div>
        </div>
 
-       <div className="flex-1 bg-zinc-100 dark:bg-zinc-950/50 p-4 md:p-8 flex items-center justify-center">
+       <div className="flex-1 bg-[#f3f8f6] p-4 md:p-8 flex items-center justify-center">
           <BookViewer url={content.url} />
        </div>
     </div>
