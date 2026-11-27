@@ -15,7 +15,7 @@ function Badge({ className, variant = "default", children, ...props }: BadgeProp
 
   if (variant === "default") {
     customStyle = {
-      ...(hasCustomBg ? {} : { backgroundColor: "#e6f7f3" }),
+      ...(hasCustomBg ? {} : { backgroundColor: "#e8f2fc" }),
       ...(hasCustomText ? {} : { color: "#0f766e" }),
       ...(hasCustomBorder ? {} : { border: "none" }),
     };
@@ -34,8 +34,8 @@ function Badge({ className, variant = "default", children, ...props }: BadgeProp
   } else if (variant === "outline") {
     customStyle = {
       ...(hasCustomBg ? {} : { backgroundColor: "transparent" }),
-      ...(hasCustomText ? {} : { color: "#687771" }),
-      ...(hasCustomBorder ? {} : { border: "1px solid #e2eae6" }),
+      ...(hasCustomText ? {} : { color: "#5b6b82" }),
+      ...(hasCustomBorder ? {} : { border: "1px solid #dfe7f2" }),
     };
   }
 

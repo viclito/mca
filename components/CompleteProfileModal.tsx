@@ -145,7 +145,7 @@ export default function CompleteProfileModal() {
                     <Label htmlFor="complete-profile-batch">Batch</Label>
                     <select 
                         id="complete-profile-batch"
-                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#1ab293]"
+                        className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#0769ce]"
                         value={batch}
                         onChange={(e) => setBatch(e.target.value)}
                     >
@@ -159,7 +159,7 @@ export default function CompleteProfileModal() {
                     <Label htmlFor="complete-profile-degree">Degree</Label>
                     <select 
                         id="complete-profile-degree"
-                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:opacity-60"
+                        className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm disabled:opacity-60"
                         value={degree}
                         onChange={(e) => setDegree(e.target.value)}
                         disabled
@@ -171,7 +171,7 @@ export default function CompleteProfileModal() {
                     <Label htmlFor="complete-profile-college">College</Label>
                     <select 
                         id="complete-profile-college"
-                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:opacity-60"
+                        className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm disabled:opacity-60"
                         value={college}
                         onChange={(e) => setCollege(e.target.value)}
                         disabled

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 215 704 600" fill="none">
+  <defs>
+    <linearGradient id="mhGradFull" x1="295" y1="260" x2="725" y2="570" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b6efd" />
+      <stop offset="55%" stop-color="#0659b5" />
+      <stop offset="100%" stop-color="#0c3f76" />
+    </linearGradient>
+    <clipPath id="mClipFull">
+      <rect x="254" y="154" width="283" height="512" />
+    </clipPath>
+    <mask id="hUpperGapMaskFull" maskUnits="userSpaceOnUse" x="160" y="215" width="704" height="600">
+      <rect x="160" y="215" width="704" height="600" fill="#ffffff" />
+      <path d="M 622 422 A 64 64 0 0 1 735 462" stroke="#000000" stroke-width="64" fill="none" />
+    </mask>
+  </defs>
+
+  <path
+    clip-path="url(#mClipFull)"
+    d="M 319.5 572 L 319.5 398 A 64 64 0 0 1 447.5 398 L 447.5 572 M 447.5 418 L 447.5 398 A 64 64 0 0 1 575.5 398"
+    stroke="url(#mhGradFull)"
+    stroke-width="41.5"
+    stroke-linecap="butt"
+    fill="none"
+  />
+  <path
+    d="M 575.5 488 L 575.5 316 A 64 64 0 1 1 686 364"
+    stroke="url(#mhGradFull)"
+    stroke-width="41.5"
+    stroke-linecap="butt"
+    fill="none"
+    mask="url(#hUpperGapMaskFull)"
+  />
+  <path
+    d="M 575.5 488 L 575.5 458 A 64 64 0 0 1 703.5 458 L 703.5 572"
+    stroke="url(#mhGradFull)"
+    stroke-width="41.5"
+    stroke-linecap="butt"
+    fill="none"
+  />
+  <circle cx="575.5" cy="541.5" r="30.5" fill="url(#mhGradFull)" />
+
+  <text
+    x="512"
+    y="724"
+    text-anchor="middle"
+    fill="#082454"
+    font-family="Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-weight="800"
+    font-size="112"
+    letter-spacing="4"
+  >MCA HUB</text>
+  <text
+    x="512"
+    y="778"
+    text-anchor="middle"
+    fill="#082454"
+    font-family="Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-weight="500"
+    font-size="29.5"
+    letter-spacing="1.4"
+  >CSI INSTITUTE OF TECHNOLOGY, THOVALAI</text>
+</svg>

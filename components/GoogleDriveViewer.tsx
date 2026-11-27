@@ -50,8 +50,8 @@ export function GoogleDriveViewer({ url, type, title }: GoogleDriveViewerProps) 
       <div
         className={
           type === "video"
-            ? "aspect-video w-full bg-white rounded-2xl overflow-hidden border border-[#e2eae6] relative shadow-sm shadow-primary/5"
-            : "w-full h-[calc(100vh-11rem)] min-h-[600px] bg-white rounded-2xl overflow-hidden border border-[#e2eae6] relative shadow-sm shadow-primary/5"
+            ? "aspect-video w-full bg-white rounded-2xl overflow-hidden border border-[#dfe7f2] relative shadow-sm shadow-primary/5"
+            : "w-full h-[calc(100vh-11rem)] min-h-[600px] bg-white rounded-2xl overflow-hidden border border-[#dfe7f2] relative shadow-sm shadow-primary/5"
         }
       >
         <iframe
@@ -63,7 +63,7 @@ export function GoogleDriveViewer({ url, type, title }: GoogleDriveViewerProps) 
         ></iframe>
       </div>
       <div className="flex items-center justify-between gap-4">
-         <h3 className="font-semibold text-[#1c2421] truncate pr-4">{title}</h3>
+         <h3 className="font-semibold text-[#0e1f3b] truncate pr-4">{title}</h3>
          <div className="flex gap-2 shrink-0">
             <Button variant="outline" size="sm" asChild>
                 <a href={url} target="_blank" rel="noopener noreferrer">

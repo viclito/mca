@@ -74,7 +74,13 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", bgcolor: "background.paper" }}>
       {/* Title */}
-      <Box sx={{ height: 64, display: "flex", alignItems: "center", px: 3, borderBottom: 1, borderColor: "divider" }}>
+      <Box sx={{ height: 64, display: "flex", alignItems: "center", gap: 1.5, px: 3, borderBottom: 1, borderColor: "divider" }}>
+        <Box
+          component="img"
+          src="/icon.svg"
+          alt="MCA Hub"
+          sx={{ width: 28, height: 28, objectFit: "contain", flexShrink: 0 }}
+        />
         <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: "-0.02em", color: "primary.main" }}>
           MCA Admin
         </Typography>
@@ -129,7 +135,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
                     transition: "all 0.2s ease",
                     color: isActive ? "primary.contrastText" : "text.secondary",
                     bgcolor: isActive ? "primary.main" : "transparent",
-                    boxShadow: isActive ? "0 4px 12px rgba(26, 178, 147, 0.2)" : "none",
+                    boxShadow: isActive ? "0 4px 12px rgba(7, 105, 206, 0.2)" : "none",
                     "&.Mui-selected": {
                       color: "primary.contrastText",
                       bgcolor: "primary.main",
@@ -183,10 +189,10 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
             py: 0.75,
             px: 2,
             color: pathname === "/admin/settings" ? "primary.main" : "text.secondary",
-            bgcolor: pathname === "/admin/settings" ? "rgba(26, 178, 147, 0.08)" : "transparent",
+            bgcolor: pathname === "/admin/settings" ? "rgba(7, 105, 206, 0.08)" : "transparent",
             "&.Mui-selected": {
               color: "primary.main",
-              bgcolor: "rgba(26, 178, 147, 0.1)",
+              bgcolor: "rgba(7, 105, 206, 0.1)",
             },
             "&:hover": { color: "text.primary" },
           }}

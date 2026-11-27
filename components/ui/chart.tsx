@@ -20,7 +20,7 @@ export function Chart({
   subtitle,
   percentage = 70,
   data = [],
-  accentColor = "#1ab293",
+  accentColor = "#0769ce",
   className,
   ...props
 }: ChartProps) {
@@ -33,11 +33,11 @@ export function Chart({
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
     return (
-      <div className={cn("flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5", className)} {...props}>
+      <div className={cn("flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-[#dfe7f2] shadow-sm shadow-primary/5", className)} {...props}>
         <div className="relative flex items-center justify-center">
           <svg height={radius * 2} width={radius * 2} className="transform -rotate-90">
             <circle
-              stroke="#eff6f3"
+              stroke="#eef3f9"
               fill="transparent"
               strokeWidth={stroke}
               r={normalizedRadius}
@@ -57,11 +57,11 @@ export function Chart({
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="text-sm font-extrabold text-[#1c2421]">{value}</span>
+            <span className="text-sm font-extrabold text-[#0e1f3b]">{value}</span>
           </div>
         </div>
-        {title && <span className="text-[11px] font-bold text-[#687771] mt-3.5 tracking-wide uppercase">{title}</span>}
-        {subtitle && <span className="text-[10px] text-[#687771]/60 mt-0.5">{subtitle}</span>}
+        {title && <span className="text-[11px] font-bold text-[#5b6b82] mt-3.5 tracking-wide uppercase">{title}</span>}
+        {subtitle && <span className="text-[10px] text-[#5b6b82]/60 mt-0.5">{subtitle}</span>}
       </div>
     );
   }
@@ -70,17 +70,17 @@ export function Chart({
     // Vertical bar chart
     const maxVal = Math.max(...data.map(d => d.value), 1);
     return (
-      <div className={cn("p-5 bg-white rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5", className)} {...props}>
+      <div className={cn("p-5 bg-white rounded-2xl border border-[#dfe7f2] shadow-sm shadow-primary/5", className)} {...props}>
         <div className="flex justify-between items-center mb-5">
-          {title && <h4 className="text-[13px] font-extrabold text-[#1c2421] tracking-tight">{title}</h4>}
-          {subtitle && <span className="text-[11px] font-bold text-[#687771] bg-primary/10 px-2.5 py-1 rounded-lg text-primary">{subtitle}</span>}
+          {title && <h4 className="text-[13px] font-extrabold text-[#0e1f3b] tracking-tight">{title}</h4>}
+          {subtitle && <span className="text-[11px] font-bold text-[#5b6b82] bg-primary/10 px-2.5 py-1 rounded-lg text-primary">{subtitle}</span>}
         </div>
         <div className="flex items-end justify-between h-36 pt-4 gap-2">
           {data.map((item, idx) => {
             const barHeight = (item.value / maxVal) * 100;
             return (
               <div key={idx} className="flex flex-col items-center flex-1 group">
-                <div className="w-full bg-[#f3f8f6] rounded-t-lg h-full flex items-end relative overflow-hidden">
+                <div className="w-full bg-[#f4f7fb] rounded-t-lg h-full flex items-end relative overflow-hidden">
                   <div
                     className="w-full rounded-t-lg transition-all duration-500"
                     style={{
@@ -89,7 +89,7 @@ export function Chart({
                     }}
                   />
                 </div>
-                <span className="text-[10px] font-bold text-[#687771] mt-2 tracking-wide uppercase">{item.label}</span>
+                <span className="text-[10px] font-bold text-[#5b6b82] mt-2 tracking-wide uppercase">{item.label}</span>
               </div>
             );
           })}
@@ -107,12 +107,12 @@ export function Chart({
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
     return (
-      <div className={cn("p-5 bg-white rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5 flex flex-col items-center justify-center", className)} {...props}>
-        {title && <h4 className="text-[13px] font-extrabold text-[#1c2421] tracking-tight mb-4 text-left w-full">{title}</h4>}
+      <div className={cn("p-5 bg-white rounded-2xl border border-[#dfe7f2] shadow-sm shadow-primary/5 flex flex-col items-center justify-center", className)} {...props}>
+        {title && <h4 className="text-[13px] font-extrabold text-[#0e1f3b] tracking-tight mb-4 text-left w-full">{title}</h4>}
         <div className="relative flex items-center justify-center h-32 w-32">
           <svg height={radius * 2} width={radius * 2} className="transform -rotate-90">
             <circle
-              stroke="#eff6f3"
+              stroke="#eef3f9"
               fill="transparent"
               strokeWidth={strokeWidth}
               r={normalizedRadius}
@@ -132,8 +132,8 @@ export function Chart({
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="text-xl font-extrabold text-[#1c2421]">{value || `${percentage}%`}</span>
-            {subtitle && <span className="text-[10px] text-[#687771] font-semibold mt-0.5">{subtitle}</span>}
+            <span className="text-xl font-extrabold text-[#0e1f3b]">{value || `${percentage}%`}</span>
+            {subtitle && <span className="text-[10px] text-[#5b6b82] font-semibold mt-0.5">{subtitle}</span>}
           </div>
         </div>
       </div>
@@ -142,11 +142,11 @@ export function Chart({
 
   // Default Line/Area Preview
   return (
-    <div className={cn("p-5 bg-white rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5", className)} {...props}>
+    <div className={cn("p-5 bg-white rounded-2xl border border-[#dfe7f2] shadow-sm shadow-primary/5", className)} {...props}>
       <div className="flex justify-between items-start mb-4">
         <div>
-          {title && <h4 className="text-[11px] font-bold text-[#687771] uppercase tracking-wider">{title}</h4>}
-          {value && <span className="text-2xl font-black text-[#1c2421] mt-1 block">{value}</span>}
+          {title && <h4 className="text-[11px] font-bold text-[#5b6b82] uppercase tracking-wider">{title}</h4>}
+          {value && <span className="text-2xl font-black text-[#0e1f3b] mt-1 block">{value}</span>}
         </div>
         {subtitle && (
           <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md">

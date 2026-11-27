@@ -2,13 +2,13 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'MCA - CSI Institute of Technology, Thovalai',
-    short_name: 'MCA CSIT',
-    description: 'Comprehensive learning portal for MCA students at CSI Institute of Technology, Thovalai.',
+    name: 'MCA - C. S. I Institute of Technology, Thovalai',
+    short_name: 'MCA Hub',
+    description: 'Comprehensive learning portal for MCA students at C. S. I Institute of Technology, Thovalai.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#2563eb',
+    theme_color: '#0769ce',
     icons: [
       {
         src: '/android-chrome-192x192.png',
@@ -19,6 +19,11 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/android-chrome-512x512.png',
         sizes: '512x512',
         type: 'image/png',
+      },
+      {
+        src: '/icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
       },
     ],
   };

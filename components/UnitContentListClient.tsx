@@ -119,7 +119,7 @@ function NoteCard({ note }: { note: Content }) {
                           Read Now
                       </a>
                     </Button>
-                    <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#e2eae6] transition-colors" title="Download PDF">
+                    <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#dfe7f2] transition-colors" title="Download PDF">
                       <a href={note.url} download target="_blank" rel="noopener noreferrer" aria-label={`Download ${note.title}`}>
                         <Download className="h-4 w-4" />
                       </a>

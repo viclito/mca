@@ -4,13 +4,13 @@ import { Box, Typography, Button, Chip, Divider } from "@mui/material"
 import { Pencil, Trash2, Tag } from "lucide-react"
 
 const CARD_THEME = {
-  border: "rgba(226, 234, 230, 0.8)",
-  shadow: "0px 8px 30px rgba(26, 178, 147, 0.04), 0px 4px 10px rgba(0, 0, 0, 0.02)",
-  hoverShadow: "0px 12px 32px rgba(26, 178, 147, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.04)",
-  badgeBg: "rgba(26, 178, 147, 0.1)",
-  badgeText: "#15987d",
-  iconBg: "#f3f8f6",
-  iconColor: "#1ab293",
+  border: "rgba(223, 231, 242, 0.8)",
+  shadow: "0px 8px 30px rgba(7, 105, 206, 0.04), 0px 4px 10px rgba(0, 0, 0, 0.02)",
+  hoverShadow: "0px 12px 32px rgba(7, 105, 206, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.04)",
+  badgeBg: "rgba(7, 105, 206, 0.1)",
+  badgeText: "#035392",
+  iconBg: "#f4f7fb",
+  iconColor: "#0769ce",
 }
 
 export interface MetaRow {
@@ -46,7 +46,7 @@ export function AdminItemCard({
         transition: "box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease",
         "&:hover": {
           boxShadow: CARD_THEME.hoverShadow,
-          borderColor: "rgba(26, 178, 147, 0.3)",
+          borderColor: "rgba(7, 105, 206, 0.3)",
           transform: "translateY(-2px)",
         },
         display: "flex",
@@ -104,12 +104,12 @@ export function AdminItemCard({
                 textTransform: "none",
                 fontWeight: 600,
                 fontSize: "0.78rem",
-                bgcolor: "rgba(26, 178, 147, 0.08)",
-                color: "#15987d",
+                bgcolor: "rgba(7, 105, 206, 0.08)",
+                color: "#035392",
                 px: 1.5,
                 py: 0.6,
                 minWidth: 0,
-                "&:hover": { bgcolor: "rgba(26, 178, 147, 0.16)", transform: "none" },
+                "&:hover": { bgcolor: "rgba(7, 105, 206, 0.16)", transform: "none" },
                 boxShadow: "none",
               }}
             >
@@ -168,7 +168,7 @@ export function AdminItemCard({
                     variant="caption"
                     sx={{ color: "text.secondary", fontSize: "0.75rem", lineHeight: 1.35, minWidth: 0, overflowWrap: "anywhere", wordBreak: "break-word" }}
                   >
-                    {row.label ? <strong style={{ color: "#1c2421", marginRight: 4 }}>{row.label}:</strong> : null}
+                    {row.label ? <strong style={{ color: "#0e1f3b", marginRight: 4 }}>{row.label}:</strong> : null}
                     {row.value}
                   </Typography>
                 </Box>

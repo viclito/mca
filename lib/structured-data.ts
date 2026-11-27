@@ -7,8 +7,9 @@ export function generateOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     name: siteConfig.name,
+    alternateName: ["MCA Hub", "MCA - CSI Institute of Technology, Thovalai"],
     description: siteConfig.description,
-    url: siteConfig.url,
+    url: `${siteConfig.url}/`,
     logo: `${siteConfig.url}/logo.png`,
     sameAs: [
       // Add social media links
@@ -21,8 +22,14 @@ export function generateWebSiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.name,
+    alternateName: ["MCA Hub", "MCA - CSI Institute of Technology, Thovalai"],
     description: siteConfig.description,
-    url: siteConfig.url,
+    url: `${siteConfig.url}/`,
+    publisher: {
+      "@type": "EducationalOrganization",
+      name: siteConfig.name,
+      url: `${siteConfig.url}/`,
+    },
     potentialAction: {
       "@type": "SearchAction",
       target: {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, GraduationCap } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -109,8 +109,8 @@ export default function StudentRegisterPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="space-y-1 flex flex-col items-center">
-         <div className="bg-primary/10 p-3 rounded-full mb-2">
-          <GraduationCap className="h-8 w-8 text-primary" />
+         <div className="bg-white border border-[#dfe7f2] shadow-sm p-2.5 rounded-2xl mb-2">
+          <img src="/icon.svg" alt="MCA Hub" className="h-9 w-9 object-contain" />
         </div>
         <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Student Registration
@@ -159,7 +159,7 @@ export default function StudentRegisterPage() {
                   <Label htmlFor="student-reg-batch">Batch</Label>
                   <select 
                       id="student-reg-batch"
-                      className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#1ab293] focus-visible:ring-1 focus-visible:ring-[#1ab293] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#0769ce] focus-visible:ring-1 focus-visible:ring-[#0769ce] disabled:cursor-not-allowed disabled:opacity-50"
                       value={batch}
                       onChange={(e) => setBatch(e.target.value)}
                       required
@@ -174,7 +174,7 @@ export default function StudentRegisterPage() {
                   <Label htmlFor="student-reg-degree">Degree</Label>
                   <select 
                       id="student-reg-degree"
-                      className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                       value={degree}
                       onChange={(e) => setDegree(e.target.value)}
                       disabled
@@ -188,7 +188,7 @@ export default function StudentRegisterPage() {
               <Label htmlFor="student-reg-college">College</Label>
               <select 
                   id="student-reg-college"
-                  className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex h-10 w-full rounded-[12px] border border-[#dfe7f2] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                   value={college}
                   onChange={(e) => setCollege(e.target.value)}
                   disabled

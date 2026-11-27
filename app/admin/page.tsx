@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
   const isSuperAdmin = session?.user?.role === "super_admin";
 
   const statItems = [
-    { title: "Total Degrees", value: stats.degrees, icon: GraduationCap, color: "primary.main", bg: "rgba(26, 178, 147, 0.1)" },
+    { title: "Total Degrees", value: stats.degrees, icon: GraduationCap, color: "primary.main", bg: "rgba(7, 105, 206, 0.1)" },
     { title: "Active Subjects", value: stats.subjects, icon: BookOpen, color: "secondary.main", bg: "rgba(14, 165, 233, 0.1)" },
     { title: "Content Items", value: stats.content, icon: FileVideo, color: "success.main", bg: "rgba(16, 185, 129, 0.1)" },
     { title: "Admins", value: stats.admins, icon: Users, color: "warning.main", bg: "rgba(245, 158, 11, 0.1)" },
@@ -191,7 +191,7 @@ export default async function AdminDashboardPage() {
                             }
                           }}
                         >
-                          <Avatar sx={{ bgcolor: "rgba(26, 178, 147, 0.12)", color: "primary.main", width: 40, height: 40 }}>
+                          <Avatar sx={{ bgcolor: "rgba(7, 105, 206, 0.12)", color: "primary.main", width: 40, height: 40 }}>
                             <IconComponent className="h-5 w-5" />
                           </Avatar>
                           <Box sx={{ flex: 1, minWidth: 0 }}>

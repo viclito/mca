@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2, GraduationCap, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,8 +76,8 @@ function LoginContent() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="space-y-1 flex flex-col items-center">
-        <div className="bg-primary/10 p-3 rounded-full mb-2">
-          <GraduationCap className="h-8 w-8 text-primary" />
+        <div className="bg-white border border-[#dfe7f2] shadow-sm p-2.5 rounded-2xl mb-2">
+          <img src="/icon.svg" alt="MCA Hub" className="h-9 w-9 object-contain" />
         </div>
         <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Student Portal

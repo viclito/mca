@@ -25,15 +25,15 @@ export function StudyMaterialCard({ title, type, url, isLast }: StudyMaterialCar
   return (
     <div className={cn(
       "flex items-center justify-between p-4.5 transition-all duration-200 hover:bg-primary/5 group",
-      !isLast && "border-b border-[#e2eae6]"
+      !isLast && "border-b border-[#dfe7f2]"
     )}>
       <div className="flex items-center gap-4 min-w-0">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
           {type === 'note' ? <StickyNote className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
         </div>
         <div className="min-w-0">
-          <h3 className="font-bold text-[#1c2421] group-hover:text-primary transition-colors truncate pr-4">{title}</h3>
-          <p className="text-[11px] text-[#687771] mt-0.5 uppercase tracking-wider font-bold">
+          <h3 className="font-bold text-[#0e1f3b] group-hover:text-primary transition-colors truncate pr-4">{title}</h3>
+          <p className="text-[11px] text-[#5b6b82] mt-0.5 uppercase tracking-wider font-bold">
             {type === 'note' ? 'Study Note' : 'PDF Document'}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function StudyMaterialCard({ title, type, url, isLast }: StudyMaterialCar
            size="icon"
            asChild
            title={type === 'note' ? 'Download Note' : 'Download PDF'}
-           className="h-9 w-9 text-[#687771]/60 hover:text-primary hover:bg-primary/10 rounded-xl"
+           className="h-9 w-9 text-[#5b6b82]/60 hover:text-primary hover:bg-primary/10 rounded-xl"
          >
             <a
               href={getDownloadUrl(url)}

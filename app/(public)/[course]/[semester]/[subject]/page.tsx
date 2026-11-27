@@ -132,7 +132,7 @@ export default async function SubjectDetailsPage({
       />
     <div className="min-h-screen bg-background">
        {/* Header */}
-      <div className="px-6 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b border-[#e2eae6] bg-white">
+      <div className="px-6 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b border-[#dfe7f2] bg-white">
         <div className="max-w-6xl mx-auto">
           <Breadcrumbs 
             items={[
@@ -143,18 +143,18 @@ export default async function SubjectDetailsPage({
             className="mb-4"
           />
           <div className="flex flex-col gap-1">
-             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1c2421]">{subject.name}</h1>
-             <p className="text-sm font-semibold text-[#687771]">Select a unit to view topics and resources.</p>
+             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0e1f3b]">{subject.name}</h1>
+             <p className="text-sm font-semibold text-[#5b6b82]">Select a unit to view topics and resources.</p>
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-6">
         <Tabs defaultValue="units" className="w-full space-y-6">
-          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#e2eae6] rounded-none gap-2 sm:gap-4">
+          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#dfe7f2] rounded-none gap-2 sm:gap-4">
             <TabsTrigger 
               value="units" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#5b6b82] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <Layers className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default async function SubjectDetailsPage({
             </TabsTrigger>
             <TabsTrigger 
               value="books" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#5b6b82] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
               disabled={!books || books.length === 0}
             >
               <div className="flex items-center gap-1.5 sm:gap-2">
@@ -181,7 +181,7 @@ export default async function SubjectDetailsPage({
             </TabsTrigger>
             <TabsTrigger 
               value="papers" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#5b6b82] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
               disabled={!questionPapers || questionPapers.length === 0}
             >
               <div className="flex items-center gap-1.5 sm:gap-2">
@@ -198,19 +198,19 @@ export default async function SubjectDetailsPage({
 
           <TabsContent value="units" className="mt-4 animate-in fade-in slide-in-from-bottom-3 duration-500 outline-none">
             {units.length === 0 ? (
-              <div className="text-center py-16 border rounded-2xl border-dashed border-[#e2eae6] bg-white">
+              <div className="text-center py-16 border rounded-2xl border-dashed border-[#dfe7f2] bg-white">
                 <Layers className="h-10 w-10 mx-auto mb-3 opacity-25 text-primary" />
-                <p className="text-sm font-semibold text-[#687771]">No units added for this subject yet.</p>
+                <p className="text-sm font-semibold text-[#5b6b82]">No units added for this subject yet.</p>
               </div>
             ) : (
-            <div className="space-y-px overflow-hidden rounded-2xl border border-[#e2eae6] bg-white shadow-sm shadow-primary/5">
+            <div className="space-y-px overflow-hidden rounded-2xl border border-[#dfe7f2] bg-white shadow-sm shadow-primary/5">
               {units.map((unit: any, idx: number) => (
                 <Link 
                   key={unit._id.toString()} 
                   href={`/${course}/${semester}/${subjectSlug}/unit/${unit._id.toString()}`}
                   className={cn(
                     "flex items-center justify-between p-4.5 transition-all duration-200 hover:bg-primary/5 group",
-                    idx !== units.length - 1 && "border-b border-[#e2eae6]"
+                    idx !== units.length - 1 && "border-b border-[#dfe7f2]"
                   )}
                 >
                   <div className="flex items-center gap-4">
@@ -218,18 +218,18 @@ export default async function SubjectDetailsPage({
                       <Layers className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-[#1c2421] group-hover:text-primary transition-colors">{unit.name}</h3>
+                      <h3 className="font-bold text-[#0e1f3b] group-hover:text-primary transition-colors">{unit.name}</h3>
                       <div className="flex items-center gap-3 mt-1">
-                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#687771]">
+                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#5b6b82]">
                           <VideoIcon className="h-3 w-3 text-primary" /> {unit.videoCount} Videos
                         </span>
-                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#687771]">
+                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#5b6b82]">
                           <FileText className="h-3 w-3 text-primary" /> {unit.pdfCount + unit.noteCount} Materials
                         </span>
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#687771]/30 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                  <ChevronRight className="h-4 w-4 text-[#5b6b82]/30 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                 </Link>
               ))}
             </div>
@@ -238,7 +238,7 @@ export default async function SubjectDetailsPage({
 
           {books && books.length > 0 && (
             <TabsContent value="books" className="mt-4 animate-in fade-in slide-in-from-bottom-3 duration-500 outline-none">
-              <div className="space-y-px overflow-hidden rounded-2xl border border-[#e2eae6] bg-white shadow-sm shadow-primary/5">
+              <div className="space-y-px overflow-hidden rounded-2xl border border-[#dfe7f2] bg-white shadow-sm shadow-primary/5">
                 {books.map((book: any, idx: number) => (
                   <a 
                     key={book._id.toString()} 
@@ -247,7 +247,7 @@ export default async function SubjectDetailsPage({
                     rel="noopener noreferrer"
                     className={cn(
                       "flex items-center justify-between p-4.5 transition-all duration-200 hover:bg-primary/5 group",
-                      idx !== books.length - 1 && "border-b border-[#e2eae6]"
+                      idx !== books.length - 1 && "border-b border-[#dfe7f2]"
                     )}
                   >
                     <div className="flex items-center gap-4">
@@ -255,7 +255,7 @@ export default async function SubjectDetailsPage({
                         <Library className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-[#1c2421] group-hover:text-primary transition-colors">{book.title}</h3>
+                        <h3 className="font-bold text-[#0e1f3b] group-hover:text-primary transition-colors">{book.title}</h3>
                         <div className="flex items-center gap-2 mt-1">
                           <Badge variant="outline" className="h-5 px-1.5 text-[10px] uppercase font-bold tracking-wider border-primary/20 text-primary bg-primary/5">
                             PDF Book
@@ -263,7 +263,7 @@ export default async function SubjectDetailsPage({
                         </div>
                       </div>
                     </div>
-                    <ExternalLink className="h-4 w-4 text-[#687771]/30 group-hover:text-primary transition-all" />
+                    <ExternalLink className="h-4 w-4 text-[#5b6b82]/30 group-hover:text-primary transition-all" />
                   </a>
                 ))}
               </div>
@@ -272,7 +272,7 @@ export default async function SubjectDetailsPage({
 
           {questionPapers && questionPapers.length > 0 && (
             <TabsContent value="papers" className="mt-4 animate-in fade-in slide-in-from-bottom-3 duration-500 outline-none">
-              <div className="space-y-px overflow-hidden rounded-2xl border border-[#e2eae6] bg-white shadow-sm shadow-primary/5">
+              <div className="space-y-px overflow-hidden rounded-2xl border border-[#dfe7f2] bg-white shadow-sm shadow-primary/5">
                 {questionPapers.map((paper: any, idx: number) => (
                   <a 
                     key={paper._id.toString()} 
@@ -281,7 +281,7 @@ export default async function SubjectDetailsPage({
                     rel="noopener noreferrer"
                     className={cn(
                       "flex items-center justify-between p-4.5 transition-all duration-200 hover:bg-primary/5 group",
-                      idx !== questionPapers.length - 1 && "border-b border-[#e2eae6]"
+                      idx !== questionPapers.length - 1 && "border-b border-[#dfe7f2]"
                     )}
                   >
                     <div className="flex items-center gap-4">
@@ -289,7 +289,7 @@ export default async function SubjectDetailsPage({
                         <FileQuestion className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-[#1c2421] group-hover:text-primary transition-colors">{paper.title}</h3>
+                        <h3 className="font-bold text-[#0e1f3b] group-hover:text-primary transition-colors">{paper.title}</h3>
                         <div className="flex items-center gap-2 mt-1">
                           <Badge variant="outline" className="h-5 px-1.5 text-[10px] uppercase font-bold tracking-wider border-primary/20 text-primary bg-primary/5">
                             {paper.year}
@@ -297,7 +297,7 @@ export default async function SubjectDetailsPage({
                         </div>
                       </div>
                     </div>
-                    <ExternalLink className="h-4 w-4 text-[#687771]/30 group-hover:text-primary transition-all" />
+                    <ExternalLink className="h-4 w-4 text-[#5b6b82]/30 group-hover:text-primary transition-all" />
                   </a>
                 ))}
               </div>

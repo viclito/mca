@@ -1,15 +1,16 @@
 // SEO Configuration for MCA Hub Application
 
 export const siteConfig = {
-  name: "MCA - CSI Institute of Technology, Thovalai",
-  title: "MCA | CSI Institute of Technology, Thovalai",
-  description: "MCA Hub - Comprehensive learning portal for MCA students at CSI Institute of Technology, Thovalai. Access course materials, study resources, videos, and PDFs.",
+  name: "MCA - C. S. I Institute of Technology, Thovalai",
+  title: "MCA - C. S. I Institute of Technology, Thovalai",
+  description: "MCA Hub - Comprehensive learning portal for MCA students at C. S. I Institute of Technology, Thovalai. Access course materials, study resources, videos, and PDFs.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://csi-mca.vercel.app",
   ogImage: "/og-image.png",
   keywords: [
     "MCA",
     "Master of Computer Applications",
     "CSI Institute of Technology",
+    "C. S. I Institute of Technology, Thovalai",
     "CSI Institute of Technology Thovalai",
     "CSIT Thovalai MCA",
     "MCA Study Materials",
@@ -26,12 +27,12 @@ export const siteConfig = {
   ],
   authors: [
     {
-      name: "MCA Department, CSI Institute of Technology, Thovalai",
+      name: "MCA Department, C. S. I Institute of Technology, Thovalai",
       url: "https://csi-mca.vercel.app/about",
     },
   ],
-  creator: "CSI Institute of Technology, Thovalai",
-  publisher: "CSI Institute of Technology, Thovalai",
+  creator: "C. S. I Institute of Technology, Thovalai",
+  publisher: "C. S. I Institute of Technology, Thovalai",
   language: "en-US",
   locale: "en_US",
 };
@@ -44,6 +45,7 @@ export const socialLinks = {
 
 export const defaultMetadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
   title: {
     default: siteConfig.title,
     template: `%s | ${siteConfig.name}`,
@@ -94,13 +96,16 @@ export const defaultMetadata = {
   },
   icons: {
     icon: [
-      { url: "/icon.png" },
-      { url: "/favicon.ico", rel: "icon" }
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
     ],
     shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
-  manifest: "/manifest.json",
+  manifest: "/manifest.webmanifest",
   verification: {
     google: "cETdfQKwsKBINm-2olRvmXjb5-CkvK1XfP63Nul-qYs",
   },

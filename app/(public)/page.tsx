@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
-import { GraduationCap, ArrowRight, Library, Bell, ExternalLink } from "lucide-react";
+import { ArrowRight, Library, Bell, ExternalLink } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -123,20 +123,20 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background pb-20">
-      <div className="hidden md:block bg-white border-b border-[#e2eae6] sticky top-0 w-full z-40 transition-all duration-200">
+      <div className="hidden md:block bg-white border-b border-[#dfe7f2] sticky top-0 w-full z-40 transition-all duration-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between h-16 px-6">
              <Link href="/" className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
-                <GraduationCap className="h-5.5 w-5.5 text-primary" />
-                <span className="font-bold text-sm tracking-tight text-[#1c2421]">
+                <img src="/icon.svg" alt="MCA Hub" className="h-7 w-7 object-contain" />
+                <span className="font-bold text-sm tracking-tight text-[#0e1f3b]">
                     MCA HUB
                 </span>
             </Link>
             {session?.user ? (
                  <div className="flex items-center gap-4">
-                    <Link href="/student/forms" className="text-xs font-bold text-[#687771] hover:text-primary transition-colors">
+                    <Link href="/student/forms" className="text-xs font-bold text-[#5b6b82] hover:text-primary transition-colors">
                         Forms
                     </Link>
-                    <Link href="/student/information" className="text-xs font-bold text-[#687771] hover:text-primary transition-colors">
+                    <Link href="/student/information" className="text-xs font-bold text-[#5b6b82] hover:text-primary transition-colors">
                         Information
                     </Link>
                     {(session.user.role === "admin" || session.user.role === "super_admin") && (
@@ -144,7 +144,7 @@ export default function Home() {
                         Admin
                       </Link>
                     )}
-                    <span className="text-sm font-bold text-[#1c2421] hidden sm:inline-block">
+                    <span className="text-sm font-bold text-[#0e1f3b] hidden sm:inline-block">
                         Hi, {session.user.name?.split(' ')[0] || "Student"}
                     </span>
                     <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold ring-2 ring-white shadow-sm">
@@ -173,7 +173,7 @@ export default function Home() {
                     <Sheet open={mainSheetOpen} onOpenChange={setMainSheetOpen}>
                     {/* Precise background gradient and compact height matching reference */}
                     <div className="absolute inset-0 bg-black pointer-events-none" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#15987d_0%,_transparent_70%)] opacity-60 pointer-events-none" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#035392_0%,_transparent_70%)] opacity-60 pointer-events-none" />
                     
                     <CardContent className="relative z-10 flex flex-col items-center text-center space-y-5 max-w-4xl mx-auto p-8 md:p-10">
                          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10">
@@ -281,7 +281,7 @@ export default function Home() {
             {/* Left Column: Recent Materials */}
             <div className="lg:col-span-2 space-y-8">
                 <div className="flex items-center gap-2 mb-4">
-                     <h2 className="text-2xl font-bold tracking-tight text-[#1c2421]">New in Curriculum</h2>
+                     <h2 className="text-2xl font-bold tracking-tight text-[#0e1f3b]">New in Curriculum</h2>
                 </div>
 
                 {isLoading ? (
@@ -291,7 +291,7 @@ export default function Home() {
                         ))}
                     </div>
                 ) : recentContent.length === 0 ? (
-                    <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 bg-white rounded-2xl h-64 flex flex-col items-center justify-center text-[#687771]">
+                    <Card className="border border-[#dfe7f2] shadow-sm shadow-primary/5 bg-white rounded-2xl h-64 flex flex-col items-center justify-center text-[#5b6b82]">
                         <Library className="h-10 w-10 mb-4 opacity-20 text-primary" />
                         <p>No new materials.</p>
                     </Card>
@@ -302,21 +302,21 @@ export default function Home() {
                           const unitLabel = item.unitId?.name || "Study Resource";
                           const subjectLabel = item.unitId?.subjectId?.name;
                           const cardBody = (
-                            <div className="group relative bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 ease-out cursor-pointer overflow-hidden border border-[#e2eae6] h-full">
+                            <div className="group relative bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 ease-out cursor-pointer overflow-hidden border border-[#dfe7f2] h-full">
                                 <div className="flex flex-col h-full justify-between space-y-4">
                                     <div className="space-y-1.5 relative z-10">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-1">
                                             {item.type}
                                         </span>
-                                        <h3 className="text-xl font-bold text-[#1c2421] leading-tight group-hover:text-primary transition-colors line-clamp-3">
+                                        <h3 className="text-xl font-bold text-[#0e1f3b] leading-tight group-hover:text-primary transition-colors line-clamp-3">
                                             {item.title}
                                         </h3>
-                                        <p className="text-sm text-[#687771] font-semibold line-clamp-2">
+                                        <p className="text-sm text-[#5b6b82] font-semibold line-clamp-2">
                                             {unitLabel}{subjectLabel ? ` · ${subjectLabel}` : ""}
                                         </p>
                                     </div>
                                     <div className="flex items-center justify-between pt-2">
-                                         <span className="text-xs font-semibold text-[#687771]/60">
+                                         <span className="text-xs font-semibold text-[#5b6b82]/60">
                                             {new Date(item.createdAt).toLocaleDateString()}
                                          </span>
                                          <div className="h-8 w-8 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-all duration-300">
@@ -344,11 +344,11 @@ export default function Home() {
             {/* Right Column: Notification Feed */}
             <div className="space-y-8">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#1c2421]">Notices</h2>
+                    <h2 className="text-2xl font-bold tracking-tight text-[#0e1f3b]">Notices</h2>
                      {otherNotifications.length > 0 && <span className="flex h-2.5 w-2.5 rounded-full bg-primary" />}
                 </div>
 
-                <div className="bg-white rounded-2xl p-6 shadow-sm shadow-primary/5 border border-[#e2eae6] min-h-[400px] flex flex-col">
+                <div className="bg-white rounded-2xl p-6 shadow-sm shadow-primary/5 border border-[#dfe7f2] min-h-[400px] flex flex-col">
                     {isLoading ? (
                         <div className="space-y-6">
                             {[1,2,3].map(i => <div key={i} className="h-20 rounded-xl bg-gray-100 animate-pulse" />)}
@@ -368,22 +368,22 @@ export default function Home() {
                                                 {/* Dot indicator for type */}
                                                 <span className={cn("h-1.5 w-1.5 rounded-full", {
                                                     "bg-[#ef4444]": note.type === 'exam' || note.type === 'fees',
-                                                    "bg-[#1ab293]": note.type === 'viva' || note.type === 'general',
+                                                    "bg-[#0769ce]": note.type === 'viva' || note.type === 'general',
                                                     "bg-[#7c3aed]": note.type === 'seminar',
                                                     "bg-[#db2777]": note.type === 'image',
                                                 })} />
-                                                <span className="text-[10px] font-bold uppercase tracking-wide text-[#687771]">
+                                                <span className="text-[10px] font-bold uppercase tracking-wide text-[#5b6b82]">
                                                     {new Date(note.createdAt).toLocaleDateString()}
                                                 </span>
                                             </div>
-                                            <h3 className="text-base font-bold text-[#1c2421] leading-snug group-hover:text-primary transition-colors">
+                                            <h3 className="text-base font-bold text-[#0e1f3b] leading-snug group-hover:text-primary transition-colors">
                                                 {note.title}
                                             </h3>
                                             {/* Show image preview for image notifications */}
                                             {note.type === "image" && note.images && note.images.length > 0 && (
                                                 <div className="flex gap-2 mt-2">
                                                      {note.images.slice(0, 3).map((img, imgIdx) => (
-                                                         <div key={imgIdx} className="w-16 h-16 rounded-lg overflow-hidden border border-[#e2eae6]">
+                                                         <div key={imgIdx} className="w-16 h-16 rounded-lg overflow-hidden border border-[#dfe7f2]">
                                                              <img 
                                                                  src={getDirectImageUrl(img)} 
                                                                  alt={`Preview ${imgIdx + 1}`} 
@@ -392,7 +392,7 @@ export default function Home() {
                                                          </div>
                                                      ))}
                                                      {note.images.length > 3 && (
-                                                         <div className="w-16 h-16 rounded-lg bg-[#f3f8f6] flex items-center justify-center border border-[#e2eae6]">
+                                                         <div className="w-16 h-16 rounded-lg bg-[#f4f7fb] flex items-center justify-center border border-[#dfe7f2]">
                                                              <span className="text-xs font-bold text-primary">+{note.images.length - 3}</span>
                                                          </div>
                                                      )}
@@ -400,7 +400,7 @@ export default function Home() {
                                             )}
                                             {/* Show message preview for non-image notifications */}
                                             {note.type !== "image" && note.message && (
-                                                <p className="text-sm text-[#687771] leading-relaxed line-clamp-3 whitespace-pre-wrap">
+                                                <p className="text-sm text-[#5b6b82] leading-relaxed line-clamp-3 whitespace-pre-wrap">
                                                     {note.message}
                                                 </p>
                                             )}
@@ -420,7 +420,7 @@ export default function Home() {
                                                  href={note.link} 
                                                  target="_blank" 
                                                  rel="noreferrer" 
-                                                 className="h-7 px-3 rounded-xl bg-[#f3f8f6] text-[#687771] text-[11px] font-bold flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all active:scale-95 border border-[#e2eae6]" 
+                                                 className="h-7 px-3 rounded-xl bg-[#f4f7fb] text-[#5b6b82] text-[11px] font-bold flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all active:scale-95 border border-[#dfe7f2]" 
                                              >
                                                  Link <ExternalLink className="h-3 w-3 text-primary" />
                                              </a>

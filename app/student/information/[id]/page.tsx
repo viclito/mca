@@ -238,7 +238,7 @@ export default function StudentInformationDetailPage() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-2">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <p className="text-[#687771] text-[10px] font-bold tracking-tight uppercase">Syncing...</p>
+        <p className="text-[#5b6b82] text-[10px] font-bold tracking-tight uppercase">Syncing...</p>
       </div>
     );
   }
@@ -247,13 +247,13 @@ export default function StudentInformationDetailPage() {
     return (
       <div className="container py-20 text-center space-y-2">
         <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
-        <p className="font-bold text-[#1c2421] text-lg">Failed to load table</p>
-        <p className="text-sm text-[#687771]">{(error as Error)?.message || "Please try again later."}</p>
+        <p className="font-bold text-[#0e1f3b] text-lg">Failed to load table</p>
+        <p className="text-sm text-[#5b6b82]">{(error as Error)?.message || "Please try again later."}</p>
       </div>
     );
   }
 
-  if (!data) return <div className="container py-20 text-center font-bold text-[#1c2421] text-lg">Table not found.</div>;
+  if (!data) return <div className="container py-20 text-center font-bold text-[#0e1f3b] text-lg">Table not found.</div>;
 
   const { information } = data;
 
@@ -266,20 +266,20 @@ export default function StudentInformationDetailPage() {
           <div className="space-y-2">
             <Link 
               href="/student/information" 
-              className="group flex items-center gap-1.5 text-[10px] font-bold text-[#687771] hover:text-primary transition-colors uppercase tracking-[0.1em]"
+              className="group flex items-center gap-1.5 text-[10px] font-bold text-[#5b6b82] hover:text-primary transition-colors uppercase tracking-[0.1em]"
             >
               <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform text-primary" /> 
               Directory
             </Link>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl md:text-3xl font-bold tracking-tight text-[#1c2421] leading-none">{information.title}</h1>
+                <h1 className="text-xl md:text-3xl font-bold tracking-tight text-[#0e1f3b] leading-none">{information.title}</h1>
                 <Badge variant="outline" className="rounded-lg px-2 py-0.5 border-primary/20 bg-primary/5 text-primary text-[9px] font-bold uppercase tracking-wider shadow-none">
                   {information.permissionMode.replace(/-/g, ' ')}
                 </Badge>
               </div>
               {information.description && (
-                <p className="text-xs text-[#687771] font-semibold leading-tight max-w-xl">
+                <p className="text-xs text-[#5b6b82] font-semibold leading-tight max-w-xl">
                   {information.description}
                 </p>
               )}
@@ -289,7 +289,7 @@ export default function StudentInformationDetailPage() {
             <Button 
               variant="outline" 
               onClick={handleExport} 
-              className="rounded-xl h-9 px-4 text-xs font-bold border border-[#e2eae6] hover:bg-[#f3f8f6] bg-white shadow-none transition-all active:scale-95 text-[#687771]"
+              className="rounded-xl h-9 px-4 text-xs font-bold border border-[#dfe7f2] hover:bg-[#f4f7fb] bg-white shadow-none transition-all active:scale-95 text-[#5b6b82]"
             >
               <Download className="mr-1.5 h-3.5 w-3.5 text-primary" /> Export CSV
             </Button>
@@ -311,18 +311,18 @@ export default function StudentInformationDetailPage() {
         )}
 
         {/* Dynamic Table Card */}
-        <div className="rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5 bg-white overflow-hidden">
+        <div className="rounded-2xl border border-[#dfe7f2] shadow-sm shadow-primary/5 bg-white overflow-hidden">
           <div className="relative overflow-x-auto">
             <Table className="border-collapse">
               <TableHeader>
-                <TableRow className="border-b border-[#e2eae6] bg-[#f3f8f6]">
+                <TableRow className="border-b border-[#dfe7f2] bg-[#f4f7fb]">
                   {information.columns.map((col) => (
-                    <TableHead key={col} className="font-bold text-[#687771] py-3.5 uppercase text-[10px] whitespace-nowrap pl-6 pr-3">
+                    <TableHead key={col} className="font-bold text-[#5b6b82] py-3.5 uppercase text-[10px] whitespace-nowrap pl-6 pr-3">
                       {col}
                     </TableHead>
                   ))}
                   {information.permissionMode !== "view-only" && (
-                    <TableHead className="sticky right-0 edit-header-cell z-20 bg-[#f3f8f6] border-b border-[#e2eae6] text-right py-3.5 uppercase text-[10px] font-bold pr-6 text-[#687771]">
+                    <TableHead className="sticky right-0 edit-header-cell z-20 bg-[#f4f7fb] border-b border-[#dfe7f2] text-right py-3.5 uppercase text-[10px] font-bold pr-6 text-[#5b6b82]">
                       Actions
                     </TableHead>
                   )}
@@ -332,7 +332,7 @@ export default function StudentInformationDetailPage() {
                 {sortedRows.length === 0 ? (
                   <TableRow key="empty">
                     <TableCell colSpan={information.columns.length + (information.permissionMode !== "view-only" ? 1 : 0)} className="h-32 text-center">
-                      <div className="flex flex-col items-center gap-1.5 text-[#687771] font-bold text-xs">
+                      <div className="flex flex-col items-center gap-1.5 text-[#5b6b82] font-bold text-xs">
                         <FileSpreadsheet className="h-6 w-6 text-primary opacity-20" />
                         EMPTY DATASET
                       </div>
@@ -344,7 +344,7 @@ export default function StudentInformationDetailPage() {
                     return (
                     <TableRow 
                       key={row._id}
-                      className="hover:bg-primary/5 transition-colors group border-b border-[#e2eae6] last:border-0"
+                      className="hover:bg-primary/5 transition-colors group border-b border-[#dfe7f2] last:border-0"
                     >
                       {information.columns.map((col, cIdx) => (
                         <TableCell key={col} className={cn("py-3 whitespace-nowrap", cIdx === 0 && "pl-6")}>
@@ -353,13 +353,13 @@ export default function StudentInformationDetailPage() {
                               aria-label={col}
                               value={editedData[col] || ""} 
                               onChange={(e) => setEditedData({ ...editedData, [col]: e.target.value })}
-                              className="h-9 text-xs font-bold rounded-xl border-[#e2eae6] focus-visible:ring-primary min-w-[120px] shadow-none bg-white px-3 py-1"
+                              className="h-9 text-xs font-bold rounded-xl border-[#dfe7f2] focus-visible:ring-primary min-w-[120px] shadow-none bg-white px-3 py-1"
                             />
                           ) : (
                             <div className="flex flex-col">
-                              <span className="font-bold text-[#1c2421] group-hover:text-primary transition-colors text-xs tracking-tight">{row.data[col]}</span>
+                              <span className="font-bold text-[#0e1f3b] group-hover:text-primary transition-colors text-xs tracking-tight">{row.data[col]}</span>
                               {cIdx === 0 && (row.lastEditedBy || editedDateLabel) && (
-                                <div className="flex items-center gap-1.5 mt-0.5 text-[8px] font-bold text-[#687771]/60 uppercase tracking-widest leading-none">
+                                <div className="flex items-center gap-1.5 mt-0.5 text-[8px] font-bold text-[#5b6b82]/60 uppercase tracking-widest leading-none">
                                   {row.lastEditedBy && <span className="flex items-center gap-0.5"><Users className="h-2 w-2 text-primary" /> {row.lastEditedBy.name}</span>}
                                   {editedDateLabel && <span className="flex items-center gap-0.5"><ClockIcon className="h-2 w-2 text-primary" /> {editedDateLabel}</span>}
                                 </div>
@@ -369,7 +369,7 @@ export default function StudentInformationDetailPage() {
                         </TableCell>
                       ))}
                       {information.permissionMode !== "view-only" && (
-                        <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-[#f3f8f6] transition-colors text-right py-2 pr-6">
+                        <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-[#f4f7fb] transition-colors text-right py-2 pr-6">
                           {editingRowId === row._id ? (
                             <div className="flex justify-end gap-1.5">
                               <Button
@@ -386,7 +386,7 @@ export default function StudentInformationDetailPage() {
                                 variant="ghost"
                                 aria-label="Cancel editing"
                                 disabled={updateMutation.isPending}
-                                className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary/5 hover:text-primary"
+                                className="h-8 w-8 rounded-xl text-[#5b6b82] hover:bg-primary/5 hover:text-primary"
                                 onClick={cancelEditing}
                               >
                                 <X className="h-4 w-4" />
@@ -397,7 +397,7 @@ export default function StudentInformationDetailPage() {
                               size="icon" 
                               variant="ghost" 
                               aria-label="Edit row"
-                              className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary hover:text-white transition-all duration-200 border border-[#e2eae6]" 
+                              className="h-8 w-8 rounded-xl text-[#5b6b82] hover:bg-primary hover:text-white transition-all duration-200 border border-[#dfe7f2]" 
                               onClick={() => startEditing(row)}
                             >
                               <Edit2 className="h-3.5 w-3.5" />
@@ -415,11 +415,11 @@ export default function StudentInformationDetailPage() {
 
         {/* Footer info */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 px-10">
-          <div className="flex items-center gap-3 text-[10px] font-bold text-[#687771]/60 uppercase tracking-widest">
+          <div className="flex items-center gap-3 text-[10px] font-bold text-[#5b6b82]/60 uppercase tracking-widest">
             <ShieldCheck className="h-4.5 w-4.5 text-primary" />
             Verified data hub • SECURE ENDPOINT
           </div>
-          <p className="text-[10px] text-[#687771] font-semibold uppercase tracking-tighter text-center md:text-right">
+          <p className="text-[10px] text-[#5b6b82] font-semibold uppercase tracking-tighter text-center md:text-right">
              Tables are generated dynamically. {information.permissionMode === 'edit-with-proof' && 'Changes require verification proof for administrative safety.'}
           </p>
         </div>
@@ -435,26 +435,26 @@ export default function StudentInformationDetailPage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-xl rounded-2xl border border-[#e2eae6] bg-white p-0 overflow-hidden shadow-2xl">
+        <DialogContent className="sm:max-w-xl rounded-2xl border border-[#dfe7f2] bg-white p-0 overflow-hidden shadow-2xl">
           <div className="p-6 sm:p-8 space-y-6">
             <DialogHeader>
                <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
                   <ShieldCheck className="h-6 w-6" />
                </div>
-              <DialogTitle className="text-2xl font-bold tracking-tight text-[#1c2421]">Security Verification</DialogTitle>
-              <DialogDescription className="text-sm font-semibold text-[#687771] leading-relaxed">
+              <DialogTitle className="text-2xl font-bold tracking-tight text-[#0e1f3b]">Security Verification</DialogTitle>
+              <DialogDescription className="text-sm font-semibold text-[#5b6b82] leading-relaxed">
                 To maintain data integrity, please provide photo evidence (Identification, Form Proof, etc.) for administrative review.
               </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-[#687771] pl-1">Documentation Proof</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#5b6b82] pl-1">Documentation Proof</Label>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     {proofImages.map((img, idx) => (
                       <div 
                         key={idx} 
-                        className="relative group rounded-xl overflow-hidden border border-[#e2eae6] aspect-square shadow-sm"
+                        className="relative group rounded-xl overflow-hidden border border-[#dfe7f2] aspect-square shadow-sm"
                       >
                         <img src={img} alt={`Proof ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         <div className="absolute top-2 right-2 sm:inset-0 sm:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex items-center justify-center">
@@ -472,20 +472,20 @@ export default function StudentInformationDetailPage() {
                     ))}
                     <label className={cn(
                       "cursor-pointer flex flex-col items-center justify-center border-2 border-dashed rounded-xl transition-all duration-300 aspect-square group",
-                      uploading ? "opacity-50 pointer-events-none" : "hover:bg-primary/5 hover:border-primary/30 border-[#e2eae6] bg-[#f3f8f6]/50"
+                      uploading ? "opacity-50 pointer-events-none" : "hover:bg-primary/5 hover:border-primary/30 border-[#dfe7f2] bg-[#f4f7fb]/50"
                     )}>
-                      {uploading ? <Loader2 className="h-7 w-7 animate-spin text-primary" /> : <ImageIcon className="h-7 w-7 text-[#687771]/60 group-hover:text-primary transition-colors" />}
-                      <span className="text-[10px] font-bold uppercase text-[#687771] mt-2 group-hover:text-primary transition-colors">Add Image</span>
+                      {uploading ? <Loader2 className="h-7 w-7 animate-spin text-primary" /> : <ImageIcon className="h-7 w-7 text-[#5b6b82]/60 group-hover:text-primary transition-colors" />}
+                      <span className="text-[10px] font-bold uppercase text-[#5b6b82] mt-2 group-hover:text-primary transition-colors">Add Image</span>
                       <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileUpload} />
                     </label>
                   </div>
                </div>
             </div>
             
-            <DialogFooter className="pt-4 border-t border-[#e2eae6]">
+            <DialogFooter className="pt-4 border-t border-[#dfe7f2]">
               <Button
                 variant="ghost"
-                className="rounded-xl h-11 font-bold text-[#687771] hover:bg-[#f3f8f6]"
+                className="rounded-xl h-11 font-bold text-[#5b6b82] hover:bg-[#f4f7fb]"
                 onClick={() => {
                   setProofDialogOpen(false);
                   setProofImages([]);

@@ -120,14 +120,14 @@ export default function FillFormPage() {
         submitMutation.mutate(responses);
     };
 
-    if (isLoading) return <div className="p-10 text-center text-[#687771] font-semibold">Loading form...</div>;
+    if (isLoading) return <div className="p-10 text-center text-[#5b6b82] font-semibold">Loading form...</div>;
     if (error) return <div className="p-10 text-center text-red-500 font-bold">Error: {(error as Error).message}</div>;
     
     if (success) return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
             <CheckCircle className="h-16 w-16 text-primary animate-bounce" />
-            <h2 className="text-2xl font-bold text-[#1c2421]">Submission Received!</h2>
-            <p className="text-sm font-semibold text-[#687771]">Redirecting you back...</p>
+            <h2 className="text-2xl font-bold text-[#0e1f3b]">Submission Received!</h2>
+            <p className="text-sm font-semibold text-[#5b6b82]">Redirecting you back...</p>
         </div>
     );
 
@@ -138,16 +138,16 @@ export default function FillFormPage() {
             <div className="max-w-7xl mx-auto space-y-6">
                 
                 {/* Dashboard-Style Header Bar */}
-                <div className="bg-white rounded-2xl shadow-sm shadow-primary/5 border border-[#e2eae6] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl shadow-sm shadow-primary/5 border border-[#dfe7f2] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#687771] uppercase tracking-wider">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#5b6b82] uppercase tracking-wider">
                             <Link href="/" className="hover:text-primary transition-colors">Home</Link>
                             <span>/</span>
                             <Link href="/student/forms" className="hover:text-primary transition-colors">Forms</Link>
                             <span>/</span>
-                            <span className="text-[#1c2421]">Submit Response</span>
+                            <span className="text-[#0e1f3b]">Submit Response</span>
                         </div>
-                        <h1 className="text-2xl font-bold text-[#1c2421]">Add New Response</h1>
+                        <h1 className="text-2xl font-bold text-[#0e1f3b]">Add New Response</h1>
                     </div>
                 </div>
 
@@ -163,10 +163,10 @@ export default function FillFormPage() {
                     
                     {/* Main Form Column */}
                     <div className="lg:col-span-2 space-y-6">
-                        <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
-                            <CardHeader className="border-b border-[#e2eae6] bg-[#f3f8f6] py-5">
-                                <CardTitle className="text-lg font-bold text-[#1c2421]">Submission Content</CardTitle>
-                                <CardDescription className="text-sm font-semibold text-[#687771]">Enter the required details for &quot;{form.title}&quot;</CardDescription>
+                        <Card className="border border-[#dfe7f2] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+                            <CardHeader className="border-b border-[#dfe7f2] bg-[#f4f7fb] py-5">
+                                <CardTitle className="text-lg font-bold text-[#0e1f3b]">Submission Content</CardTitle>
+                                <CardDescription className="text-sm font-semibold text-[#5b6b82]">Enter the required details for &quot;{form.title}&quot;</CardDescription>
                             </CardHeader>
                             <CardContent className="p-6 md:p-8">
                                 <form onSubmit={handleSubmit} className="space-y-8" noValidate>
@@ -175,7 +175,7 @@ export default function FillFormPage() {
                                             const isFullWidth = field.type === "textarea" || field.type === "file";
                                             return (
                                                 <div key={field.id} className={`space-y-2 ${isFullWidth ? 'md:col-span-2' : ''}`}>
-                                                    <Label htmlFor={field.id} className="text-sm font-bold text-[#1c2421]">
+                                                    <Label htmlFor={field.id} className="text-sm font-bold text-[#0e1f3b]">
                                                         {field.label} {field.required && <span className="text-red-500">*</span>}
                                                     </Label>
                                                     
@@ -187,7 +187,7 @@ export default function FillFormPage() {
                                                                 placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
                                                                 value={responses[field.id] || ""}
                                                                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                                                                className="h-11 border-[#e2eae6] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
+                                                                className="h-11 border-[#dfe7f2] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
                                                             />
                                                         )}
                                                         
@@ -199,7 +199,7 @@ export default function FillFormPage() {
                                                                 placeholder={field.placeholder || "0"}
                                                                 value={responses[field.id] || ""}
                                                                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                                                                className="h-11 border-[#e2eae6] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
+                                                                className="h-11 border-[#dfe7f2] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
                                                             />
                                                         )}
 
@@ -210,7 +210,7 @@ export default function FillFormPage() {
                                                                 placeholder={field.placeholder || "Provide detailed information..."}
                                                                 value={responses[field.id] || ""}
                                                                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                                                                className="min-h-[140px] border-[#e2eae6] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white resize-none"
+                                                                className="min-h-[140px] border-[#dfe7f2] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white resize-none"
                                                             />
                                                         )}
 
@@ -220,10 +220,10 @@ export default function FillFormPage() {
                                                                 onValueChange={(v) => handleInputChange(field.id, v)}
                                                                 value={responses[field.id] || ""}
                                                             >
-                                                                <SelectTrigger className="h-11 border-[#e2eae6] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white">
+                                                                <SelectTrigger className="h-11 border-[#dfe7f2] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white">
                                                                     <SelectValue placeholder={`Select ${field.label.toLowerCase()}`} />
                                                                 </SelectTrigger>
-                                                                <SelectContent className="rounded-xl border-[#e2eae6] shadow-xl bg-white">
+                                                                <SelectContent className="rounded-xl border-[#dfe7f2] shadow-xl bg-white">
                                                                     {field.options?.filter(opt => opt && opt.trim() !== "").map((opt) => (
                                                                         <SelectItem key={opt} value={opt} className="rounded-lg">{opt}</SelectItem>
                                                                     ))}
@@ -238,21 +238,21 @@ export default function FillFormPage() {
                                                                 disabled={isClosed}
                                                                 value={responses[field.id] || ""}
                                                                 onChange={(e) => handleInputChange(field.id, e.target.value)}
-                                                                className="h-11 border-[#e2eae6] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
+                                                                className="h-11 border-[#dfe7f2] rounded-xl focus-visible:ring-1 focus-visible:ring-primary shadow-none bg-white"
                                                             />
                                                          )}
 
                                                          {field.type === "file" && (
                                                              <div className="space-y-2">
-                                                               <label htmlFor={field.id} className="flex flex-col items-center justify-center w-full min-h-[140px] border-2 border-dashed border-[#e2eae6] rounded-2xl bg-[#f3f8f6]/50 hover:bg-[#f3f8f6] transition-all cursor-pointer group">
+                                                               <label htmlFor={field.id} className="flex flex-col items-center justify-center w-full min-h-[140px] border-2 border-dashed border-[#dfe7f2] rounded-2xl bg-[#f4f7fb]/50 hover:bg-[#f4f7fb] transition-all cursor-pointer group">
                                                                    <div className="flex flex-col items-center justify-center py-4 px-4 text-center">
-                                                                       <div className="p-3 bg-white rounded-xl shadow-sm mb-3 group-hover:scale-110 transition-transform border border-[#e2eae6]">
-                                                                           <CheckCircle className={`h-6 w-6 ${responses[field.id] ? 'text-primary' : 'text-[#687771]/60'}`} />
+                                                                       <div className="p-3 bg-white rounded-xl shadow-sm mb-3 group-hover:scale-110 transition-transform border border-[#dfe7f2]">
+                                                                           <CheckCircle className={`h-6 w-6 ${responses[field.id] ? 'text-primary' : 'text-[#5b6b82]/60'}`} />
                                                                        </div>
-                                                                       <p className="text-sm font-bold text-[#1c2421]">
+                                                                       <p className="text-sm font-bold text-[#0e1f3b]">
                                                                            {responses[field.id] ? responses[field.id].name : "Upload File Attachment"}
                                                                        </p>
-                                                                       <p className="text-[11px] text-[#687771] mt-1 uppercase font-bold tracking-tighter">
+                                                                       <p className="text-[11px] text-[#5b6b82] mt-1 uppercase font-bold tracking-tighter">
                                                                            {responses[field.id] ? `(${(responses[field.id].size / 1024).toFixed(1)} KB)` : "PDF, DOC, or Images (max 5 MB)"}
                                                                        </p>
                                                                    </div>
@@ -301,7 +301,7 @@ export default function FillFormPage() {
                                                              </div>
                                                          )}
                                                     </div>
-                                                    {field.placeholder && <p className="text-[11px] text-[#687771]/60 font-semibold">Example: {field.placeholder}</p>}
+                                                    {field.placeholder && <p className="text-[11px] text-[#5b6b82]/60 font-semibold">Example: {field.placeholder}</p>}
                                                 </div>
                                             );
                                         })}
@@ -315,12 +315,12 @@ export default function FillFormPage() {
                                     )}
 
                                     {/* Action Buttons */}
-                                    <div className="pt-8 border-t border-[#e2eae6] flex flex-col md:flex-row gap-4">
+                                    <div className="pt-8 border-t border-[#dfe7f2] flex flex-col md:flex-row gap-4">
                                         <Button 
                                             type="button"
                                             variant="outline"
                                             onClick={() => router.push("/student/forms")}
-                                            className="h-11 px-8 border-[#e2eae6] font-bold text-[#687771] rounded-xl hover:bg-[#f3f8f6] order-2 md:order-1"
+                                            className="h-11 px-8 border-[#dfe7f2] font-bold text-[#5b6b82] rounded-xl hover:bg-[#f4f7fb] order-2 md:order-1"
                                         >
                                             Cancel
                                         </Button>
@@ -340,13 +340,13 @@ export default function FillFormPage() {
 
                     {/* Sidebar Column */}
                     <div className="space-y-6">
-                        <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
-                            <CardHeader className="border-b border-[#e2eae6] pb-4">
-                                <CardTitle className="text-sm font-bold text-[#1c2421] uppercase tracking-wider">Status</CardTitle>
+                        <Card className="border border-[#dfe7f2] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+                            <CardHeader className="border-b border-[#dfe7f2] pb-4">
+                                <CardTitle className="text-sm font-bold text-[#0e1f3b] uppercase tracking-wider">Status</CardTitle>
                             </CardHeader>
                             <CardContent className="pt-6 space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-[#687771]">Current Status</span>
+                                    <span className="text-sm font-semibold text-[#5b6b82]">Current Status</span>
                                     {isClosed ? (
                                       <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-red-50 text-red-600 border border-red-100">Closed</span>
                                     ) : (
@@ -354,26 +354,26 @@ export default function FillFormPage() {
                                     )}
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-[#687771]">Assigned Date</span>
-                                    <span className="text-sm font-bold text-[#1c2421]">{form?.createdAt ? new Date(form.createdAt).toLocaleDateString() : "—"}</span>
+                                    <span className="text-sm font-semibold text-[#5b6b82]">Assigned Date</span>
+                                    <span className="text-sm font-bold text-[#0e1f3b]">{form?.createdAt ? new Date(form.createdAt).toLocaleDateString() : "—"}</span>
                                 </div>
-                                <div className="pt-4 border-t border-[#e2eae6]">
-                                    <p className="text-[11px] text-[#687771] font-semibold leading-relaxed italic">
+                                <div className="pt-4 border-t border-[#dfe7f2]">
+                                    <p className="text-[11px] text-[#5b6b82] font-semibold leading-relaxed italic">
                                         Once submitted, your response will be automatically reviewed by the course administrators.
                                     </p>
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="border border-[#e2eae6] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
-                            <CardHeader className="border-b border-[#e2eae6] pb-4">
-                                <CardTitle className="text-sm font-bold text-[#1c2421] uppercase tracking-wider">Help &amp; Support</CardTitle>
+                        <Card className="border border-[#dfe7f2] shadow-sm shadow-primary/5 rounded-2xl overflow-hidden bg-white">
+                            <CardHeader className="border-b border-[#dfe7f2] pb-4">
+                                <CardTitle className="text-sm font-bold text-[#0e1f3b] uppercase tracking-wider">Help &amp; Support</CardTitle>
                             </CardHeader>
                             <CardContent className="pt-6">
-                                <p className="text-sm text-[#687771] leading-relaxed mb-4 font-semibold">
+                                <p className="text-sm text-[#5b6b82] leading-relaxed mb-4 font-semibold">
                                     Need help with this form? Contact your administrator or check the student guidelines.
                                 </p>
-                                <Button asChild variant="outline" className="w-full text-xs font-bold bg-[#f3f8f6] hover:bg-primary/5 text-primary border border-primary/20 rounded-xl py-2.5">
+                                <Button asChild variant="outline" className="w-full text-xs font-bold bg-[#f4f7fb] hover:bg-primary/5 text-primary border border-primary/20 rounded-xl py-2.5">
                                     <Link href="/about">View Guidelines</Link>
                                 </Button>
                             </CardContent>

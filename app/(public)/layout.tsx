@@ -6,8 +6,8 @@ import { auth } from "@/auth";
 import { generatePageMetadata } from "@/lib/seo-config";
 
 export const metadata = generatePageMetadata({
-  title: "Home - MCA Hub",
-  description: "Welcome to MCA Hub - Your comprehensive learning portal for Master of Computer Applications. Access course materials, study resources, and educational content.",
+  title: "MCA Hub",
+  description: "Welcome to MCA Hub at C. S. I Institute of Technology, Thovalai - Your comprehensive learning portal for Master of Computer Applications. Access course materials, study resources, and educational content.",
   keywords: [
     "MCA",
     "Master of Computer Applications",

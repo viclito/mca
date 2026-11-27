@@ -76,7 +76,7 @@ export function SubjectContentListClient({
 
                 return (
                     <Link key={unit} href={`/${courseId}/${semesterId}/${subjectId}/unit/${unit}`} className="block group">
-                        <Card className="h-full border-[#e2eae6] bg-white shadow-sm shadow-primary/5 transition-all duration-300 hover:shadow-md hover:border-primary/30 hover:-translate-y-1">
+                        <Card className="h-full border-[#dfe7f2] bg-white shadow-sm shadow-primary/5 transition-all duration-300 hover:shadow-md hover:border-primary/30 hover:-translate-y-1">
                             <CardHeader>
                                 <div className="flex justify-between items-start">
                                     <div className="p-3 bg-primary/10 text-primary rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
@@ -187,7 +187,7 @@ function NoteCard({ note }: { note: Content }) {
                         <a href={note.url} target="_blank" rel="noopener noreferrer">Read Now</a>
                     </Button>
                     {note.url && (
-                        <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#e2eae6] transition-colors" title={`Download ${note.title}`}>
+                        <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#dfe7f2] transition-colors" title={`Download ${note.title}`}>
                             <a href={note.url} target="_blank" rel="noopener noreferrer" download aria-label={`Download ${note.title}`}>
                                 <Download className="h-4 w-4" />
                             </a>

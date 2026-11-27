@@ -156,12 +156,12 @@ export default async function ReadPage({ params }: ReadPageProps) {
       )}
     <div className="min-h-screen bg-background flex flex-col">
        {/* Minimal Reader Header */}
-       <div className="h-16 border-b border-[#e2eae6] flex items-center px-6 justify-between bg-white sticky top-0 z-10">
-          <Link href={backLink} className="flex items-center text-sm font-bold text-[#687771] hover:text-primary transition-colors">
+       <div className="h-16 border-b border-[#dfe7f2] flex items-center px-6 justify-between bg-white sticky top-0 z-10">
+          <Link href={backLink} className="flex items-center text-sm font-bold text-[#5b6b82] hover:text-primary transition-colors">
              <ArrowLeft className="mr-2 h-4.5 w-4.5 text-primary" />
              Back
           </Link>
-          <div className="font-bold text-sm text-[#1c2421] truncate max-w-[150px] md:max-w-md">
+          <div className="font-bold text-sm text-[#0e1f3b] truncate max-w-[150px] md:max-w-md">
              {content.title}
           </div>
           <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export default async function ReadPage({ params }: ReadPageProps) {
           </div>
        </div>
 
-       <div className="flex-1 bg-[#f3f8f6] p-4 md:p-6 flex items-start justify-center">
+       <div className="flex-1 bg-[#f4f7fb] p-4 md:p-6 flex items-start justify-center">
           <div className={content.type === 'video' ? "w-full max-w-4xl" : "w-full max-w-5xl"}>
             <GoogleDriveViewer
               url={content.url}
