@@ -68,7 +68,10 @@ export function useCreateContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, type, url, unitId }),
       });
-      if (!res.ok) throw new Error("Failed to create content");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create content");
+      }
       return res.json();
     },
     onSuccess: () => {

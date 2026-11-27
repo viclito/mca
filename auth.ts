@@ -1,10 +1,18 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import { authConfig } from "./auth.config";
 import { logger } from "@/lib/logger";
+
+class EmailNotVerifiedError extends CredentialsSignin {
+  code = "email_not_verified";
+}
+
+class AccountNotApprovedError extends CredentialsSignin {
+  code = "account_not_approved";
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -45,13 +53,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             if (user.role === "student" && !user.isEmailVerified) {
                 console.log("Student email not verified");
                 await logger.warn("Login Failed: Email not verified", { category: "AUTH", user: user._id.toString(), details: { email: credentials.email } });
-                throw new Error("Please verify your email before logging in.");
+                throw new EmailNotVerifiedError();
             }
 
             if (!user.isApproved) {
                 console.log("User not approved");
                 await logger.warn("Login Failed: Account not approved", { category: "AUTH", user: user._id.toString(), details: { email: credentials.email } });
-                throw new Error("Account not approved yet.");
+                throw new AccountNotApprovedError();
             }
 
             console.log("Authorization successful for:", user.email);
@@ -64,9 +72,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                isApproved: user.isApproved
+                isApproved: user.isApproved,
+                tempPermissions: user.tempPermissions,
             };
         } catch (error) {
+            if (error instanceof CredentialsSignin) {
+              throw error;
+            }
             console.error("Authorize error:", error);
             await logger.error("Login Error", { category: "AUTH", details: { error: String(error), email: credentials?.email } });
             return null;

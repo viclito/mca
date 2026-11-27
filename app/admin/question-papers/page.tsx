@@ -29,6 +29,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function QuestionPapersPage() {
   // Create State
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [year, setYear] = useState("");
   const [link, setLink] = useState("");
@@ -93,29 +94,29 @@ export default function QuestionPapersPage() {
   const deleteMutation = useDeleteQuestionPaper();
 
   function handleCreate() {
-    if (!title || !year || !link || !selectedSubject) return;
+    if (!title.trim() || !year.trim() || !link.trim() || !selectedSubject) return;
     createMutation.mutate(
-      { title, year, link, subjectId: selectedSubject },
+      { title: title.trim(), year: year.trim(), link: link.trim(), subjectId: selectedSubject },
       {
         onSuccess: () => {
           setTitle("");
           setYear("");
           setLink("");
-          // Keep subject selected for bulk adding
+          setIsCreateOpen(false);
         },
-        onError: () => alert("Failed to create question paper")
+        onError: (error) => alert((error as Error).message || "Failed to create question paper")
       }
     );
   }
 
   function handleUpdate() {
-    if (!editingPaper || !editTitle || !editYear || !editLink || !editSubjectId) return;
+    if (!editingPaper || !editTitle.trim() || !editYear.trim() || !editLink.trim() || !editSubjectId) return;
     updateMutation.mutate(
       {
         id: editingPaper._id,
-        title: editTitle,
-        year: editYear,
-        link: editLink,
+        title: editTitle.trim(),
+        year: editYear.trim(),
+        link: editLink.trim(),
         subjectId: editSubjectId,
       },
       {
@@ -146,14 +147,14 @@ export default function QuestionPapersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-           <h2 className="text-3xl font-bold tracking-tight">Question Papers</h2>
-           <p className="text-muted-foreground">Manage previous year question papers (PDF links).</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Question Papers</h2>
+           <p className="text-sm md:text-base text-muted-foreground">Manage previous year question papers (PDF links).</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
-            <Button>
+            <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Paper
             </Button>
           </SheetTrigger>
@@ -211,7 +212,7 @@ export default function QuestionPapersPage() {
             </div>
             <SheetFooter>
                 <SheetClose asChild><Button variant="outline">Cancel</Button></SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !title || !year || !link}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !title.trim() || !year.trim() || !link.trim()}>
                     {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Paper
                 </Button>
             </SheetFooter>
@@ -270,7 +271,7 @@ export default function QuestionPapersPage() {
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingPaper(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editTitle || !editYear || !editLink}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editTitle.trim() || !editYear.trim() || !editLink.trim()}>
                     {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Update Paper
                 </Button>
             </SheetFooter>
@@ -278,11 +279,11 @@ export default function QuestionPapersPage() {
         </Sheet>
       </div>
 
-      <Card>
-        <CardHeader className="pb-3 bg-slate-50/50">
+      <Card className="border-border/80 shadow-sm overflow-hidden">
+        <CardHeader className="pb-3 bg-muted/40">
             <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-emerald-600" /> Filter Papers
+                    <Filter className="h-4 w-4 text-primary" /> Filter Papers
                 </CardTitle>
                 {activeFiltersCount > 0 && <Button variant="ghost" size="sm" onClick={clearFilters}><X className="mr-2 h-3 w-3" /> Clear</Button>}
             </div>

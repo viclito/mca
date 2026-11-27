@@ -6,6 +6,8 @@ import { ArrowLeft, BookOpen, Layers, ChevronRight, FileText, Video as VideoIcon
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import dbConnect from "@/lib/db";
+import Degree from "@/lib/models/Degree";
+import Semester from "@/lib/models/Semester";
 import Subject from "@/lib/models/Subject";
 import Unit from "@/lib/models/Unit";
 import Content from "@/lib/models/Content";
@@ -18,9 +20,15 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Library, ExternalLink } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-async function getSubjectData(subjectSlug: string) {
+async function getSubjectData(courseSlug: string, semesterSlug: string, subjectSlug: string) {
     await dbConnect();
-    const subject = await Subject.findOne({ slug: subjectSlug }).populate({
+    const degree = await Degree.findOne({ slug: courseSlug });
+    if (!degree) return null;
+
+    const semester = await Semester.findOne({ slug: semesterSlug, degreeId: degree._id });
+    if (!semester) return null;
+
+    const subject = await Subject.findOne({ slug: subjectSlug, semesterId: semester._id }).populate({
         path: 'semesterId',
         populate: { path: 'degreeId' }
     });
@@ -29,12 +37,16 @@ async function getSubjectData(subjectSlug: string) {
     const units = await Unit.find({ subjectId: subject._id }).sort({ name: 1 });
     
     const unitsWithCounts = await Promise.all(units.map(async (unit: any) => {
-        const videoCount = await Content.countDocuments({ unitId: unit._id, type: "video" });
-        const pdfCount = await Content.countDocuments({ unitId: unit._id, type: "pdf" });
+        const [videoCount, pdfCount, noteCount] = await Promise.all([
+          Content.countDocuments({ unitId: unit._id, type: "video" }),
+          Content.countDocuments({ unitId: unit._id, type: "pdf" }),
+          Content.countDocuments({ unitId: unit._id, type: "note" }),
+        ]);
         return {
             ...unit.toObject(),
             videoCount,
-            pdfCount
+            pdfCount,
+            noteCount,
         }
     }));
 
@@ -46,7 +58,7 @@ async function getSubjectData(subjectSlug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ course: string; semester: string; subject: string }> }): Promise<Metadata> {
   const { course, semester, subject: subjectSlug } = await params;
-  const data = await getSubjectData(subjectSlug);
+  const data = await getSubjectData(course, semester, subjectSlug);
 
   if (!data) {
     return generatePageMetadata({
@@ -83,7 +95,7 @@ export default async function SubjectDetailsPage({
   params: Promise<{ course: string; semester: string; subject: string }>;
 }) {
   const { course, semester, subject: subjectSlug } = await params;
-  const data = await getSubjectData(subjectSlug);
+  const data = await getSubjectData(course, semester, subjectSlug);
 
   if (!data) return notFound();
 
@@ -139,29 +151,29 @@ export default async function SubjectDetailsPage({
 
       <div className="max-w-6xl mx-auto px-6 py-6">
         <Tabs defaultValue="units" className="w-full space-y-6">
-          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#e2eae6] rounded-none gap-4">
+          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#e2eae6] rounded-none gap-2 sm:gap-4">
             <TabsTrigger 
               value="units" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Layers className="h-4 w-4" />
                 <span>Core Units</span>
-                <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                   {units.length}
                 </span>
               </div>
             </TabsTrigger>
             <TabsTrigger 
               value="books" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
               disabled={!books || books.length === 0}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Library className="h-4 w-4" />
                 <span>Reference Books</span>
                 {books && books.length > 0 && (
-                  <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                  <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                     {books.length}
                   </span>
                 )}
@@ -169,14 +181,14 @@ export default async function SubjectDetailsPage({
             </TabsTrigger>
             <TabsTrigger 
               value="papers" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none disabled:opacity-50"
               disabled={!questionPapers || questionPapers.length === 0}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <FileQuestion className="h-4 w-4" />
                 <span>Question Papers</span>
                 {questionPapers && questionPapers.length > 0 && (
-                  <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                  <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                     {questionPapers.length}
                   </span>
                 )}
@@ -185,6 +197,12 @@ export default async function SubjectDetailsPage({
           </TabsList>
 
           <TabsContent value="units" className="mt-4 animate-in fade-in slide-in-from-bottom-3 duration-500 outline-none">
+            {units.length === 0 ? (
+              <div className="text-center py-16 border rounded-2xl border-dashed border-[#e2eae6] bg-white">
+                <Layers className="h-10 w-10 mx-auto mb-3 opacity-25 text-primary" />
+                <p className="text-sm font-semibold text-[#687771]">No units added for this subject yet.</p>
+              </div>
+            ) : (
             <div className="space-y-px overflow-hidden rounded-2xl border border-[#e2eae6] bg-white shadow-sm shadow-primary/5">
               {units.map((unit: any, idx: number) => (
                 <Link 
@@ -206,7 +224,7 @@ export default async function SubjectDetailsPage({
                           <VideoIcon className="h-3 w-3 text-primary" /> {unit.videoCount} Videos
                         </span>
                         <span className="flex items-center gap-1 text-[11px] font-semibold text-[#687771]">
-                          <FileText className="h-3 w-3 text-primary" /> {unit.pdfCount} Notes
+                          <FileText className="h-3 w-3 text-primary" /> {unit.pdfCount + unit.noteCount} Materials
                         </span>
                       </div>
                     </div>
@@ -215,6 +233,7 @@ export default async function SubjectDetailsPage({
                 </Link>
               ))}
             </div>
+            )}
           </TabsContent>
 
           {books && books.length > 0 && (

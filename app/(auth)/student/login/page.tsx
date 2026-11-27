@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Loader2, GraduationCap, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -44,19 +45,25 @@ function LoginContent() {
         redirect: false,
       });
 
-      console.log("SignIn Result:", result); 
-
       if (result?.error) {
-        if (result.error === "AccessDenied") {
-             setError("Access denied. Please check your credentials.");
+        if (result.code === "email_not_verified") {
+          setError("Please verify your email before logging in.");
+        } else if (result.code === "account_not_approved") {
+          setError("Your account is pending administrator approval.");
+        } else if (result.error === "AccessDenied") {
+          setError("Access denied. Please check your credentials.");
         } else if (result.error === "CredentialsSignin") {
-            setError("Invalid email or password.");
+          setError("Invalid email or password.");
         } else {
-             // Try to use the error message from the backend if available
-             setError(result.error || "Authentication failed.");
+          setError(result.error || "Authentication failed.");
         }
       } else {
-        router.push("/"); // Redirect student to homepage
+        const rawCallback = searchParams.get("callbackUrl");
+        const safeCallback =
+          rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+            ? rawCallback
+            : "/";
+        router.push(safeCallback);
         router.refresh();
       }
     } catch {
@@ -72,7 +79,7 @@ function LoginContent() {
         <div className="bg-primary/10 p-3 rounded-full mb-2">
           <GraduationCap className="h-8 w-8 text-primary" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Student Portal
         </CardTitle>
         <CardDescription className="text-center">
@@ -81,8 +88,10 @@ function LoginContent() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-email">Email Address</Label>
             <Input
+              id="student-email"
               type="email"
               placeholder="Email Address"
               required
@@ -90,8 +99,10 @@ function LoginContent() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-password">Password</Label>
             <Input
+              id="student-password"
               type="password"
               placeholder="Password"
               required
@@ -107,7 +118,7 @@ function LoginContent() {
           )}
           {error && <p className="text-sm text-red-500 text-center">{error}</p>}
           <div className="flex justify-end">
-            <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+            <Link href="/forgot-password?from=student" className="text-sm text-primary hover:underline">
               Forgot Password?
             </Link>
           </div>

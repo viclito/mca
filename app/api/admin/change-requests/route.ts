@@ -2,9 +2,15 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import ChangeRequest from "@/lib/models/ChangeRequest";
 import InformationRow from "@/lib/models/InformationRow";
+import { auth } from "@/auth";
 
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const changeRequests = await ChangeRequest.find({ status: "pending" })
       .populate("informationId", "title")
@@ -21,6 +27,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { id, action, reviewNotes } = body;
@@ -53,7 +64,7 @@ export async function POST(req: Request) {
       return new NextResponse("Invalid action", { status: 400 });
     }
 
-    changeRequest.reviewedBy = null; // Removed session dependency
+    changeRequest.reviewedBy = session.user.id as any;
     changeRequest.reviewedAt = new Date();
     changeRequest.reviewNotes = reviewNotes;
     await changeRequest.save();

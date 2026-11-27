@@ -122,7 +122,7 @@ export default function UsersPage() {
   const [selectedAdmin, setSelectedAdmin] = useState<any>(null);
   
   // Fetch users
-  const { data: users, isLoading } = useQuery({
+  const { data: users, isLoading, isError, error } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const res = await fetch("/api/admin/users");
@@ -226,25 +226,25 @@ export default function UsersPage() {
   }
 
   if (isLoading) return <div className="flex h-96 items-center justify-center"><Loader2 className="animate-spin" /></div>;
+  if (isError) return <div className="p-8 text-center text-red-600 font-semibold">Error: {(error as Error)?.message || "Failed to load users"}</div>;
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="hidden md:block">
         <h2 className="text-3xl font-bold tracking-tight">User Management</h2>
         <p className="text-muted-foreground">Manage students, admins, and permissions.</p>
-        
-        {permissions && (
-             <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-md text-sm text-yellow-800 flex items-center gap-2">
-                 <Key className="h-4 w-4" />
-                 <span>
-                     You have temporary permissions:
-                     {permissions.canEdit && <span className="font-bold ml-1">Edit</span>}
-                     {permissions.canDelete && <span className="font-bold ml-1">Delete</span>}
-                     <span className="ml-1 text-xs opacity-80">(Expires: {format(new Date(permissions.expiresAt), "PP p")})</span>
-                 </span>
-             </div>
-        )}
       </div>
+      {permissions && (
+           <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-md text-sm text-yellow-800 flex items-center gap-2">
+               <Key className="h-4 w-4" />
+               <span>
+                   You have temporary permissions:
+                   {permissions.canEdit && <span className="font-bold ml-1">Edit</span>}
+                   {permissions.canDelete && <span className="font-bold ml-1">Delete</span>}
+                   <span className="ml-1 text-xs opacity-80">(Expires: {format(new Date(permissions.expiresAt), "PP p")})</span>
+               </span>
+           </div>
+      )}
 
       <Card>
         <CardContent className="p-0">
@@ -290,7 +290,7 @@ export default function UsersPage() {
                         {/* Super Admin Actions */}
                         {isSuperAdmin && user.role === 'admin' && (
                              <Button variant="ghost" size="icon" onClick={() => { setSelectedAdmin(user); setPermissionModalOpen(true); }} title="Grant Permissions">
-                                <Key className="h-4 w-4 text-blue-500" />
+                                <Key className="h-4 w-4 text-primary" />
                             </Button>
                         )}
                         
@@ -301,9 +301,15 @@ export default function UsersPage() {
                         )}
                         
                         {(canDelete && user.role !== 'super_admin') && (
-                             <Button variant="ghost" size="icon" onClick={() => {
+                             <Button
+                               variant="ghost"
+                               size="icon"
+                               aria-label={`Delete ${user.name}`}
+                               disabled={deleteUser.isPending}
+                               onClick={() => {
                                  if(confirm("Are you sure you want to delete this user?")) deleteUser.mutate(user._id);
-                             }}>
+                               }}
+                             >
                               <Trash2 className="h-4 w-4 text-red-500" />
                             </Button>
                         )}

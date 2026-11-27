@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -65,7 +65,7 @@ interface LogResponse {
   };
 }
 
-export default function LogsPage() {
+function LogsContent() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -80,6 +80,10 @@ export default function LogsPage() {
   // Local state for debounced search input to avoid updating URL on every keystroke
   const [searchInput, setSearchInput] = useState(search);
   const [selectedLog, setSelectedLog] = useState<Log | null>(null);
+
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   // Create a query string helper
   const createQueryString = useCallback(
@@ -140,25 +144,19 @@ export default function LogsPage() {
 
   if (!session || session.user.role !== "super_admin") {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-6">
-        <div className="relative">
-          <div className="absolute inset-0 bg-red-500/20 blur-2xl rounded-full scale-150 animate-pulse" />
-          <div className="relative bg-gradient-to-br from-red-500 to-rose-600 text-white p-6 rounded-2xl shadow-xl">
-            <Lock className="h-12 w-12 stroke-[2.5]" />
-          </div>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-5">
+        <div className="p-5 rounded-2xl bg-destructive/10 text-destructive border border-destructive/20">
+          <Lock className="h-10 w-10" />
         </div>
         <div className="space-y-2 max-w-md">
-          <h3 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-red-600 to-rose-500 bg-clip-text text-transparent dark:from-red-400 dark:to-rose-300">
+          <h3 className="text-2xl font-bold tracking-tight text-foreground">
             Access Denied
           </h3>
-          <p className="text-muted-foreground font-medium">
+          <p className="text-sm text-muted-foreground font-medium">
             You do not have the required permissions to view the system logs. This area is restricted to Super Administrators only.
           </p>
         </div>
-        <Button 
-          onClick={() => router.push("/admin")} 
-          className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white px-6 py-2 rounded-xl font-semibold shadow-lg shadow-red-500/20 hover:shadow-red-500/30 transition-all duration-300 hover:scale-[1.02]"
-        >
+        <Button onClick={() => router.push("/admin")}>
           Return to Dashboard
         </Button>
       </div>
@@ -193,21 +191,22 @@ export default function LogsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
+        <div className="hidden md:block">
           <h2 className="text-3xl font-bold tracking-tight">System Logs</h2>
           <p className="text-muted-foreground">Monitor application events, errors, and user activities.</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => refetch()} className="gap-2">
+        <Button variant="outline" size="sm" onClick={() => refetch()} className="gap-2 self-start md:self-auto">
             <RefreshCw className="h-4 w-4" />
             Refresh
         </Button>
       </div>
 
       <Tabs defaultValue={category} value={category} onValueChange={(val) => updateFilter("category", val)} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 lg:w-[400px]">
+        <TabsList className="w-full lg:w-auto">
           <TabsTrigger value="ALL">All Logs</TabsTrigger>
           <TabsTrigger value="ADMIN">Admin</TabsTrigger>
           <TabsTrigger value="AUTH">Auth</TabsTrigger>
+          <TabsTrigger value="USER_MGMT">Users</TabsTrigger>
           <TabsTrigger value="SYSTEM">System</TabsTrigger>
         </TabsList>
         
@@ -278,7 +277,20 @@ export default function LogsPage() {
                             </TableRow>
                         ) : (
                             data?.logs.map((log) => (
-                            <TableRow key={log._id} className="group cursor-pointer hover:bg-muted/50" onClick={() => setSelectedLog(log)}>
+                            <TableRow
+                              key={log._id}
+                              tabIndex={0}
+                              role="button"
+                              aria-label={`View log details: ${log.message}`}
+                              className="group cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:bg-muted/50"
+                              onClick={() => setSelectedLog(log)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setSelectedLog(log);
+                                }
+                              }}
+                            >
                                 <TableCell>{getLevelBadge(log.level)}</TableCell>
                                 <TableCell className="hidden md:table-cell">
                                     <Badge variant="outline" className="text-xxs font-mono">
@@ -302,7 +314,7 @@ export default function LogsPage() {
                                 {format(new Date(log.timestamp), "MMM dd, HH:mm:ss")}
                                 </TableCell>
                                 <TableCell>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Button variant="ghost" size="icon" aria-label="View log details" className="h-8 w-8 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
                                         <Eye className="h-4 w-4" />
                                         <span className="sr-only">View Details</span>
                                     </Button>
@@ -454,7 +466,11 @@ export default function LogsPage() {
                   )}
 
                   {/* Details Section (Fallback/Other) */}
-                  {(selectedLog.context || (selectedLog.details && !selectedLog.details.changes)) && (
+                  {(selectedLog.context || selectedLog.details) && (() => {
+                    const hasObjectChanges = selectedLog.details && typeof selectedLog.details.changes === "object" && selectedLog.details.changes !== null;
+                    const metadataObj = selectedLog.details ? { ...selectedLog.details, ...(hasObjectChanges ? { changes: undefined } : {}) } : null;
+                    const hasMetadataKeys = metadataObj && Object.keys(metadataObj).some((k) => metadataObj[k] !== undefined);
+                    return (
                     <div className="space-y-4">
                         <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider border-t pt-4">Technical Details</h4>
                         
@@ -464,45 +480,59 @@ export default function LogsPage() {
                                     <Shield className="h-3 w-3" /> Request Context
                                 </span>
                                 <div className="rounded-md border bg-muted/30 p-3">
-                                    <code className="text-xs font-mono whitespace-pre-wrap word-break-break-all">
+                                    <code className="text-xs font-mono whitespace-pre-wrap break-all">
                                         {JSON.stringify(selectedLog.context, null, 2)}
                                     </code>
                                 </div>
                             </div>
                         )}
 
-                        {selectedLog.details && !selectedLog.details.changes && (
+                        {selectedLog.details && !hasObjectChanges && (
                              <div className="space-y-2">
                                 <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                                     <Info className="h-3 w-3" /> Additional Data
                                 </span>
                                 <div className="rounded-md border bg-muted/30 p-3">
-                                    <code className="text-xs font-mono whitespace-pre-wrap word-break-break-all">
+                                    <code className="text-xs font-mono whitespace-pre-wrap break-all">
                                         {JSON.stringify(selectedLog.details, null, 2)}
                                     </code>
                                 </div>
                             </div>
                         )}
                         
-                        {/* Show IDs if changes exist but we still want to see other details like IDs */}
-                        {selectedLog.details && selectedLog.details.changes && (
+                        {hasObjectChanges && hasMetadataKeys && (
                              <div className="space-y-2">
                                 <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                                     <Info className="h-3 w-3" /> Metadata
                                 </span>
                                 <div className="rounded-md border bg-muted/30 p-3">
-                                    <code className="text-xs font-mono whitespace-pre-wrap word-break-break-all">
-                                        {JSON.stringify({ ...selectedLog.details, changes: undefined }, null, 2)}
+                                    <code className="text-xs font-mono whitespace-pre-wrap break-all">
+                                        {JSON.stringify(metadataObj, null, 2)}
                                     </code>
                                 </div>
                             </div>
                         )}
                     </div>
-                  )}
+                    );
+                  })()}
               </div>
           )}
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+export default function LogsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <LogsContent />
+    </Suspense>
   );
 }

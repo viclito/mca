@@ -44,8 +44,15 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
-    const slug = slugify(name, { lower: true, strict: true }); // Slug might conflict if same subject name in diff semesters? Maybe.
-    // Ideally slug should be unique global or compound. For simplicity, simple slug.
+    const slug = slugify(name, { lower: true, strict: true });
+
+    const existing = await Subject.findOne({ slug, semesterId });
+    if (existing) {
+      return NextResponse.json(
+        { message: "Subject with this name already exists in this semester" },
+        { status: 400 }
+      );
+    }
     
     const subject = await Subject.create({
       name,
@@ -60,7 +67,10 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(subject, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return NextResponse.json({ message: "Subject with this slug already exists" }, { status: 400 });
+    }
     console.error(error);
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }

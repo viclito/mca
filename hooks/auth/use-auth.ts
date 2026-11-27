@@ -3,13 +3,16 @@ import { useMutation } from "@tanstack/react-query";
 interface UserRegistrationData {
   name: string;
   email: string;
-  role: string;
+  password: string;
 }
 
 interface StudentRegistrationData {
   name: string;
   email: string;
-  registerNumber: string;
+  password: string;
+  batch: string;
+  degree?: string;
+  college?: string;
 }
 
 export function useRegisterUser() {
@@ -22,8 +25,8 @@ export function useRegisterUser() {
       });
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.error || "Failed to register");
+        const error = await res.json().catch(() => ({}));
+        throw new Error(error.message || "Failed to register");
       }
       return res.json();
     },
@@ -40,8 +43,8 @@ export function useRegisterStudent() {
       });
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.error || "Failed to register student");
+        const error = await res.json().catch(() => ({}));
+        throw new Error(error.message || "Failed to register student");
       }
       return res.json();
     },

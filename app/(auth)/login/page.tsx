@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { signIn, getSession } from "next-auth/react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/card";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -35,21 +34,24 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      console.log("SignIn Result:", result); // Debugging
-
       if (result?.error) {
-        console.error("Login failed:", result.error);
-        if (result.error === "AccessDenied") {
-             setError("Access denied. Please check your credentials.");
+        if (result.code === "email_not_verified") {
+          setError("Please verify your email before logging in.");
+        } else if (result.code === "account_not_approved") {
+          setError("Your account is pending administrator approval.");
         } else if (result.error === "CredentialsSignin") {
-            setError("Invalid email or password.");
+          setError("Invalid email or password.");
         } else {
-             setError(String(result.error));
+          setError(String(result.error));
         }
       } else {
-        console.log("Login successful, redirecting...");
-        // Force full reload to ensure cookies are set and middleware recognizes the session
-        window.location.href = "/admin";
+        const session = await getSession();
+        const role = (session?.user as { role?: string } | undefined)?.role;
+        if (role === "admin" || role === "super_admin") {
+          window.location.href = "/admin";
+        } else {
+          window.location.href = "/";
+        }
       }
     } catch {
       setError("An unexpected error occurred.");
@@ -61,7 +63,7 @@ export default function LoginPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Admin Login
         </CardTitle>
         <CardDescription className="text-center">
@@ -70,24 +72,28 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="admin-email">Email</Label>
             <Input
+              id="admin-email"
               type="email"
               placeholder="Email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="admin-password">Password</Label>
             <Input
+              id="admin-password"
               type="password"
               placeholder="Password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
           {error && <p className="text-sm text-red-500 text-center">{error}</p>}

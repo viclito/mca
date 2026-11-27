@@ -41,16 +41,16 @@ export const GET = withLogging(async function GET() {
       .limit(6)
       .populate({
         path: "unitId",
-        select: "name subjectId",
+        select: "name slug subjectId",
         populate: {
           path: "subjectId",
-          select: "name semesterId",
+          select: "name slug semesterId",
           populate: {
             path: "semesterId",
-            select: "name degreeId",
+            select: "name slug degreeId",
             populate: {
               path: "degreeId",
-              select: "name",
+              select: "name slug",
             },
           },
         },

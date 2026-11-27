@@ -32,7 +32,6 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Download, 
   Edit2, 
-  Save, 
   X, 
   Check, 
   Loader2, 
@@ -42,13 +41,13 @@ import {
   Trash2,
   Users,
   Clock as ClockIcon,
-  ShieldCheck
+  ShieldCheck,
+  AlertCircle
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { generateCSV, downloadCSV } from "@/lib/csvGenerator";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 
 interface Information {
@@ -76,8 +75,9 @@ export default function StudentInformationDetailPage() {
   const [proofDialogOpen, setProofDialogOpen] = useState(false);
   const [proofImages, setProofImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
-  const { data, isLoading } = useQuery<{ information: Information; rows: InformationRow[] }>({
+  const { data, isLoading, isError, error } = useQuery<{ information: Information; rows: InformationRow[] }>({
     queryKey: ["studentInformationDetail", id],
     queryFn: async () => {
       const res = await fetch(`/api/student/information/${id}`);
@@ -114,35 +114,52 @@ export default function StudentInformationDetailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Failed to update");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        const errText = errData?.message || (await res.text().catch(() => "")) || "Failed to update";
+        throw new Error(errText);
+      }
       return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["studentInformationDetail", id] });
-      if (data.requiresApproval) {
-        alert("Your change request has been submitted for admin approval.");
+      if (result.requiresApproval) {
+        setFeedback({ type: "success", text: "Your change request has been submitted for admin approval." });
+      } else {
+        setFeedback({ type: "success", text: "Record updated successfully." });
       }
       setEditingRowId(null);
       setProofDialogOpen(false);
       setProofImages([]);
       setEditedData({});
     },
-    onError: (err: any) => alert(err.message || "Failed to update"),
+    onError: (err: any) => {
+      setFeedback({ type: "error", text: err.message || "Failed to update" });
+    },
   });
 
   const handleExport = () => {
     if (!data) return;
-    const csvContent = generateCSV(data.information.columns, data.rows.map(r => r.data));
+    const csvContent = generateCSV(data.information.columns, sortedRows.map(r => r.data));
     downloadCSV(`${data.information.title}.csv`, csvContent);
   };
 
   const startEditing = (row: InformationRow) => {
+    setFeedback(null);
     setEditingRowId(row._id);
     setEditedData({ ...row.data });
+    setProofImages([]);
+  };
+
+  const cancelEditing = () => {
+    setEditingRowId(null);
+    setEditedData({});
+    setProofImages([]);
   };
 
   const handleSave = () => {
     if (!editingRowId || !data) return;
+    setFeedback(null);
     
     if (data.information.permissionMode === "editable") {
       updateMutation.mutate({ rowId: editingRowId, data: editedData });
@@ -153,7 +170,7 @@ export default function StudentInformationDetailPage() {
 
   const submitWithProof = () => {
     if (!editingRowId || proofImages.length === 0) {
-      alert("Proof images are required");
+      setFeedback({ type: "error", text: "Proof images are required." });
       return;
     }
     updateMutation.mutate({ 
@@ -168,10 +185,14 @@ export default function StudentInformationDetailPage() {
     if (!files || files.length === 0) return;
 
     setUploading(true);
+    setFeedback(null);
     try {
       const uploadedUrls: string[] = [];
 
       for (let i = 0; i < files.length; i++) {
+        if (files[i].size > 5 * 1024 * 1024) {
+          throw new Error(`"${files[i].name}" exceeds the 5 MB file limit.`);
+        }
         const formData = new FormData();
         formData.append("file", files[i]);
 
@@ -185,21 +206,32 @@ export default function StudentInformationDetailPage() {
         if (!res.ok) {
           throw new Error(result.message || "Upload failed");
         }
+
+        if (!result.url) {
+          throw new Error("Upload did not return a file URL");
+        }
         
         uploadedUrls.push(result.url);
       }
 
-      setProofImages([...proofImages, ...uploadedUrls]);
+      setProofImages((prev) => [...prev, ...uploadedUrls]);
     } catch (error: any) {
       console.error(error);
-      alert(error.message || "Failed to upload image");
+      setFeedback({ type: "error", text: error.message || "Failed to upload image" });
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
   const removeProofImage = (index: number) => {
-    setProofImages(proofImages.filter((_, i) => i !== index));
+    setProofImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const formatLastEdited = (dateStr?: string) => {
+    if (!dateStr) return null;
+    const d = new Date(dateStr);
+    return Number.isNaN(d.getTime()) ? null : format(d, "MMM d");
   };
 
   if (isLoading) {
@@ -211,9 +243,19 @@ export default function StudentInformationDetailPage() {
     );
   }
 
+  if (isError) {
+    return (
+      <div className="container py-20 text-center space-y-2">
+        <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
+        <p className="font-bold text-[#1c2421] text-lg">Failed to load table</p>
+        <p className="text-sm text-[#687771]">{(error as Error)?.message || "Please try again later."}</p>
+      </div>
+    );
+  }
+
   if (!data) return <div className="container py-20 text-center font-bold text-[#1c2421] text-lg">Table not found.</div>;
 
-  const { information, rows } = data;
+  const { information } = data;
 
   return (
     <div className="min-h-screen bg-background pb-10">
@@ -254,6 +296,20 @@ export default function StudentInformationDetailPage() {
           </div>
         </div>
 
+        {feedback && (
+          <div className={cn(
+            "rounded-xl px-4 py-3 text-sm font-semibold flex items-center justify-between border",
+            feedback.type === "error"
+              ? "bg-red-50 border-red-200 text-red-700"
+              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+          )}>
+            <span>{feedback.text}</span>
+            <button type="button" onClick={() => setFeedback(null)} aria-label="Dismiss message" className="p-1">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Dynamic Table Card */}
         <div className="rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5 bg-white overflow-hidden">
           <div className="relative overflow-x-auto">
@@ -283,7 +339,9 @@ export default function StudentInformationDetailPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  sortedRows.map((row, index) => (
+                  sortedRows.map((row) => {
+                    const editedDateLabel = formatLastEdited(row.lastEditedAt);
+                    return (
                     <TableRow 
                       key={row._id}
                       className="hover:bg-primary/5 transition-colors group border-b border-[#e2eae6] last:border-0"
@@ -292,6 +350,7 @@ export default function StudentInformationDetailPage() {
                         <TableCell key={col} className={cn("py-3 whitespace-nowrap", cIdx === 0 && "pl-6")}>
                           {editingRowId === row._id ? (
                             <Input 
+                              aria-label={col}
                               value={editedData[col] || ""} 
                               onChange={(e) => setEditedData({ ...editedData, [col]: e.target.value })}
                               className="h-9 text-xs font-bold rounded-xl border-[#e2eae6] focus-visible:ring-primary min-w-[120px] shadow-none bg-white px-3 py-1"
@@ -299,10 +358,10 @@ export default function StudentInformationDetailPage() {
                           ) : (
                             <div className="flex flex-col">
                               <span className="font-bold text-[#1c2421] group-hover:text-primary transition-colors text-xs tracking-tight">{row.data[col]}</span>
-                              {cIdx === 0 && (row.lastEditedBy || row.lastEditedAt) && (
+                              {cIdx === 0 && (row.lastEditedBy || editedDateLabel) && (
                                 <div className="flex items-center gap-1.5 mt-0.5 text-[8px] font-bold text-[#687771]/60 uppercase tracking-widest leading-none">
                                   {row.lastEditedBy && <span className="flex items-center gap-0.5"><Users className="h-2 w-2 text-primary" /> {row.lastEditedBy.name}</span>}
-                                  {row.lastEditedAt && <span className="flex items-center gap-0.5"><ClockIcon className="h-2 w-2 text-primary" /> {format(new Date(row.lastEditedAt), "MMM d")}</span>}
+                                  {editedDateLabel && <span className="flex items-center gap-0.5"><ClockIcon className="h-2 w-2 text-primary" /> {editedDateLabel}</span>}
                                 </div>
                               )}
                             </div>
@@ -313,10 +372,23 @@ export default function StudentInformationDetailPage() {
                         <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-[#f3f8f6] transition-colors text-right py-2 pr-6">
                           {editingRowId === row._id ? (
                             <div className="flex justify-end gap-1.5">
-                              <Button size="icon" className="h-8 w-8 rounded-xl bg-primary text-white hover:bg-primary-dark border-none shadow-sm shadow-primary/10" onClick={handleSave}>
-                                <Check className="h-4 w-4" />
+                              <Button
+                                size="icon"
+                                aria-label="Save row"
+                                disabled={updateMutation.isPending}
+                                className="h-8 w-8 rounded-xl bg-primary text-white hover:bg-primary-dark border-none shadow-sm shadow-primary/10"
+                                onClick={handleSave}
+                              >
+                                {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                               </Button>
-                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary/5 hover:text-primary" onClick={() => setEditingRowId(null)}>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Cancel editing"
+                                disabled={updateMutation.isPending}
+                                className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary/5 hover:text-primary"
+                                onClick={cancelEditing}
+                              >
                                 <X className="h-4 w-4" />
                               </Button>
                             </div>
@@ -324,6 +396,7 @@ export default function StudentInformationDetailPage() {
                             <Button 
                               size="icon" 
                               variant="ghost" 
+                              aria-label="Edit row"
                               className="h-8 w-8 rounded-xl text-[#687771] hover:bg-primary hover:text-white transition-all duration-200 border border-[#e2eae6]" 
                               onClick={() => startEditing(row)}
                             >
@@ -333,7 +406,7 @@ export default function StudentInformationDetailPage() {
                         </TableCell>
                       )}
                     </TableRow>
-                  ))
+                  )})
                 )}
               </TableBody>
             </Table>
@@ -353,9 +426,17 @@ export default function StudentInformationDetailPage() {
       </div>
 
       {/* Proof Modal */}
-      <Dialog open={proofDialogOpen} onOpenChange={setProofDialogOpen}>
+      <Dialog
+        open={proofDialogOpen}
+        onOpenChange={(open) => {
+          setProofDialogOpen(open);
+          if (!open) {
+            setProofImages([]);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-xl rounded-2xl border border-[#e2eae6] bg-white p-0 overflow-hidden shadow-2xl">
-          <div className="p-8 space-y-6">
+          <div className="p-6 sm:p-8 space-y-6">
             <DialogHeader>
                <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
                   <ShieldCheck className="h-6 w-6" />
@@ -375,15 +456,16 @@ export default function StudentInformationDetailPage() {
                         key={idx} 
                         className="relative group rounded-xl overflow-hidden border border-[#e2eae6] aspect-square shadow-sm"
                       >
-                        <img src={img} alt="Proof" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <img src={img} alt={`Proof ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <div className="absolute top-2 right-2 sm:inset-0 sm:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex items-center justify-center">
                           <Button 
                             variant="destructive" 
                             size="icon" 
-                            className="h-9 w-9 rounded-xl border-none shadow-sm"
+                            aria-label={`Remove proof image ${idx + 1}`}
+                            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl border-none shadow-sm"
                             onClick={() => removeProofImage(idx)}
                           >
-                            <Trash2 className="h-4.5 w-4.5" />
+                            <Trash2 className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                           </Button>
                         </div>
                       </div>
@@ -401,11 +483,20 @@ export default function StudentInformationDetailPage() {
             </div>
             
             <DialogFooter className="pt-4 border-t border-[#e2eae6]">
-              <Button variant="ghost" className="rounded-xl h-11 font-bold text-[#687771] hover:bg-[#f3f8f6]" onClick={() => setProofDialogOpen(false)}>Cancel</Button>
+              <Button
+                variant="ghost"
+                className="rounded-xl h-11 font-bold text-[#687771] hover:bg-[#f3f8f6]"
+                onClick={() => {
+                  setProofDialogOpen(false);
+                  setProofImages([]);
+                }}
+              >
+                Cancel
+              </Button>
               <Button 
                 className="rounded-xl bg-primary text-white hover:bg-primary-dark h-11 px-8 font-bold shadow-md shadow-primary/10 flex-1 md:flex-none border-none" 
                 onClick={submitWithProof} 
-                disabled={proofImages.length === 0 || updateMutation.isPending}
+                disabled={proofImages.length === 0 || uploading || updateMutation.isPending}
               >
                 {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Transmit Request

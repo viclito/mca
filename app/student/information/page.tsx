@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileSpreadsheet, ArrowRight, Table as TableIcon, Loader2, Info, CheckCircle, Clock } from "lucide-react";
+import { FileSpreadsheet, ArrowRight, Table as TableIcon, Info, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 interface Information {
@@ -25,7 +25,7 @@ interface Information {
 }
 
 export default function StudentInformationListPage() {
-  const { data: informationList = [], isLoading } = useQuery<Information[]>({
+  const { data: informationList = [], isLoading, isError, error } = useQuery<Information[]>({
     queryKey: ["studentInformation"],
     queryFn: async () => {
       const res = await fetch("/api/student/information");
@@ -35,7 +35,7 @@ export default function StudentInformationListPage() {
   });
 
     return (
-        <div className="min-h-screen bg-background p-8">
+        <div className="min-h-screen bg-background p-4 sm:p-8">
             <div className="max-w-7xl mx-auto space-y-6">
                 
                 {/* Header Bar with Breadcrumbs */}
@@ -65,6 +65,14 @@ export default function StudentInformationListPage() {
                                 {[1, 2, 3, 4].map(i => (
                                     <div key={i} className="h-52 bg-white rounded-2xl border border-[#e2eae6] animate-pulse" />
                                 ))}
+                            </div>
+                        ) : isError ? (
+                            <div className="bg-white p-12 rounded-2xl border border-red-200 flex flex-col items-center justify-center text-center">
+                                <AlertCircle className="h-8 w-8 text-red-500 mb-3" />
+                                <h3 className="text-lg font-bold text-[#1c2421]">Unable to load resources</h3>
+                                <p className="text-sm text-[#687771] mt-1 font-semibold">
+                                    {(error as Error)?.message || "Please try refreshing the page."}
+                                </p>
                             </div>
                         ) : informationList.length === 0 ? (
                             <div className="bg-white p-12 rounded-2xl border border-[#e2eae6] flex flex-col items-center justify-center text-center shadow-sm shadow-primary/5">
@@ -109,12 +117,12 @@ export default function StudentInformationListPage() {
                                             </div>
                                         </CardContent>
                                         <CardFooter className="p-6 pt-0">
-                                            <Link href={`/student/information/${info._id}`} className="w-full">
-                                                <Button className="w-full h-10 font-bold shadow-sm shadow-primary/10 rounded-xl group/btn active:scale-[0.98] border-none bg-primary text-white hover:bg-primary-dark">
+                                            <Button asChild className="w-full h-10 font-bold shadow-sm shadow-primary/10 rounded-xl group/btn active:scale-[0.98] border-none bg-primary text-white hover:bg-primary-dark">
+                                                <Link href={`/student/information/${info._id}`}>
                                                     Open Table 
                                                     <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                                                </Button>
-                                            </Link>
+                                                </Link>
+                                            </Button>
                                         </CardFooter>
                                     </Card>
                                 ))}
@@ -166,8 +174,8 @@ export default function StudentInformationListPage() {
                                         Some tables may allow direct editing. Please ensure all data entered is accurate and follows institutional policy.
                                     </p>
                                 </div>
-                                <Button variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
-                                    Policy Guidelines
+                                <Button asChild variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
+                                    <Link href="/about">Policy Guidelines</Link>
                                 </Button>
                             </div>
                         </div>

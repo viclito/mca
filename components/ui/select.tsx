@@ -55,16 +55,42 @@ function findPlaceholder(nodes: React.ReactNode): string {
   return ph;
 }
 
-// Extract content children from SelectContent child
+// Extract content children from SelectContent child recursively
 function extractContent(nodes: React.ReactNode): React.ReactNode {
   let content: React.ReactNode = null;
   React.Children.forEach(nodes, (child) => {
     if (!React.isValidElement(child)) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const el = child as React.ReactElement<any>;
-    if (el.type === SelectContent) { content = el.props?.children as React.ReactNode; }
+    if (el.type === SelectContent) {
+      content = el.props?.children as React.ReactNode;
+      return;
+    }
+    if (el.props?.children) {
+      const nested = extractContent(el.props.children as React.ReactNode);
+      if (nested) content = nested;
+    }
   });
   return content;
+}
+
+// Extract className from SelectTrigger child recursively
+function extractTriggerClassName(nodes: React.ReactNode): string {
+  let triggerClass = "";
+  React.Children.forEach(nodes, (child) => {
+    if (!React.isValidElement(child)) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const el = child as React.ReactElement<any>;
+    if (el.type === SelectTrigger && el.props?.className) {
+      triggerClass = el.props.className as string;
+      return;
+    }
+    if (el.props?.children) {
+      const nested = extractTriggerClassName(el.props.children as React.ReactNode);
+      if (nested) triggerClass = nested;
+    }
+  });
+  return triggerClass;
 }
 
 // Root Select — renders a full MUI FormControl with items from SelectContent child
@@ -81,9 +107,16 @@ const Select = ({ children, value, defaultValue, onValueChange, name, disabled, 
 
   const placeholder = findPlaceholder(children);
   const contentChildren = extractContent(children);
+  const triggerClassName = extractTriggerClassName(children);
+  const hasWidth = /\b(?:w-|min-w-|max-w-)/.test(triggerClassName);
 
   return (
-    <FormControl size="small" fullWidth sx={{ width: "100%", display: "flex" }}>
+    <FormControl
+      size="small"
+      fullWidth={!hasWidth}
+      className={triggerClassName || undefined}
+      sx={hasWidth ? { display: "flex" } : { width: "100%", display: "flex" }}
+    >
       <MuiSelect
         value={activeValue ?? ""}
         onChange={handleChange}

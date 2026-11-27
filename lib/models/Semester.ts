@@ -9,7 +9,6 @@ const SemesterSchema = new Schema(
     slug: {
       type: String,
       required: true,
-      unique: true,
     },
     degreeId: {
       type: Schema.Types.ObjectId,
@@ -21,6 +20,7 @@ const SemesterSchema = new Schema(
 );
 
 SemesterSchema.index({ degreeId: 1 });
+SemesterSchema.index({ degreeId: 1, slug: 1 }, { unique: true });
 
 const Semester = models.Semester || model("Semester", SemesterSchema);
 

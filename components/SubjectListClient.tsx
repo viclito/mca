@@ -6,7 +6,7 @@ import { BookOpen, Video } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { SearchInput } from "@/components/SearchInput";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SubjectListClientProps {
@@ -16,22 +16,22 @@ interface SubjectListClientProps {
 }
 
 export function SubjectListClient({ courseId, semesterId, subjects }: SubjectListClientProps) {
-  const [filteredSubjects, setFilteredSubjects] = useState(subjects);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const handleSearch = (query: string) => {
-    if (!query) {
-      setFilteredSubjects(subjects);
-      return;
-    }
-    const lowerQuery = query.toLowerCase();
-    const filtered = subjects.filter(
+  const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
+
+  const filteredSubjects = useMemo(() => {
+    if (!searchQuery) return subjects;
+    const lowerQuery = searchQuery.toLowerCase();
+    return subjects.filter(
       (s) =>
         s.name.toLowerCase().includes(lowerQuery) ||
         s.code.toLowerCase().includes(lowerQuery) ||
         s.description.toLowerCase().includes(lowerQuery)
     );
-    setFilteredSubjects(filtered);
-  };
+  }, [subjects, searchQuery]);
 
   return (
     <div className="space-y-6">

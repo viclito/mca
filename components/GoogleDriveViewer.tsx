@@ -50,7 +50,8 @@ export function GoogleDriveViewer({ url, type, title }: GoogleDriveViewerProps) 
         <iframe
           src={embedUrl}
           className="w-full h-full absolute top-0 left-0"
-          allow="autoplay"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowFullScreen
           title={title}
         ></iframe>
       </div>
@@ -59,7 +60,7 @@ export function GoogleDriveViewer({ url, type, title }: GoogleDriveViewerProps) 
          <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
                 <a href={url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="mr-2 h-4 w-4" /> Open
+                    <ExternalLink className="mr-2 h-4 w-4" /> Open {type === "video" ? "Video" : "PDF"}
                 </a>
             </Button>
          </div>

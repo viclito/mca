@@ -56,7 +56,7 @@ export default function FormResultsPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
 
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, isError, error } = useQuery({
         queryKey: ["form-results", id],
         queryFn: async () => {
             const res = await fetch(`/api/admin/forms/${id}/submissions`);
@@ -126,23 +126,30 @@ export default function FormResultsPage() {
                 const colNum = colIndex + 4; // Start from 4th column
 
                 if (typeof val === 'object' && val !== null && val.data && (val.type?.startsWith('image/') || val.data.startsWith('data:image/'))) {
-                    // Embed Image
-                    try {
-                        const imageId = workbook.addImage({
-                            base64: val.data,
-                            extension: (val.type?.split('/')[1] || 'png').replace('jpeg', 'jpg') as any,
-                        });
-                        
-                        submissionSheet.addImage(imageId, {
-                            tl: { col: colNum - 1, row: rowNumber - 1 } as any,
-                            br: { col: colNum, row: rowNumber } as any,
-                            editAs: 'twoCell'
-                        });
+                    const mimeSubtype = (val.type?.split('/')[1] || '').toLowerCase();
+                    const excelExtension =
+                      mimeSubtype === 'png' ? 'png' :
+                      mimeSubtype === 'jpeg' || mimeSubtype === 'jpg' ? 'jpeg' :
+                      mimeSubtype === 'gif' ? 'gif' : null;
+                    if (excelExtension) {
+                        try {
+                            const imageId = workbook.addImage({
+                                base64: val.data,
+                                extension: excelExtension,
+                            });
+                            
+                            submissionSheet.addImage(imageId, {
+                                tl: { col: colNum - 1, row: rowNumber - 1 } as any,
+                                br: { col: colNum, row: rowNumber } as any,
+                                editAs: 'twoCell'
+                            });
 
-                        // Make row taller for image
-                        currentRow.height = 80;
-                    } catch (e) {
-                         currentRow.getCell(colNum).value = `[Image: ${val.name}]`;
+                            currentRow.height = 80;
+                        } catch {
+                            currentRow.getCell(colNum).value = `[Image: ${val.name}]`;
+                        }
+                    } else {
+                        currentRow.getCell(colNum).value = `[Image: ${val.name}]`;
                     }
                 } else if (typeof val === 'object' && val !== null && val.name) {
                     currentRow.getCell(colNum).value = `[File: ${val.name}]`;
@@ -176,17 +183,18 @@ export default function FormResultsPage() {
     };
 
     if (isLoading) return <div className="p-8">Loading results...</div>;
+    if (isError) return <div className="p-8 text-red-600 font-semibold">Error: {(error as Error)?.message || "Failed to fetch results"}</div>;
 
   return (
     <div className="space-y-6 md:space-y-8">
         {/* Header Section */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-                <Link href="/admin/forms">
-                    <Button variant="ghost" size="icon" className="rounded-full">
+                <Button asChild variant="ghost" size="icon" aria-label="Back to forms" className="rounded-full">
+                    <Link href="/admin/forms">
                         <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                </Link>
+                    </Link>
+                </Button>
                 <div className="hidden md:block">
                     <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
                         {data?.formTitle || "Form"} Results
@@ -205,40 +213,46 @@ export default function FormResultsPage() {
 
         {/* Stats Cards Section */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card className="border-none shadow-sm bg-blue-50/50">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-blue-600">Total Participants</CardTitle>
-                    <Users className="h-4 w-4 text-blue-400" />
+                    <CardTitle className="text-sm font-medium text-muted-foreground">Total Participants</CardTitle>
+                    <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                      <Users className="h-4 w-4" />
+                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-3xl font-bold text-blue-900">{data?.totalStudents || 0}</div>
+                    <div className="text-3xl font-bold text-foreground">{data?.totalStudents || 0}</div>
                 </CardContent>
             </Card>
-            <Card className="border-none shadow-sm bg-green-50/50 text-green-700">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Submitted</CardTitle>
-                    <CheckCircle className="h-4 w-4 text-green-400" />
+                    <CardTitle className="text-sm font-medium text-muted-foreground">Submitted</CardTitle>
+                    <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700">
+                      <CheckCircle className="h-4 w-4" />
+                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-3xl font-bold">{data?.submittedCount || 0}</div>
+                    <div className="text-3xl font-bold text-emerald-700">{data?.submittedCount || 0}</div>
                 </CardContent>
             </Card>
-            <Card className="border-none shadow-sm bg-red-50/50 text-red-700">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Missing</CardTitle>
-                    <AlertCircle className="h-4 w-4 text-red-400" />
+                    <CardTitle className="text-sm font-medium text-muted-foreground">Missing</CardTitle>
+                    <div className="p-2 rounded-lg bg-destructive/10 text-destructive">
+                      <AlertCircle className="h-4 w-4" />
+                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-3xl font-bold">{data?.missingCount || 0}</div>
+                    <div className="text-3xl font-bold text-destructive">{data?.missingCount || 0}</div>
                 </CardContent>
             </Card>
-             <Card className="border-none shadow-sm bg-purple-50/50 text-purple-700">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
-                    <div className="h-4 w-4 text-purple-400 font-bold text-xs">%</div>
+                    <CardTitle className="text-sm font-medium text-muted-foreground">Completion Rate</CardTitle>
+                    <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">%</div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-3xl font-bold">
+                    <div className="text-3xl font-bold text-primary">
                         {data?.totalStudents ? Math.round((data.submittedCount / data.totalStudents) * 100) : 0}%
                     </div>
                 </CardContent>
@@ -394,7 +408,7 @@ export default function FormResultsPage() {
                             <div key={id} className="space-y-2 group">
                                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest group-hover:text-primary transition-colors">{label}</p>
                                 <div className="p-4 rounded-xl bg-muted/40 border border-muted ring-offset-background group-hover:border-primary/20 transition-all">
-                                    <span className="text-base font-medium leading-relaxed">
+                                    <div className="text-base font-medium leading-relaxed">
                                         {typeof value === 'boolean' ? (value ? 'Yes' : 'No') : 
                                          typeof value === 'object' && value !== null && value.data ? (
                                              <div className="flex items-center justify-between gap-4">
@@ -417,7 +431,7 @@ export default function FormResultsPage() {
                                              </div>
                                          ) : typeof value === 'object' && value !== null ? JSON.stringify(value) : 
                                          value || <span className="text-muted-foreground italic">No response</span>}
-                                    </span>
+                                    </div>
                                 </div>
                             </div>
                         );

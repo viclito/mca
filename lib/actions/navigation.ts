@@ -1,12 +1,13 @@
 "use server";
 
+import { cache } from "react";
 import dbConnect from "@/lib/db";
 import Degree from "@/lib/models/Degree";
 import Semester from "@/lib/models/Semester";
 import Subject from "@/lib/models/Subject";
 import Unit from "@/lib/models/Unit";
 
-export async function getNavigationData() {
+const getCachedNavigationData = cache(async () => {
   await dbConnect();
 
   // Fetch all degrees (assuming one major course for now, but scalable)
@@ -65,4 +66,8 @@ export async function getNavigationData() {
   );
 
   return JSON.parse(JSON.stringify(navigationData)); // Final safety net for serialization
+});
+
+export async function getNavigationData() {
+  return getCachedNavigationData();
 }

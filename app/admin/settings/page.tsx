@@ -4,6 +4,8 @@ import { auth } from "@/auth";
 import AdminSettingsContent from "@/components/AdminSettingsContent";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -38,7 +40,7 @@ export default async function SettingsPage() {
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Role</p>
-              <p className="text-base capitalize">{session?.user?.role || "Not available"}</p>
+              <p className="text-base capitalize">{session?.user?.role?.replace(/_/g, " ") || "Not available"}</p>
             </div>
           </CardContent>
         </Card>
@@ -48,22 +50,33 @@ export default async function SettingsPage() {
             <CardTitle className="text-lg font-semibold">Notifications</CardTitle>
             <Bell className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Notification preferences will be available soon.
+              Manage site-wide student announcements and exam notices.
             </p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/notifications">Manage Notices</Link>
+            </Button>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-lg font-semibold">Security</CardTitle>
+            <CardTitle className="text-lg font-semibold">Security &amp; Access</CardTitle>
             <Shield className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Security settings and password management coming soon.
+              Review user accounts, approvals, or reset your account password.
             </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin/users">Manage Users</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/forgot-password">Reset Password</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Loader2, Mail, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -14,8 +15,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const loginPath = searchParams.get("from") === "student" ? "/student/login" : "/login";
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -53,17 +56,17 @@ export default function ForgotPasswordPage() {
         <div className="bg-primary/10 p-3 rounded-full mb-2">
           <Mail className="h-8 w-8 text-primary" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Forgot Password?
         </CardTitle>
         <CardDescription className="text-center">
-          Enter your email and we'll send you a reset link
+          Enter your email and we&apos;ll send you a reset link
         </CardDescription>
       </CardHeader>
       <CardContent>
         {success ? (
           <div className="space-y-4">
-            <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
+            <div className="text-green-700 bg-green-100 p-4 rounded-md text-center">
               <p className="font-medium">Check your email!</p>
               <p className="text-sm mt-2">
                 If an account exists with this email, you will receive a password reset link shortly.
@@ -72,7 +75,7 @@ export default function ForgotPasswordPage() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(loginPath)}
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Login
@@ -80,8 +83,10 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="forgot-email">Email Address</Label>
               <Input
+                id="forgot-email"
                 type="email"
                 placeholder="Email Address"
                 required
@@ -96,7 +101,7 @@ export default function ForgotPasswordPage() {
             </Button>
             <div className="text-center">
               <Link
-                href="/login"
+                href={loginPath}
                 className="text-sm text-muted-foreground hover:text-primary"
               >
                 <ArrowLeft className="inline h-3 w-3 mr-1" />
@@ -107,5 +112,21 @@ export default function ForgotPasswordPage() {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense fallback={
+      <Card className="w-full max-w-md">
+        <CardContent className="pt-6">
+          <div className="flex justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </CardContent>
+      </Card>
+    }>
+      <ForgotPasswordContent />
+    </Suspense>
   );
 }

@@ -12,22 +12,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { FileText, CheckCircle, Clock } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { FileText, CheckCircle, Clock, AlertCircle } from "lucide-react";
 
-interface Form {
+interface StudentFormItem {
   _id: string;
   title: string;
-  description: string;
-  status: "active" | "closed";
+  description?: string;
+  status: "active" | "closed" | "draft";
   createdAt: string;
-  submissions?: any[];
+  submitted?: boolean;
 }
 
 export default function StudentFormsPage() {
-  const { data: session } = useSession();
-  
-  const { data: forms = [], isLoading } = useQuery<any[]>({
+  const { data: forms = [], isLoading, isError, error } = useQuery<StudentFormItem[]>({
     queryKey: ["student-forms"],
     queryFn: async () => {
       const res = await fetch("/api/student/forms"); 
@@ -40,7 +37,7 @@ export default function StudentFormsPage() {
   const pendingCount = forms.length - submittedCount;
 
   return (
-    <div className="min-h-screen bg-background p-8">
+    <div className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
           
           {/* Header Bar with Breadcrumbs */}
@@ -71,6 +68,14 @@ export default function StudentFormsPage() {
                               <div key={i} className="h-48 bg-white rounded-2xl border border-[#e2eae6] animate-pulse" />
                           ))}
                       </div>
+                  ) : isError ? (
+                      <div className="bg-white p-12 rounded-2xl border border-red-200 flex flex-col items-center justify-center text-center">
+                          <AlertCircle className="h-8 w-8 text-red-500 mb-3" />
+                          <h3 className="text-lg font-bold text-[#1c2421]">Unable to load forms</h3>
+                          <p className="text-sm text-[#687771] mt-1 font-semibold">
+                              {(error as Error)?.message || "Please try refreshing the page."}
+                          </p>
+                      </div>
                   ) : forms.length === 0 ? (
                       <div className="bg-white p-12 rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5 flex flex-col items-center justify-center text-center">
                           <div className="w-16 h-16 bg-[#f3f8f6] rounded-full flex items-center justify-center mb-4 border border-[#e2eae6]">
@@ -78,7 +83,7 @@ export default function StudentFormsPage() {
                           </div>
                           <h3 className="text-lg font-bold text-[#1c2421]">No active forms</h3>
                           <p className="text-sm text-[#687771] mt-1 max-w-xs font-semibold">
-                              You don't have any pending forms or surveys to complete right now.
+                              You don&apos;t have any pending forms or surveys to complete right now.
                           </p>
                       </div>
                   ) : (
@@ -87,8 +92,8 @@ export default function StudentFormsPage() {
                               <Card key={form._id} className="group border border-[#e2eae6] shadow-sm shadow-primary/5 hover:shadow-md hover:scale-[1.01] transition-all duration-300 bg-white rounded-2xl overflow-hidden flex flex-col">
                                   <CardHeader className="pb-4">
                                       <div className="flex justify-between items-start mb-3">
-                                          <div className={`p-2.5 rounded-xl ${form.submitted ? 'bg-primary/10 text-primary' : 'bg-primary/10 text-primary'}`}>
-                                              <FileText className="h-5 w-5 text-primary" />
+                                          <div className={`p-2.5 rounded-xl ${form.submitted ? 'bg-primary/10 text-primary' : 'bg-amber-500/10 text-amber-600'}`}>
+                                              <FileText className="h-5 w-5" />
                                           </div>
                                           {form.submitted ? (
                                               <Badge variant="default" className="flex items-center gap-1 font-bold text-[10px] uppercase shadow-none rounded-lg">
@@ -117,11 +122,11 @@ export default function StudentFormsPage() {
                                               Locked: Response Recorded
                                           </Button>
                                       ) : (
-                                          <Link href={`/student/forms/${form._id}`} className="w-full">
-                                              <Button className="w-full h-10 font-bold shadow-sm shadow-primary/10 rounded-xl transition-all active:scale-[0.98] border-none bg-primary text-white hover:bg-primary-dark">
+                                          <Button asChild className="w-full h-10 font-bold shadow-sm shadow-primary/10 rounded-xl transition-all active:scale-[0.98] border-none bg-primary text-white hover:bg-primary-dark">
+                                              <Link href={`/student/forms/${form._id}`}>
                                                   Start Filling
-                                              </Button>
-                                          </Link>
+                                              </Link>
+                                          </Button>
                                       )}
                                   </CardFooter>
                               </Card>
@@ -180,8 +185,8 @@ export default function StudentFormsPage() {
                           <p className="text-[#687771] text-xs font-semibold leading-relaxed">
                               If you're unable to access a form, please contact your department coordinator.
                           </p>
-                          <Button variant="default" size="sm" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
-                              Support Center
+                          <Button asChild variant="default" size="sm" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
+                              <Link href="/about">Support Center</Link>
                           </Button>
                       </div>
                       <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform">

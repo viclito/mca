@@ -26,7 +26,7 @@ export default function SubjectsPage() {
   const [newSubjectName, setNewSubjectName] = useState("");
   const [selectedDegree, setSelectedDegree] = useState("");
   const [selectedSemester, setSelectedSemester] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [editName, setEditName] = useState("");
@@ -43,7 +43,7 @@ export default function SubjectsPage() {
 
   useEffect(() => {
     if (selectedDegree) {
-      setFilteredSemesters(semesters.filter(s => s.degreeId === selectedDegree || (s.degreeId as any)._id === selectedDegree));
+      setFilteredSemesters(semesters.filter(s => s.degreeId === selectedDegree || (s.degreeId as any)?._id === selectedDegree));
     } else {
       setFilteredSemesters([]);
     }
@@ -51,7 +51,7 @@ export default function SubjectsPage() {
 
   useEffect(() => {
     if (editDegreeId) {
-      setEditFilteredSemesters(semesters.filter(s => s.degreeId === editDegreeId || (s.degreeId as any)._id === editDegreeId));
+      setEditFilteredSemesters(semesters.filter(s => s.degreeId === editDegreeId || (s.degreeId as any)?._id === editDegreeId));
     } else {
       setEditFilteredSemesters([]);
     }
@@ -59,15 +59,13 @@ export default function SubjectsPage() {
 
   function handleCreate() {
     if (!newSubjectName.trim() || !selectedSemester) return;
-    setIsCreating(true);
-    createMutation.mutate({ name: newSubjectName, semesterId: selectedSemester }, {
+    createMutation.mutate({ name: newSubjectName.trim(), semesterId: selectedSemester }, {
       onSuccess: () => {
         setNewSubjectName("");
-        setIsCreating(false);
+        setIsCreateOpen(false);
       },
-      onError: () => {
-        alert("Failed to create subject");
-        setIsCreating(false);
+      onError: (error) => {
+        alert((error as Error).message || "Failed to create subject");
       }
     });
   }
@@ -76,7 +74,7 @@ export default function SubjectsPage() {
     if (!editingSubject || !editName.trim() || !editSemesterId) return;
     updateMutation.mutate({
       id: editingSubject._id,
-      name: editName,
+      name: editName.trim(),
       semesterId: editSemesterId,
     }, {
       onSuccess: () => {
@@ -91,12 +89,12 @@ export default function SubjectsPage() {
   function handleDelete(id: string) {
     if (
       !confirm(
-        "Are you sure you want to delete this subject? This will cascade to all related units."
+        "Are you sure you want to delete this subject? Existing units linked to it will become orphaned."
       )
     )
       return;
     deleteMutation.mutate(id, {
-      onError: () => alert("Failed to delete subject")
+      onError: (error) => alert((error as Error).message || "Failed to delete subject")
     });
   }
 
@@ -107,7 +105,7 @@ export default function SubjectsPage() {
            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Subjects</h2>
            <p className="text-sm md:text-base text-muted-foreground">Manage subjects within semesters.</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
             <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Subject
@@ -123,7 +121,7 @@ export default function SubjectsPage() {
             <div className="py-6 space-y-4">
                <div className="space-y-2">
                   <label className="text-sm font-medium">Degree</label>
-                  <Select onValueChange={setSelectedDegree} value={selectedDegree}>
+                  <Select onValueChange={(val) => { setSelectedDegree(val); setSelectedSemester(""); }} value={selectedDegree}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select Degree" />
                     </SelectTrigger>
@@ -160,7 +158,7 @@ export default function SubjectsPage() {
                 <SheetClose asChild>
                     <Button variant="outline">Cancel</Button>
                 </SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSemester || !newSubjectName}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSemester || !newSubjectName.trim()}>
                     {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Create Subject
                 </Button>
@@ -180,7 +178,7 @@ export default function SubjectsPage() {
             <div className="py-6 space-y-4">
                <div className="space-y-2">
                   <label className="text-sm font-medium">Degree</label>
-                  <Select onValueChange={setEditDegreeId} value={editDegreeId}>
+                  <Select onValueChange={(val) => { setEditDegreeId(val); setEditSemesterId(""); }} value={editDegreeId}>
                     <SelectTrigger><SelectValue placeholder="Select Degree" /></SelectTrigger>
                     <SelectContent>
                       {degrees.map((d) => (
@@ -211,7 +209,7 @@ export default function SubjectsPage() {
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingSubject(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSemesterId || !editName}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSemesterId || !editName.trim()}>
                     {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Update Subject
                 </Button>

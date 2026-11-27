@@ -177,7 +177,7 @@ export async function PUT(req: Request) {
 
     // Calculate changes
     // We manually construct the 'new' object for comparison to avoid Mongoose document complexity in diffing
-    const changes = Logger.getDiff(originalContent, { title, type, url });
+    const changes = Logger.getDiff(originalContent, { title, type, url, unitId });
 
     await logger.info("Content Updated", { 
         user: session.user.id, 

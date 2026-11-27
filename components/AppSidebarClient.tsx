@@ -31,19 +31,25 @@ interface NavigationData {
   }[];
 }
 
-export function AppSidebarClient({ courses, user }: { courses: NavigationData[]; user?: User }) {
+export function AppSidebarClient({
+  courses,
+  user,
+  onNavigate,
+}: {
+  courses: NavigationData[];
+  user?: User;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   
   // Use the first course as the main one for now
   const mainCourse = courses[0];
 
-  if (!mainCourse) return <div>No courses found.</div>;
-
   return (
     <div className="h-full flex flex-col bg-white border-r border-[#e2eae6]">
       {/* Brand Header */}
       <div className="h-16 flex items-center px-6 border-b border-[#e2eae6]">
-        <Link href="/" prefetch={false} className="flex items-center gap-3 font-bold text-xl tracking-tight text-[#1c2421]">
+        <Link href="/" prefetch={false} onClick={onNavigate} className="flex items-center gap-3 font-bold text-xl tracking-tight text-[#1c2421]">
           <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-md shadow-primary/10">
              <GraduationCap className="h-5.5 w-5.5" />
           </div>
@@ -53,25 +59,27 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
 
       <div className="flex-1 overflow-y-auto py-6 px-4 space-y-6 scrollbar-thin">
          {/* Main Navigation Group */}
-         <div className="space-y-1">
-             <h4 className="px-3 text-[10px] font-bold text-[#687771]/70 uppercase tracking-widest mb-2">Platform</h4>
-             <Link href={`/${mainCourse.slug}`} prefetch={false}>
-               <div className={cn(
-                   "flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer",
-                   pathname === `/${mainCourse.slug}` 
-                     ? "bg-primary text-white shadow-md shadow-primary/15" 
-                     : "text-[#687771] hover:bg-primary/8 hover:text-primary"
-               )}>
-                  <BookOpen className="h-4 w-4" />
-                  {mainCourse.name}
-               </div>
-             </Link>
-         </div>
+         {mainCourse && (
+           <div className="space-y-1">
+               <h4 className="px-3 text-[10px] font-bold text-[#687771]/70 uppercase tracking-widest mb-2">Platform</h4>
+               <Link href={`/${mainCourse.slug}`} prefetch={false} onClick={onNavigate}>
+                 <div className={cn(
+                     "flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer",
+                     pathname === `/${mainCourse.slug}` 
+                       ? "bg-primary text-white shadow-md shadow-primary/15" 
+                       : "text-[#687771] hover:bg-primary/8 hover:text-primary"
+                 )}>
+                    <BookOpen className="h-4 w-4" />
+                    {mainCourse.name}
+                 </div>
+               </Link>
+           </div>
+         )}
          
          {/* Tools Group */}
           <div className="space-y-1">
              <h4 className="px-3 text-[10px] font-bold text-[#687771]/70 uppercase tracking-widest mb-2">Tools</h4>
-             <Link href="/student/forms" prefetch={false}>
+             <Link href="/student/forms" prefetch={false} onClick={onNavigate}>
                <div className={cn(
                    "flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer",
                    pathname.startsWith("/student/forms")
@@ -82,7 +90,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                   Forms & Surveys
                </div>
              </Link>
-             <Link href="/student/information" prefetch={false}>
+             <Link href="/student/information" prefetch={false} onClick={onNavigate}>
                <div className={cn(
                    "flex items-center gap-3 px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer",
                    pathname.startsWith("/student/information")
@@ -96,72 +104,93 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
           </div>
 
           {/* Course Hierarchy Group */}
-          <div className="space-y-1">
-             <h4 className="px-3 text-[10px] font-bold text-[#687771]/70 uppercase tracking-widest mb-2">Curriculum</h4>
-             <Accordion type="multiple" className="w-full space-y-1">
-                {mainCourse.semesters.map((sem) => (
-                    <AccordionItem key={sem.id} value={sem.id} className="border-none">
-                        <AccordionTrigger className={cn(
-                            "px-4 py-2.5 text-[13px] font-semibold text-[#1c2421] hover:bg-primary/5 hover:text-primary rounded-xl transition-all duration-200 group [&[data-state=open]]:text-primary [&[data-state=open]]:bg-primary/5",
-                            "decoration-0 hover:no-underline"
-                        )}>
-                            <span>{sem.name}</span>
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-0 pt-1">
-                             <div className="flex flex-col gap-1 pl-3 border-l ml-4 border-[#e2eae6]">
-                                 <Accordion type="multiple" className="w-full">
-                                    {sem.subjects.map((sub) => {
-                                         const isActiveSubject = pathname.includes(`/${mainCourse.slug}/${sem.slug}/${sub.slug}`);
-                                         
-                                         return (
-                                              <AccordionItem key={sub.id} value={sub.id} className="border-none">
-                                                   <div className="flex items-center">
-                                                       <AccordionTrigger className={cn(
-                                                            "flex-1 px-3 py-2 text-[12px] font-semibold text-[#687771] hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200 decoration-0 hover:no-underline group [&>svg]:hidden",
-                                                            isActiveSubject && "text-primary font-bold bg-primary/8"
+          {mainCourse ? (
+            <div className="space-y-1">
+               <h4 className="px-3 text-[10px] font-bold text-[#687771]/70 uppercase tracking-widest mb-2">Curriculum</h4>
+               <Accordion type="multiple" className="w-full space-y-1">
+                  {mainCourse.semesters.map((sem) => (
+                      <AccordionItem key={sem.id} value={sem.id} className="border-none">
+                          <AccordionTrigger className={cn(
+                              "px-4 py-2.5 text-[13px] font-semibold text-[#1c2421] hover:bg-primary/5 hover:text-primary rounded-xl transition-all duration-200 group [&[data-state=open]]:text-primary [&[data-state=open]]:bg-primary/5",
+                              "decoration-0 hover:no-underline"
+                          )}>
+                              <span>{sem.name}</span>
+                          </AccordionTrigger>
+                          <AccordionContent className="pb-0 pt-1">
+                               <div className="flex flex-col gap-1 pl-3 border-l ml-4 border-[#e2eae6]">
+                                   {sem.subjects.length === 0 ? (
+                                     <p className="px-3 py-2 text-[11px] font-medium text-[#687771]/70">
+                                       No subjects added yet.
+                                     </p>
+                                   ) : (
+                                     <Accordion type="multiple" className="w-full">
+                                        {sem.subjects.map((sub) => {
+                                             const isActiveSubject = pathname.includes(`/${mainCourse.slug}/${sem.slug}/${sub.slug}`);
+                                             
+                                             return (
+                                                  <AccordionItem key={sub.id} value={sub.id} className="border-none">
+                                                       <div className={cn(
+                                                         "flex items-center rounded-lg transition-all duration-200 hover:bg-primary/5",
+                                                         isActiveSubject && "bg-primary/8"
                                                        )}>
-                                                          <Link href={`/${mainCourse.slug}/${sem.slug}/${sub.slug}`} prefetch={false} className="flex-1 text-left" onClick={(e) => e.stopPropagation()}>
-                                                               {sub.name}
-                                                          </Link>
-                                                          {(sub.units.length > 0) && (
-                                                             <ChevronRight className="h-3.5 w-3.5 text-[#687771]/50 transition-transform duration-200 group-data-[state=open]:rotate-90" />
-                                                          )}
-                                                       </AccordionTrigger>
-                                                   </div>
-                                                   
-                                                   {(sub.units.length > 0) && (
-                                                       <AccordionContent className="pb-0 pt-1">
-                                                           <div className="flex flex-col gap-1 pl-3 border-l ml-3 border-[#e2eae6]">
-                                                               {sub.units.map(unit => {
-                                                                    const unitHref = `/${mainCourse.slug}/${sem.slug}/${sub.slug}/unit/${unit.id}`;
-                                                                    const isUnitActive = pathname === unitHref;
-                                                                    return (
-                                                                        <Link key={unit.id} href={unitHref} prefetch={false}>
-                                                                            <div className={cn(
-                                                                                "text-[11px] py-1.5 px-3 rounded-md transition-colors duration-200 flex items-center gap-2 font-medium",
-                                                                                isUnitActive 
-                                                                                    ? "text-primary font-bold bg-primary/10" 
-                                                                                    : "text-[#687771] hover:text-primary hover:bg-primary/5"
-                                                                            )}>
-                                                                                <Layers className="h-3 w-3 opacity-70" />
-                                                                                {unit.name}
-                                                                            </div>
-                                                                        </Link>
-                                                                    )
-                                                               })}
-                                                           </div>
-                                                       </AccordionContent>
-                                                   )}
-                                              </AccordionItem>
-                                         )
-                                    })}
-                                 </Accordion>
-                             </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-             </Accordion>
-          </div>
+                                                           <Link
+                                                             href={`/${mainCourse.slug}/${sem.slug}/${sub.slug}`}
+                                                             prefetch={false}
+                                                             onClick={onNavigate}
+                                                             className={cn(
+                                                               "flex-1 px-3 py-2 text-[12px] font-semibold text-[#687771] hover:text-primary text-left transition-colors",
+                                                               isActiveSubject && "text-primary font-bold"
+                                                             )}
+                                                           >
+                                                             {sub.name}
+                                                           </Link>
+                                                           {sub.units.length > 0 && (
+                                                             <AccordionTrigger
+                                                               aria-label={`Toggle ${sub.name} units`}
+                                                               className="px-2 py-2 text-[#687771]/60 hover:text-primary decoration-0 hover:no-underline group [&>svg]:hidden shrink-0"
+                                                             >
+                                                               <ChevronRight className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-90" />
+                                                             </AccordionTrigger>
+                                                           )}
+                                                       </div>
+                                                       
+                                                       {(sub.units.length > 0) && (
+                                                           <AccordionContent className="pb-0 pt-1">
+                                                               <div className="flex flex-col gap-1 pl-3 border-l ml-3 border-[#e2eae6]">
+                                                                   {sub.units.map(unit => {
+                                                                        const unitHref = `/${mainCourse.slug}/${sem.slug}/${sub.slug}/unit/${unit.id}`;
+                                                                        const isUnitActive = pathname === unitHref;
+                                                                        return (
+                                                                            <Link key={unit.id} href={unitHref} prefetch={false} onClick={onNavigate}>
+                                                                                <div className={cn(
+                                                                                    "text-[11px] py-1.5 px-3 rounded-md transition-colors duration-200 flex items-center gap-2 font-medium",
+                                                                                    isUnitActive 
+                                                                                        ? "text-primary font-bold bg-primary/10" 
+                                                                                        : "text-[#687771] hover:text-primary hover:bg-primary/5"
+                                                                                )}>
+                                                                                    <Layers className="h-3 w-3 opacity-70" />
+                                                                                    {unit.name}
+                                                                                </div>
+                                                                            </Link>
+                                                                        )
+                                                                   })}
+                                                               </div>
+                                                           </AccordionContent>
+                                                       )}
+                                                  </AccordionItem>
+                                             )
+                                        })}
+                                     </Accordion>
+                                   )}
+                               </div>
+                          </AccordionContent>
+                      </AccordionItem>
+                  ))}
+               </Accordion>
+            </div>
+          ) : (
+            <p className="px-3 text-xs text-[#687771]">No courses found.</p>
+          )}
       </div>
 
       {/* Footer / Account Section styled as TeamHub promo card */}
@@ -171,6 +200,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                  <Link 
                     href="/about"
                     prefetch={false}
+                    onClick={onNavigate}
                     className="flex items-center gap-2 text-[11px] font-bold text-[#687771] hover:text-primary transition-colors"
                  >
                     <Info className="h-3.5 w-3.5 text-primary" />
@@ -186,6 +216,7 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                             <p className="text-[10px] text-[#687771] font-semibold truncate">{user.email}</p>
                          </div>
                          <button 
+                            type="button"
                             onClick={() => signOut()} 
                             className="flex items-center gap-2 text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors self-start"
                          >
@@ -197,14 +228,24 @@ export function AppSidebarClient({ courses, user }: { courses: NavigationData[];
                     <div className="space-y-3.5">
                       <div>
                         <h5 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-0.5">Need Help?</h5>
-                        <p className="text-[10px] leading-relaxed text-[#687771] font-semibold">Contact support if you find any missing notes.</p>
+                        <p className="text-[10px] leading-relaxed text-[#687771] font-semibold">
+                          Contact support via{" "}
+                          <Link href="/about" onClick={onNavigate} className="underline hover:text-primary">
+                            About &amp; Support
+                          </Link>{" "}
+                          if you find any missing notes.
+                        </p>
                       </div>
-                      <Link href="/student/login" prefetch={false} className="block">
-                        <Button variant="default" className="w-full h-8.5 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary-dark transition-colors shadow-sm shadow-primary/10 flex items-center justify-center gap-1.5 border-none">
-                           <LogIn className="h-3.5 w-3.5" />
-                           Sign In
-                        </Button>
-                      </Link>
+                      <Button
+                        asChild
+                        variant="default"
+                        className="w-full h-8.5 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary-dark transition-colors shadow-sm shadow-primary/10 flex items-center justify-center gap-1.5 border-none"
+                      >
+                        <Link href="/student/login" prefetch={false} onClick={onNavigate}>
+                          <LogIn className="h-3.5 w-3.5" />
+                          Sign In
+                        </Link>
+                      </Button>
                     </div>
                  )}
              </div>

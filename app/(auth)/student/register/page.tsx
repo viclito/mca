@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -40,6 +41,14 @@ export default function StudentRegisterPage() {
       batchOptions.push(`${y}-${y + 2}`);
   }
 
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => {
+      router.push("/student/login");
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [success, router]);
+
   const registerMutation = useMutation({
     mutationFn: async (data: any) => {
       const res = await fetch("/api/auth/student/register", {
@@ -58,13 +67,11 @@ export default function StudentRegisterPage() {
     },
     onSuccess: (data: any) => {
       setSuccess(data.message || "Registration successful! Please check your email to verify your account.");
+      setName("");
       setEmail("");
       setPassword("");
       setConfirmPassword("");
       setBatch("");
-      setTimeout(() => {
-        router.push("/student/login");
-      }, 5000);
     },
     onError: (err: Error) => {
       setError(err.message || "An unexpected error occurred.");
@@ -76,6 +83,16 @@ export default function StudentRegisterPage() {
     setError("");
     setSuccess("");
 
+    if (!name.trim()) {
+      setError("Full name is required");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -86,7 +103,7 @@ export default function StudentRegisterPage() {
         return;
     }
 
-    registerMutation.mutate({ name, email, password, batch, degree, college });
+    registerMutation.mutate({ name: name.trim(), email: email.trim(), password, batch, degree, college });
   }
 
   return (
@@ -95,7 +112,7 @@ export default function StudentRegisterPage() {
          <div className="bg-primary/10 p-3 rounded-full mb-2">
           <GraduationCap className="h-8 w-8 text-primary" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Student Registration
         </CardTitle>
         <CardDescription className="text-center">
@@ -105,14 +122,19 @@ export default function StudentRegisterPage() {
       <CardContent>
         {success ? (
           <div className="text-center space-y-4">
-             <div className="text-green-600 bg-green-100 p-3 rounded-md dark:bg-green-900/30 dark:text-green-400 font-medium">
+             <div className="text-green-700 bg-green-100 p-3 rounded-md font-medium">
                 {success}
              </div>
+             <Button asChild variant="outline" className="w-full">
+               <Link href="/student/login">Go to Login</Link>
+             </Button>
           </div>
         ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-reg-name">Full Name</Label>
             <Input
+              id="student-reg-name"
               type="text"
               placeholder="Full Name"
               required
@@ -120,8 +142,10 @@ export default function StudentRegisterPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-reg-email">Email Address</Label>
             <Input
+              id="student-reg-email"
               type="email"
               placeholder="Email Address"
               required
@@ -130,10 +154,12 @@ export default function StudentRegisterPage() {
             />
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                  <Label htmlFor="student-reg-batch">Batch</Label>
                   <select 
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      id="student-reg-batch"
+                      className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#1ab293] focus-visible:ring-1 focus-visible:ring-[#1ab293] disabled:cursor-not-allowed disabled:opacity-50"
                       value={batch}
                       onChange={(e) => setBatch(e.target.value)}
                       required
@@ -144,9 +170,11 @@ export default function StudentRegisterPage() {
                       ))}
                   </select>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
+                  <Label htmlFor="student-reg-degree">Degree</Label>
                   <select 
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      id="student-reg-degree"
+                      className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                       value={degree}
                       onChange={(e) => setDegree(e.target.value)}
                       disabled
@@ -156,9 +184,11 @@ export default function StudentRegisterPage() {
               </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+              <Label htmlFor="student-reg-college">College</Label>
               <select 
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  id="student-reg-college"
+                  className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                   value={college}
                   onChange={(e) => setCollege(e.target.value)}
                   disabled
@@ -167,20 +197,26 @@ export default function StudentRegisterPage() {
               </select>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-reg-password">Password</Label>
             <Input
+              id="student-reg-password"
               type="password"
-              placeholder="Password"
+              placeholder="Password (min. 6 characters)"
               required
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="student-reg-confirm">Confirm Password</Label>
             <Input
+              id="student-reg-confirm"
               type="password"
               placeholder="Confirm Password"
               required
+              minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />

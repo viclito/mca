@@ -6,6 +6,11 @@ import { auth } from "@/auth";
 
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const forms = await Form.find({}).sort({ createdAt: -1 });
     return NextResponse.json(forms);
@@ -18,7 +23,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const session = await auth();
-    if (!session || !session.user) {
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
         return new NextResponse("Unauthorized", { status: 401 });
     }
 
@@ -51,6 +56,11 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { id, title, description, fields, status, assignedStudents } = body;
@@ -72,6 +82,11 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

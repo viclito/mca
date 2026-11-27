@@ -2,7 +2,7 @@
 
 import { Content, Subject } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, PlayCircle, Download, Clock, Layers, ArrowRight } from "lucide-react";
+import { FileText, PlayCircle, Download, Layers, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/SearchInput";
 import { useState } from "react";
@@ -76,7 +76,7 @@ export function SubjectContentListClient({
 
                 return (
                     <Link key={unit} href={`/${courseId}/${semesterId}/${subjectId}/unit/${unit}`} className="block group">
-                        <Card className="h-full border-border/60 bg-gradient-to-br from-background/50 to-muted/20 hover:bg-background transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1">
+                        <Card className="h-full border-[#e2eae6] bg-white shadow-sm shadow-primary/5 transition-all duration-300 hover:shadow-md hover:border-primary/30 hover:-translate-y-1">
                             <CardHeader>
                                 <div className="flex justify-between items-start">
                                     <div className="p-3 bg-primary/10 text-primary rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
@@ -115,10 +115,10 @@ export function SubjectContentListClient({
                      <Card className="h-full border-dashed border-border hover:border-solid hover:border-border/60 bg-muted/5 hover:bg-background transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1">
                             <CardHeader>
                                 <div className="flex justify-between items-start">
-                                    <div className="p-3 bg-zinc-100 dark:bg-zinc-800 text-foreground rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <div className="p-3 bg-primary/10 text-primary rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
                                         <Layers className="h-6 w-6" />
                                     </div>
-                                    <ArrowRight className="h-5 w-5 text-muted-foreground/30 group-hover:text-foreground transition-colors -translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
+                                    <ArrowRight className="h-5 w-5 text-muted-foreground/30 group-hover:text-primary transition-colors -translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
                                 </div>
                                 <CardTitle className="text-2xl mb-1">General Resources</CardTitle>
                                 <CardDescription>
@@ -149,16 +149,16 @@ export function SubjectContentListClient({
              {filteredContents.length > 0 ? (
                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                      {filteredContents.map(content => (
-                         content.type === 'note' ? (
-                             <NoteCard key={content.id} note={content} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
+                         content.type === 'video' ? (
+                             <VideoCard key={content.id} video={content} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
                          ) : (
-                             <VideoCard key={content.id} video={content} />
+                             <NoteCard key={content.id} note={content} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
                          )
                      ))}
                  </div>
              ) : (
                  <div className="py-16 text-center">
-                     <p className="text-muted-foreground">No results found for "{searchQuery}"</p>
+                     <p className="text-muted-foreground">No results found for &quot;{searchQuery}&quot;</p>
                  </div>
              )}
         </div>
@@ -168,6 +168,7 @@ export function SubjectContentListClient({
 }
 
 function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, courseId: string, semesterId: string, subjectId: string }) {
+    const readHref = `/${courseId}/${semesterId}/${subjectId}/read/${note.id}`;
     return (
         <Card className="group flex flex-col h-full border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <CardHeader className="pb-3 flex-1">
@@ -183,21 +184,24 @@ function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, co
             <CardContent className="mt-auto">
                 <CardDescription className="mb-6 line-clamp-2 text-sm leading-relaxed">{note.description}</CardDescription>
                 <div className="flex items-center gap-2">
-                    <a href={note.url} target="_blank" rel="noopener noreferrer" className="flex-1">
-                        <Button className="w-full gap-2 group-hover:!bg-zinc-900 group-hover:!text-white dark:group-hover:!bg-zinc-100 dark:group-hover:!text-zinc-900 transition-all duration-300 shadow-sm" variant="secondary">
-                            Read Now
-                        </Button>
-                    </a>
-                        <Button variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-background hover:bg-zinc-100 hover:text-zinc-900 border-border/60 transition-colors" title="Download PDF">
-                        <Download className="h-4 w-4" />
+                    <Button asChild className="flex-1 gap-2 bg-primary text-white hover:bg-primary-dark transition-all duration-200 shadow-sm shadow-primary/10">
+                        <Link href={readHref}>Read Now</Link>
                     </Button>
+                    {note.url && (
+                        <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#e2eae6] transition-colors" title={`Download ${note.title}`}>
+                            <a href={note.url} target="_blank" rel="noopener noreferrer" download aria-label={`Download ${note.title}`}>
+                                <Download className="h-4 w-4" />
+                            </a>
+                        </Button>
+                    )}
                 </div>
             </CardContent>
         </Card>
     )
 }
 
-function VideoCard({ video }: { video: Content }) {
+function VideoCard({ video, courseId, semesterId, subjectId }: { video: Content, courseId: string, semesterId: string, subjectId: string }) {
+    const watchHref = `/${courseId}/${semesterId}/${subjectId}/read/${video.id}`;
     return (
         <Card className="group overflow-hidden border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <div className="aspect-video bg-muted relative block overflow-hidden">
@@ -208,17 +212,15 @@ function VideoCard({ video }: { video: Content }) {
                         <PlayCircle className="h-6 w-6 text-white fill-white" />
                     </div>
                 </div>
-                <div className="absolute bottom-3 right-3 px-2 py-1 bg-black/70 text-white text-xs font-bold rounded flex items-center gap-1 backdrop-blur-sm">
-                    <Clock className="h-3 w-3" />
-                    15:00
-                </div>
             </div>
             <CardHeader className="pb-2 pt-4">
                 <CardTitle className="text-base font-semibold group-hover:text-primary transition-colors line-clamp-1">{video.title}</CardTitle>
             </CardHeader>
             <CardContent className="pb-4">
                 <CardDescription className="mb-4 line-clamp-2 text-xs">{video.description}</CardDescription>
-                <Button className="w-full text-sm h-9" variant="outline">Watch Lecture</Button>
+                <Button asChild className="w-full text-sm h-9" variant="outline">
+                    <Link href={watchHref}>Watch Lecture</Link>
+                </Button>
             </CardContent>
         </Card>
     )

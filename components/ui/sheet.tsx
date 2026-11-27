@@ -59,9 +59,12 @@ interface SheetContentProps {
 }
 
 const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
-  ({ children, side = "right" }, ref) => {
+  ({ children, className, side = "right" }, ref) => {
     const { open, onOpenChange } = React.useContext(SheetContext);
     const anchor = side;
+    const hasWidth = !!className && /\b(?:w-|max-w-|sm:max-w-)/.test(className);
+    const hasHeight = !!className && /\b(?:h-|max-h-)/.test(className);
+    const hasPadding = !!className && /\b(?:p-|px-|py-|pt-|pb-|pl-|pr-)/.test(className);
 
     return (
       <MuiDrawer
@@ -71,16 +74,17 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
         slotProps={{
           paper: {
             ref,
+            className,
             sx: {
-              width: anchor === "left" || anchor === "right" ? { xs: "100%", sm: 500 } : "100%",
-              height: anchor === "top" || anchor === "bottom" ? 300 : "100%",
-              p: 4,
-              pt: 6,
+              ...(hasWidth ? {} : { width: anchor === "left" || anchor === "right" ? { xs: "100%", sm: 500 } : "100%" }),
+              ...(hasHeight ? {} : { height: anchor === "top" || anchor === "bottom" ? "auto" : "100%", maxHeight: anchor === "top" || anchor === "bottom" ? "90vh" : "100%" }),
+              ...(hasPadding ? {} : { p: 4, pt: 6 }),
               boxSizing: "border-box",
               display: "flex",
               flexDirection: "column",
               gap: 2,
               overflowY: "auto",
+              borderRadius: 0,
             }
           }
         }}
@@ -90,8 +94,9 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
           onClick={() => onOpenChange && onOpenChange(false)}
           sx={{
             position: "absolute",
-            right: 16,
-            top: 16,
+            right: 12,
+            top: 12,
+            zIndex: 10,
             color: (theme) => theme.palette.grey[500],
           }}
         >

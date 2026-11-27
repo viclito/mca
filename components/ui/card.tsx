@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { Card as MuiCard, CardContent as MuiCardContent, Typography, Box } from "@mui/material"
+import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<HTMLDivElement, any>(
   ({ className, ...props }, ref) => (
@@ -17,14 +18,8 @@ const CardHeader = React.forwardRef<HTMLDivElement, any>(
   ({ className, sx, ...props }, ref) => (
     <Box
       ref={ref as any}
-      className={className}
-      sx={{
-        p: 3,
-        display: "flex",
-        flexDirection: "column",
-        gap: 0.5,
-        ...sx,
-      }}
+      className={cn("flex flex-col gap-1.5 p-6", className)}
+      sx={sx}
       {...props}
     />
   )
@@ -35,6 +30,7 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, any>(
   ({ className, ...props }, ref) => (
     <Typography
       ref={ref as any}
+      component="h3"
       variant="h6"
       className={className}
       sx={{ fontWeight: 700, fontSize: "1.125rem", color: "text.primary" }}
@@ -72,8 +68,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, any>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={className}
-      style={{ display: "flex", alignItems: "center", padding: "16px 24px", paddingTop: 0 }}
+      className={cn("flex items-center px-6 pb-4 pt-0", className)}
       {...props}
     />
   )

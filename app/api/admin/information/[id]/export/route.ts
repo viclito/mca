@@ -3,9 +3,15 @@ import dbConnect from "@/lib/db";
 import Information from "@/lib/models/Information";
 import InformationRow from "@/lib/models/InformationRow";
 import { generateCSV } from "@/lib/csvGenerator";
+import { auth } from "@/auth";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { id } = await params;
 

@@ -103,7 +103,7 @@ export default async function SemesterPage({ params }: PageProps) {
           __html: JSON.stringify(courseSchema),
         }}
       />
-    <div className="min-h-screen bg-background p-8">
+    <div className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Bar with Breadcrumbs */}
@@ -133,6 +133,12 @@ export default async function SemesterPage({ params }: PageProps) {
               <h2 className="text-lg font-bold text-[#1c2421]">Academic Semesters</h2>
             </div>
 
+            {semesters.length === 0 ? (
+              <Card className="border border-dashed border-[#e2eae6] bg-white rounded-2xl p-12 text-center text-[#687771]">
+                <Layers className="h-10 w-10 mx-auto mb-3 opacity-25 text-primary" />
+                <p className="font-semibold text-sm">No semesters added for {degree.name} yet.</p>
+              </Card>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {semesters.map((sem: any) => {
                 const semesterNumber = sem.name.match(/\d+/)?.[0] || sem.slug.match(/\d+/)?.[0] || "1";
@@ -174,6 +180,7 @@ export default async function SemesterPage({ params }: PageProps) {
                 );
               })}
             </div>
+            )}
           </div>
 
           {/* Sidebar Area */}
@@ -201,12 +208,14 @@ export default async function SemesterPage({ params }: PageProps) {
 
             <div className="bg-primary/5 rounded-2xl border border-primary/15 p-6 text-[#1c2421] overflow-hidden relative group">
               <div className="relative z-10 space-y-3">
-                <h4 className="font-bold text-lg leading-tight text-[#1c2421]">Academic Support</h4>
+                <h3 className="font-bold text-lg leading-tight text-[#1c2421]">Academic Support</h3>
                 <p className="text-[#687771] text-xs font-semibold leading-relaxed">
-                  Access the complete academic calendar and department guidelines for this academic session.
+                  Explore department updates, forms, and academic resources for this session.
                 </p>
-                <Button variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
-                  Download Prospectus
+                <Button asChild variant="default" className="w-full font-bold bg-primary text-white border-none hover:bg-primary-dark mt-2 rounded-xl">
+                  <Link href="/student/information">
+                    View Academic Information
+                  </Link>
                 </Button>
               </div>
               <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform">

@@ -32,7 +32,10 @@ export function useCreateSubject() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, semesterId }),
       });
-      if (!res.ok) throw new Error("Failed to create subject");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create subject");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -50,7 +53,10 @@ export function useUpdateSubject() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, name, semesterId }),
       });
-      if (!res.ok) throw new Error("Failed to update subject");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to update subject");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -66,7 +72,10 @@ export function useDeleteSubject() {
       const res = await fetch(`/api/admin/subjects?id=${id}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("Failed to delete subject");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to delete subject");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["subjects"] });

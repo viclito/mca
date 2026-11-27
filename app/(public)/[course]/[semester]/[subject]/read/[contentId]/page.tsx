@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, Download } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import dbConnect from "@/lib/db";
 import Content from "@/lib/models/Content";
 import Unit from "@/lib/models/Unit";
 import { BookViewer } from "@/components/BookViewer";
+import { GoogleDriveViewer } from "@/components/GoogleDriveViewer";
 import { Button } from "@/components/ui/button";
 import { Metadata } from "next";
 import { generatePageMetadata } from "@/lib/seo-config";
@@ -30,6 +31,11 @@ const getDownloadUrl = (viewUrl: string) => {
     }
   }
   return viewUrl;
+};
+
+const extractYoutubeId = (url: string) => {
+  const youtubeRegex = /^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  return url.match(youtubeRegex)?.[1] || null;
 };
 
 async function getContent(contentId: string) {
@@ -77,7 +83,9 @@ export async function generateMetadata({ params }: ReadPageProps): Promise<Metad
       "Learning Resource"
     ],
     path: `/${course}/${semester}/${subject}/read/${contentId}`,
-    image: content.type === 'video' ? `https://img.youtube.com/vi/${content.url.split('v=')[1]?.split('&')[0]}/maxresdefault.jpg` : undefined
+    image: content.type === 'video' && extractYoutubeId(content.url)
+      ? `https://img.youtube.com/vi/${extractYoutubeId(content.url)}/maxresdefault.jpg`
+      : undefined
   });
 }
 
@@ -109,8 +117,8 @@ export default async function ReadPage({ params }: ReadPageProps) {
   });
 
   let videoSchema = null;
-  if (content.type === 'video' && content.url.includes('youtube.com')) {
-      const videoId = content.url.split('v=')[1]?.split('&')[0];
+  const videoId = content.type === 'video' ? extractYoutubeId(content.url) : null;
+  if (videoId) {
       videoSchema = generateVideoObjectSchema({
           name: content.title,
           description: `Educational video lecture for ${subjectName}.`,
@@ -158,8 +166,20 @@ export default async function ReadPage({ params }: ReadPageProps) {
              {content.title}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" asChild title="Download PDF" className="h-9 w-9 rounded-xl hover:bg-primary/5 hover:text-primary">
-               <a href={getDownloadUrl(content.url)} download target="_blank" rel="noopener noreferrer">
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              title={content.type === 'video' ? 'Open Video' : content.type === 'note' ? 'Download Note' : 'Download PDF'}
+              className="h-9 w-9 rounded-xl hover:bg-primary/5 hover:text-primary"
+            >
+               <a
+                 href={content.type === 'video' ? content.url : getDownloadUrl(content.url)}
+                 download={content.type !== 'video'}
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 aria-label={content.type === 'video' ? `Open ${content.title}` : `Download ${content.title}`}
+               >
                  <Download className="h-4 w-4" />
                </a>
             </Button>
@@ -167,7 +187,13 @@ export default async function ReadPage({ params }: ReadPageProps) {
        </div>
 
        <div className="flex-1 bg-[#f3f8f6] p-4 md:p-8 flex items-center justify-center">
-          <BookViewer url={content.url} />
+          {content.type === 'video' ? (
+            <div className="w-full max-w-4xl">
+              <GoogleDriveViewer url={content.url} type="video" title={content.title} />
+            </div>
+          ) : (
+            <BookViewer url={content.url} />
+          )}
        </div>
     </div>
     </>

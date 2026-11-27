@@ -1,23 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 import Image from "next/image";
-import { USERS_COURSE } from "@/lib/data";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { BookOpen, GraduationCap, ArrowRight, Library, MonitorPlay, Bell, FileText, Video as VideoIcon, ExternalLink, Calendar, Megaphone, CalendarClock, Clock, Sparkles } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { GraduationCap, ArrowRight, Library, Bell, ExternalLink } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
     Sheet,
     SheetContent,
@@ -34,7 +28,6 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Separator } from "@/components/ui/separator";
 
 interface TimetableEntry {
     date: string;
@@ -60,23 +53,25 @@ interface Notification {
 interface Content {
   _id: string;
   title: string;
-  type: "video" | "pdf";
+  type: "video" | "pdf" | "note";
   url: string;
-  unitId: {
-    name: string;
-    subjectId: {
-      name: string;
-      slug: string;
-      semesterId: {
-        name: string;
-        slug: string;
-        degreeId: {
-          name: string;
-          slug: string;
+  unitId?: {
+    _id?: string;
+    name?: string;
+    slug?: string;
+    subjectId?: {
+      name?: string;
+      slug?: string;
+      semesterId?: {
+        name?: string;
+        slug?: string;
+        degreeId?: {
+          name?: string;
+          slug?: string;
         }
       }
     }
-  };
+  } | null;
   createdAt: string;
 }
 
@@ -86,7 +81,10 @@ interface HomeData {
 }
 
 export default function Home() {
-  const { data: session, update } = useSession();
+  const { data: session } = useSession();
+  const [mainSheetOpen, setMainSheetOpen] = useState(false);
+  const [activeNotice, setActiveNotice] = useState<Notification | null>(null);
+
   const { data, isLoading } = useQuery<HomeData>({
     queryKey: ["homeData"],
     queryFn: async () => {
@@ -113,105 +111,39 @@ export default function Home() {
     return url;
   };
 
-  // Check for missing name
-  const [showNameModal, setShowNameModal] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [updatingName, setUpdatingName] = useState(false);
-
-
-
-  const { data: userProfile } = useQuery({
-    queryKey: ["userProfile"],
-    queryFn: async () => {
-      const res = await fetch("/api/user/me");
-      if (!res.ok) throw new Error("Failed to fetch profile");
-      return res.json();
-    },
-    enabled: !!session?.user,
-  });
-
-  useEffect(() => {
-    const checkName = async () => {
-        if (session?.user && (!session.user.name || session.user.name === "Student")) {
-            if (userProfile?.name && userProfile?.name !== "Student") {
-                await update({ name: userProfile.name });
-                return;
-            }
-            setShowNameModal(true);
-        }
-    };
-    checkName();
-  }, [session, userProfile, update]);
-
-  const handleNameUpdate = async () => {
-    if (!newName.trim()) return;
-    setUpdatingName(true);
-    try {
-        console.log(newName);
-        const res = await fetch("/api/user/profile", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: newName })
-        });
-        
-        if (res.ok) {
-            await update({ name: newName });
-            setShowNameModal(false);
-        } else {
-            alert("Failed to update name");
-        }
-    } catch (error) {
-        console.error("Error:", error);
-    } finally {
-        setUpdatingName(false);
+  const getContentHref = (item: Content) => {
+    const degSlug = item.unitId?.subjectId?.semesterId?.degreeId?.slug;
+    const semSlug = item.unitId?.subjectId?.semesterId?.slug;
+    const subSlug = item.unitId?.subjectId?.slug;
+    if (degSlug && semSlug && subSlug) {
+      return { href: `/${degSlug}/${semSlug}/${subSlug}/read/${item._id}`, isInternal: true };
     }
+    return { href: item.url, isInternal: false };
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-background pb-20">
-      <Dialog open={showNameModal} onOpenChange={setShowNameModal}>
-        <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
-          <DialogHeader>
-            <DialogTitle>Complete Your Profile</DialogTitle>
-            <DialogDescription>
-              Please enter your full name to continue. This looks better on your certificates and dashboard.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Name
-              </Label>
-              <Input
-                id="name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="col-span-3"
-                placeholder="John Doe"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button onClick={handleNameUpdate} disabled={updatingName || !newName.trim()}>
-              {updatingName ? "Saving..." : "Save Changes"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       <div className="hidden md:block bg-white border-b border-[#e2eae6] sticky top-0 w-full z-40 transition-all duration-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between h-16 px-6">
-             <div className="flex items-center gap-2.5">
+             <Link href="/" className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
                 <GraduationCap className="h-5.5 w-5.5 text-primary" />
                 <span className="font-bold text-sm tracking-tight text-[#1c2421]">
                     MCA HUB
                 </span>
-            </div>
+            </Link>
             {session?.user ? (
                  <div className="flex items-center gap-4">
                     <Link href="/student/forms" className="text-xs font-bold text-[#687771] hover:text-primary transition-colors">
                         Forms
                     </Link>
+                    <Link href="/student/information" className="text-xs font-bold text-[#687771] hover:text-primary transition-colors">
+                        Information
+                    </Link>
+                    {(session.user.role === "admin" || session.user.role === "super_admin") && (
+                      <Link href="/admin" className="text-xs font-bold text-primary hover:underline">
+                        Admin
+                      </Link>
+                    )}
                     <span className="text-sm font-bold text-[#1c2421] hidden sm:inline-block">
                         Hi, {session.user.name?.split(' ')[0] || "Student"}
                     </span>
@@ -220,65 +152,47 @@ export default function Home() {
                     </div>
                 </div>
             ) : (
-                 <Link href="/student/login">
-                    <Button variant="ghost" size="sm" className="h-8 text-xs font-bold bg-primary text-white hover:bg-primary-dark rounded-xl px-4 border-none">
+                 <Button asChild variant="ghost" size="sm" className="h-8 text-xs font-bold bg-primary text-white hover:bg-primary-dark rounded-xl px-4 border-none">
+                    <Link href="/student/login">
                         Sign In
-                    </Button>
-                </Link>
+                    </Link>
+                </Button>
             )}
         </div>
       </div>
 
-      {/* Hero Area */}
-      {/* <div className="pt-28 pb-12 px-6">
-         <div className="max-w-[980px] mx-auto text-center space-y-4">
-            <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-black">
-                Student Dashboard
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-500 font-medium max-w-2xl mx-auto leading-relaxed">
-                Your entire curriculum, reachable at <br className="hidden md:inline" /> the speed of thought.
-            </p>
-         </div>
-      </div> */}
-
-      {/* Hero Area */}
-      {/* <div className="pt-28 pb-12 px-6">
-         <div className="max-w-[980px] mx-auto text-center space-y-4">
-            <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-black">
-                Student Dashboard
-            </h1>
-         </div>
-      </div> */}
-
-      <div className="flex-1 w-full max-w-7xl mx-auto pt-4 md:pt-10 px-6 py-8 space-y-8">
+      <div className="flex-1 w-full max-w-7xl mx-auto pt-4 md:pt-10 px-4 sm:px-6 py-8 space-y-8">
         
         {/* Main Notification Banner - Full Width */}
         {mainNotification && (
              <div className="animate-in fade-in slide-in-from-bottom-8 duration-1000">
-                <Card className="rounded-2xl overflow-hidden border-0 shadow-lg bg-black text-white relative min-h-[150px] flex items-center justify-center group cursor-pointer transition-all hover:scale-[1.01]">
-                    <Sheet>
-                    <SheetTrigger asChild>
-                        <div className="w-full h-full absolute inset-0 z-10" />
-                    </SheetTrigger>
-                    
+                <Card
+                  onClick={() => setMainSheetOpen(true)}
+                  className="rounded-2xl overflow-hidden border-0 shadow-lg bg-black text-white relative min-h-[150px] flex items-center justify-center group cursor-pointer transition-all hover:scale-[1.01]"
+                >
+                    <Sheet open={mainSheetOpen} onOpenChange={setMainSheetOpen}>
                     {/* Precise background gradient and compact height matching reference */}
                     <div className="absolute inset-0 bg-black pointer-events-none" />
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#15987d_0%,_transparent_70%)] opacity-60 pointer-events-none" />
                     
-                    <CardContent className="relative z-10 flex flex-col items-center text-center space-y-5 max-w-4xl mx-auto p-8 md:p-10 pointer-events-none">
+                    <CardContent className="relative z-10 flex flex-col items-center text-center space-y-5 max-w-4xl mx-auto p-8 md:p-10">
                          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10">
                             <span className="text-[9px] font-bold tracking-widest uppercase text-white/40">Update</span>
                          </div>
-                        <h2 className="text-3xl md:text-5xl font-semibold tracking-tight text-white px-4">
+                        <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-white px-4">
                             {mainNotification.title}
-                        </h2>
+                        </h1>
                         <p className="text-sm md:text-base text-gray-300/80 leading-relaxed line-clamp-2 whitespace-pre-wrap max-w-2xl px-6">
                             {mainNotification.message}
                         </p>
                         
-                        <div className="flex flex-wrap items-center justify-center gap-6 pt-2 pointer-events-auto relative z-20">
+                        <div className="flex flex-wrap items-center justify-center gap-6 pt-2 relative z-20">
                             <SheetTrigger asChild>
-                                <Button size="lg" className="rounded-xl bg-primary text-white hover:bg-primary-dark px-8 text-sm h-12 font-bold border-none shadow-md shadow-primary/10 active:scale-95 transition-all cursor-pointer">
+                                <Button
+                                  size="lg"
+                                  onClick={(e) => { e.stopPropagation(); setMainSheetOpen(true); }}
+                                  className="rounded-xl bg-primary text-white hover:bg-primary-dark px-8 text-sm h-12 font-bold border-none shadow-md shadow-primary/10 active:scale-95 transition-all cursor-pointer"
+                                >
                                     View Details
                                 </Button>
                             </SheetTrigger>
@@ -307,12 +221,12 @@ export default function Home() {
                                         {mainNotification.type === "image" && mainNotification.images && mainNotification.images.length > 0 && (
                                             <div className="space-y-3">
                                                 {mainNotification.images.map((img, idx) => (
-                                                    <div key={idx} className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative min-h-[200px]">
+                                                    <div key={idx} className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative aspect-video bg-muted/20">
                                                         <Image 
                                                             src={getDirectImageUrl(img)} 
                                                             alt={`${mainNotification.title} - Image ${idx + 1}`} 
                                                             fill
-                                                            className="object-cover" 
+                                                            className="object-contain" 
                                                         />
                                                     </div>
                                                 ))}
@@ -320,12 +234,12 @@ export default function Home() {
                                         )}
                                         {/* Display single image for backward compatibility */}
                                         {mainNotification.type !== "image" && mainNotification.image && (
-                                            <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative min-h-[200px]">
+                                            <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative aspect-video bg-muted/20">
                                                 <Image 
                                                     src={getDirectImageUrl(mainNotification.image)} 
                                                     alt={mainNotification.title} 
                                                     fill
-                                                    className="object-cover" 
+                                                    className="object-contain" 
                                                 />
                                             </div>
                                         )}
@@ -383,8 +297,11 @@ export default function Home() {
                     </Card>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        {recentContent.map((item) => (
-                         <a key={item._id} href={item.url} target="_blank" rel="noopener noreferrer" className="block h-full">
+                        {recentContent.map((item) => {
+                          const target = getContentHref(item);
+                          const unitLabel = item.unitId?.name || "Study Resource";
+                          const subjectLabel = item.unitId?.subjectId?.name;
+                          const cardBody = (
                             <div className="group relative bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 ease-out cursor-pointer overflow-hidden border border-[#e2eae6] h-full">
                                 <div className="flex flex-col h-full justify-between space-y-4">
                                     <div className="space-y-1.5 relative z-10">
@@ -395,21 +312,31 @@ export default function Home() {
                                             {item.title}
                                         </h3>
                                         <p className="text-sm text-[#687771] font-semibold line-clamp-2">
-                                            {item.unitId.name} &middot; {item.unitId.subjectId.name}
+                                            {unitLabel}{subjectLabel ? ` · ${subjectLabel}` : ""}
                                         </p>
                                     </div>
                                     <div className="flex items-center justify-between pt-2">
                                          <span className="text-xs font-semibold text-[#687771]/60">
                                             {new Date(item.createdAt).toLocaleDateString()}
                                          </span>
-                                         <div className="h-8 w-8 rounded-xl bg-primary text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                         <div className="h-8 w-8 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-all duration-300">
                                             <ArrowRight className="h-3.5 w-3.5" />
                                          </div>
                                     </div>
                                 </div>
                             </div>
-                         </a>
-                        ))}
+                          );
+
+                          return target.isInternal ? (
+                            <Link key={item._id} href={target.href} className="block h-full">
+                              {cardBody}
+                            </Link>
+                          ) : (
+                            <a key={item._id} href={target.href} target="_blank" rel="noopener noreferrer" className="block h-full">
+                              {cardBody}
+                            </a>
+                          );
+                        })}
                     </div>
                 )}
             </div>
@@ -421,22 +348,20 @@ export default function Home() {
                      {otherNotifications.length > 0 && <span className="flex h-2.5 w-2.5 rounded-full bg-primary" />}
                 </div>
 
-                <div className="bg-white rounded-2xl p-6 shadow-sm shadow-primary/5 border border-[#e2eae6] min-h-[400px]">
+                <div className="bg-white rounded-2xl p-6 shadow-sm shadow-primary/5 border border-[#e2eae6] min-h-[400px] flex flex-col">
                     {isLoading ? (
                         <div className="space-y-6">
                             {[1,2,3].map(i => <div key={i} className="h-20 rounded-xl bg-gray-100 animate-pulse" />)}
                         </div>
                     ) : otherNotifications.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full text-gray-400 text-center space-y-4">
+                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-center space-y-4">
                             <Bell className="h-8 w-8 opacity-20" />
                             <p>No new notices.</p>
                         </div>
                     ) : (
                         <div className="space-y-6">
                             {otherNotifications.map((note, idx) => (
-                                <Sheet key={note._id}>
-                                    <SheetTrigger asChild>
-                                <div className={cn("group cursor-pointer hover:bg-primary/5 transition-colors p-3 -mx-3 rounded-xl", idx !== otherNotifications.length - 1 && "border-b border-gray-100 pb-6 mb-2")}>
+                                <div key={note._id} className={cn("group hover:bg-primary/5 transition-colors p-3 -mx-3 rounded-xl", idx !== otherNotifications.length - 1 && "border-b border-gray-100 pb-6 mb-2")}>
                                      <div className="flex items-start justify-between gap-4">
                                         <div className="space-y-1.5 flex-1">
                                             <div className="flex items-center gap-2">
@@ -483,83 +408,25 @@ export default function Home() {
                                      </div>
                                     
                                     <div className="flex items-center gap-3 mt-4">
-                                        <div className="px-4 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold uppercase tracking-tight hover:bg-primary-dark transition-all duration-300 shadow-sm shadow-primary/10 active:scale-95 border-none">
+                                        <Button
+                                          size="sm"
+                                          onClick={() => setActiveNotice(note)}
+                                          className="px-4 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold uppercase tracking-tight hover:bg-primary-dark transition-all duration-300 shadow-sm shadow-primary/10 border-none h-7"
+                                        >
                                             {note.type === 'exam' || (note.timetable && note.timetable.length > 0) ? 'Exam Schedule' : 'View Details'}
-                                        </div>
+                                        </Button>
                                         {note.link && (
                                              <a 
                                                  href={note.link} 
                                                  target="_blank" 
                                                  rel="noreferrer" 
-                                                 className="h-7 px-3 rounded-xl bg-[#f3f8f6] text-[#687771] text-[11px] font-bold flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all relative z-30 active:scale-95 border border-[#e2eae6]" 
-                                                 onClick={(e) => e.stopPropagation()}
+                                                 className="h-7 px-3 rounded-xl bg-[#f3f8f6] text-[#687771] text-[11px] font-bold flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all active:scale-95 border border-[#e2eae6]" 
                                              >
                                                  Link <ExternalLink className="h-3 w-3 text-primary" />
                                              </a>
                                         )}
                                     </div>
                                 </div>
-                                    </SheetTrigger>
-                                    <SheetContent className="overflow-y-auto">
-                                        <SheetHeader>
-                                            <SheetTitle>{note.title}</SheetTitle>
-                                            <SheetDescription>{note.message}</SheetDescription>
-                                        </SheetHeader>
-                                        <div className="mt-6 space-y-6">
-                                            {/* Display multiple images for image notifications */}
-                                            {note.type === "image" && note.images && note.images.length > 0 && (
-                                                <div className="space-y-3">
-                                                    {note.images.map((img, idx) => (
-                                                        <div key={idx} className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative min-h-[200px]">
-                                                            <Image 
-                                                                src={getDirectImageUrl(img)} 
-                                                                alt={`${note.title} - Image ${idx + 1}`} 
-                                                                fill
-                                                                className="object-cover" 
-                                                            />
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            {/* Display single image for backward compatibility */}
-                                            {note.type !== "image" && note.image && (
-                                                <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative min-h-[200px]">
-                                                    <Image 
-                                                        src={getDirectImageUrl(note.image)} 
-                                                        alt={note.title} 
-                                                        fill
-                                                        className="object-cover" 
-                                                    />
-                                                </div>
-                                            )}
-                                            {note.message && (
-                                                <div className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
-                                                    {note.message}
-                                                </div>
-                                            )}
-                                            {note.timetable && note.timetable.length > 0 && (
-                                                <Table>
-                                                <TableHeader>
-                                                    <TableRow>
-                                                        <TableHead>Date</TableHead>
-                                                        <TableHead>Subject</TableHead>
-                                                        <TableHead>Time</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {note.timetable.map((row, i) => (
-                                                        <TableRow key={i}>
-                                                            <TableCell className="font-medium">{row.date}</TableCell>
-                                                            <TableCell>{row.subject}</TableCell>
-                                                            <TableCell>{row.time}</TableCell>
-                                                        </TableRow>
-                                                    ))}
-                                                </TableBody>
-                                            </Table>
-                                            )}
-                                        </div>
-                                    </SheetContent>
-                                </Sheet>
                             ))}
                         </div>
                     )}
@@ -568,6 +435,73 @@ export default function Home() {
 
         </div>
       </div>
+
+      {/* Single Notice Detail Drawer */}
+      <Sheet open={!!activeNotice} onOpenChange={(open) => { if (!open) setActiveNotice(null); }}>
+        <SheetContent className="overflow-y-auto">
+          {activeNotice && (
+            <>
+              <SheetHeader>
+                  <SheetTitle>{activeNotice.title}</SheetTitle>
+                  <SheetDescription>
+                    {activeNotice.type.toUpperCase()} &middot; {new Date(activeNotice.createdAt).toLocaleDateString()}
+                  </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 space-y-6">
+                  {activeNotice.type === "image" && activeNotice.images && activeNotice.images.length > 0 && (
+                      <div className="space-y-3">
+                          {activeNotice.images.map((img, idx) => (
+                              <div key={idx} className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative aspect-video bg-muted/20">
+                                  <Image 
+                                      src={getDirectImageUrl(img)} 
+                                      alt={`${activeNotice.title} - Image ${idx + 1}`} 
+                                      fill
+                                      className="object-contain" 
+                                  />
+                              </div>
+                          ))}
+                      </div>
+                  )}
+                  {activeNotice.type !== "image" && activeNotice.image && (
+                      <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm relative aspect-video bg-muted/20">
+                          <Image 
+                              src={getDirectImageUrl(activeNotice.image)} 
+                              alt={activeNotice.title} 
+                              fill
+                              className="object-contain" 
+                          />
+                      </div>
+                  )}
+                  {activeNotice.message && (
+                      <div className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
+                          {activeNotice.message}
+                      </div>
+                  )}
+                  {activeNotice.timetable && activeNotice.timetable.length > 0 && (
+                      <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead>Date</TableHead>
+                              <TableHead>Subject</TableHead>
+                              <TableHead>Time</TableHead>
+                          </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                          {activeNotice.timetable.map((row, i) => (
+                              <TableRow key={i}>
+                                  <TableCell className="font-medium">{row.date}</TableCell>
+                                  <TableCell>{row.subject}</TableCell>
+                                  <TableCell>{row.time}</TableCell>
+                              </TableRow>
+                          ))}
+                      </TableBody>
+                  </Table>
+                  )}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

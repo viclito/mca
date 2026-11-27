@@ -37,6 +37,13 @@ export async function PUT(req: Request) {
 
         // access check
         const currentUser = await User.findById(session.user.id);
+        if (!currentUser) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+        const targetUser = await User.findById(id);
+        if (!targetUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
         const isSuperAdmin = currentUser.role === 'super_admin';
         
         let hasPermission = isSuperAdmin;
@@ -44,7 +51,6 @@ export async function PUT(req: Request) {
         if (!isSuperAdmin && currentUser.tempPermissions?.canEdit) {
             if (new Date() < new Date(currentUser.tempPermissions.expiresAt)) {
                 // Ensure they are not trying to escalate privileges to super_admin or edit a super_admin
-                const targetUser = await User.findById(id);
                 if (targetUser.role !== 'super_admin' && role !== 'super_admin') {
                      hasPermission = true;
                 }
@@ -116,6 +122,13 @@ export async function DELETE(req: Request) {
 
          // access check
         const currentUser = await User.findById(session.user.id);
+        if (!currentUser) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+        const targetUser = await User.findById(id);
+        if (!targetUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
         const isSuperAdmin = currentUser.role === 'super_admin';
         
         let hasPermission = isSuperAdmin;
@@ -123,7 +136,6 @@ export async function DELETE(req: Request) {
         if (!isSuperAdmin && currentUser.tempPermissions?.canDelete) {
             if (new Date() < new Date(currentUser.tempPermissions.expiresAt)) {
                 // Ensure they are not trying to delete a super_admin
-                 const targetUser = await User.findById(id);
                 if (targetUser.role !== 'super_admin') {
                      hasPermission = true;
                 }

@@ -11,12 +11,12 @@ import { generateBreadcrumbSchema, generateLearningResourceSchema } from "@/lib/
 import Subject from "@/lib/models/Subject";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-async function getUnitData(unitId: string) {
+async function getUnitData(courseSlug: string, semesterSlug: string, subjectSlug: string, unitId: string) {
     await dbConnect();
     // Validate that unitId is a valid ObjectId (24 hex characters)
     if (!unitId.match(/^[0-9a-fA-F]{24}$/)) return null;
 
-    const unit = await Unit.findById(unitId).populate({
+    const unit: any = await Unit.findById(unitId).populate({
         path: 'subjectId',
         populate: {
             path: 'semesterId',
@@ -24,6 +24,14 @@ async function getUnitData(unitId: string) {
         }
     }).lean();
     if (!unit) return null;
+
+    if (
+      unit.subjectId?.slug !== subjectSlug ||
+      unit.subjectId?.semesterId?.slug !== semesterSlug ||
+      unit.subjectId?.semesterId?.degreeId?.slug !== courseSlug
+    ) {
+      return null;
+    }
 
     const content = await Content.find({ unitId: unit._id }).sort({ createdAt: -1 }).lean();
     
@@ -35,7 +43,7 @@ async function getUnitData(unitId: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ course: string; semester: string; subject: string; unitId: string }> }): Promise<Metadata> {
   const { course, semester, subject, unitId } = await params;
-  const data = await getUnitData(unitId);
+  const data = await getUnitData(course, semester, subject, unitId);
 
   if (!data) {
     return generatePageMetadata({
@@ -71,7 +79,7 @@ export default async function UnitDetailsPage({
   params: Promise<{ course: string; semester: string; subject: string; unitId: string }>;
 }) {
   const { course, semester, subject, unitId } = await params;
-  const data = await getUnitData(unitId);
+  const data = await getUnitData(course, semester, subject, unitId);
 
   if (!data) return notFound();
 

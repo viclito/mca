@@ -2,11 +2,10 @@
 
 import { Content } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, PlayCircle, Download, Clock, Layers } from "lucide-react";
+import { FileText, PlayCircle, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/SearchInput";
 import { useState } from "react";
-import Link from "next/link";
 
 interface UnitContentListClientProps {
   courseId: string;
@@ -29,7 +28,7 @@ export function UnitContentListClient({
       c.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const notes = filteredContents.filter((c) => c.type === "note");
+  const notes = filteredContents.filter((c) => c.type !== "video");
   const videos = filteredContents.filter((c) => c.type === "video");
 
   return (
@@ -47,8 +46,8 @@ export function UnitContentListClient({
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                <FileText className="h-5 w-5 text-foreground" />
+              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                <FileText className="h-5 w-5" />
               </div>
               Study Notes
             </h2>
@@ -64,7 +63,7 @@ export function UnitContentListClient({
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {notes.map(note => (
-                <NoteCard key={note.id} note={note} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
+                <NoteCard key={note.id} note={note} />
             ))}
         </div>
       </section>
@@ -74,8 +73,8 @@ export function UnitContentListClient({
         <div className="flex items-center justify-between mb-8">
             <div>
                 <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                            <PlayCircle className="h-5 w-5 text-foreground" />
+                    <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                            <PlayCircle className="h-5 w-5" />
                     </div>
                     Video Lectures
                 </h2>
@@ -99,7 +98,7 @@ export function UnitContentListClient({
   );
 }
 
-function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, courseId: string, semesterId: string, subjectId: string }) {
+function NoteCard({ note }: { note: Content }) {
     return (
         <Card className="group flex flex-col h-full border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <CardHeader className="pb-3 flex-1">
@@ -115,13 +114,15 @@ function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, co
             <CardContent className="mt-auto">
                 <CardDescription className="mb-6 line-clamp-2 text-sm leading-relaxed">{note.description}</CardDescription>
                 <div className="flex items-center gap-2">
-                    <a href={note.url} target="_blank" rel="noopener noreferrer" className="flex-1">
-                        <Button className="w-full gap-2 group-hover:!bg-zinc-900 group-hover:!text-white dark:group-hover:!bg-zinc-100 dark:group-hover:!text-zinc-900 transition-all duration-300 shadow-sm" variant="secondary">
-                            Read Now
-                        </Button>
-                    </a>
-                        <Button variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-background hover:bg-zinc-100 hover:text-zinc-900 border-border/60 transition-colors" title="Download PDF">
+                    <Button asChild className="flex-1 w-full gap-2 bg-primary text-white hover:bg-primary-dark transition-all duration-200 shadow-sm shadow-primary/10">
+                      <a href={note.url} target="_blank" rel="noopener noreferrer">
+                          Read Now
+                      </a>
+                    </Button>
+                    <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#e2eae6] transition-colors" title="Download PDF">
+                      <a href={note.url} download target="_blank" rel="noopener noreferrer" aria-label={`Download ${note.title}`}>
                         <Download className="h-4 w-4" />
+                      </a>
                     </Button>
                 </div>
             </CardContent>
@@ -133,16 +134,11 @@ function VideoCard({ video }: { video: Content }) {
     return (
         <Card className="group overflow-hidden border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <div className="aspect-video bg-muted relative block overflow-hidden">
-                {/* Placeholder for thumbnail */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity" />
                 <div className="absolute inset-0 flex items-center justify-center">
                     <div className="h-14 w-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-white/30 shadow-xl">
                         <PlayCircle className="h-6 w-6 text-white fill-white" />
                     </div>
-                </div>
-                <div className="absolute bottom-3 right-3 px-2 py-1 bg-black/70 text-white text-xs font-bold rounded flex items-center gap-1 backdrop-blur-sm">
-                    <Clock className="h-3 w-3" />
-                    15:00
                 </div>
             </div>
             <CardHeader className="pb-2 pt-4">
@@ -150,7 +146,9 @@ function VideoCard({ video }: { video: Content }) {
             </CardHeader>
             <CardContent className="pb-4">
                 <CardDescription className="mb-4 line-clamp-2 text-xs">{video.description}</CardDescription>
-                <Button className="w-full text-sm h-9" variant="outline">Watch Lecture</Button>
+                <Button asChild className="w-full text-sm h-9" variant="outline">
+                  <a href={video.url} target="_blank" rel="noopener noreferrer">Watch Lecture</a>
+                </Button>
             </CardContent>
         </Card>
     )

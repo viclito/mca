@@ -17,6 +17,7 @@ export function PendingAdmins() {
   const [pendingAdmins, setPendingAdmins] = useState<PendingAdmin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetchPendingAdmins();
@@ -38,6 +39,7 @@ export function PendingAdmins() {
 
   async function handleApprove(userId: string) {
     setProcessingId(userId);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/admin/approve", {
         method: "POST",
@@ -48,11 +50,11 @@ export function PendingAdmins() {
       if (res.ok) {
         setPendingAdmins(pendingAdmins.filter((admin) => admin._id !== userId));
       } else {
-        alert("Failed to approve admin");
+        setErrorMsg("Failed to approve admin.");
       }
     } catch (error) {
       console.error(error);
-      alert("Error approving admin");
+      setErrorMsg("Error approving admin.");
     } finally {
       setProcessingId(null);
     }
@@ -60,6 +62,7 @@ export function PendingAdmins() {
 
   async function handleReject(userId: string) {
     setProcessingId(userId);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/admin/reject", {
         method: "POST",
@@ -70,11 +73,11 @@ export function PendingAdmins() {
       if (res.ok) {
         setPendingAdmins(pendingAdmins.filter((admin) => admin._id !== userId));
       } else {
-        alert("Failed to reject admin");
+        setErrorMsg("Failed to reject admin.");
       }
     } catch (error) {
       console.error(error);
-      alert("Error rejecting admin");
+      setErrorMsg("Error rejecting admin.");
     } finally {
       setProcessingId(null);
     }
@@ -114,6 +117,7 @@ export function PendingAdmins() {
         </CardTitle>
       </CardHeader>
       <CardContent>
+        {errorMsg && <p className="text-sm text-red-500 mb-3">{errorMsg}</p>}
         <div className="space-y-3">
           {pendingAdmins.map((admin) => (
             <div
@@ -147,8 +151,14 @@ export function PendingAdmins() {
                   onClick={() => handleReject(admin._id)}
                   disabled={processingId === admin._id}
                 >
-                  <X className="h-4 w-4 mr-1" />
-                  Reject
+                  {processingId === admin._id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      <X className="h-4 w-4 mr-1" />
+                      Reject
+                    </>
+                  )}
                 </Button>
               </div>
             </div>

@@ -75,7 +75,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", bgcolor: "background.paper" }}>
       {/* Title */}
       <Box sx={{ height: 64, display: "flex", alignItems: "center", px: 3, borderBottom: 1, borderColor: "divider" }}>
-        <Typography variant="h6" sx={{ fontWeight: 800, tracking: "-0.02em", color: "primary.main" }}>
+        <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: "-0.02em", color: "primary.main" }}>
           MCA Admin
         </Typography>
       </Box>
@@ -116,50 +116,52 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <ListItem key={item.href} disablePadding sx={{ mb: 0.5 }}>
-                <Link href={item.href} prefetch={false} style={{ textDecoration: "none", width: "100%" }} onClick={onLinkClick}>
-                  <ListItemButton
-                    selected={isActive}
-                    sx={{
-                      borderRadius: 2,
-                      py: 1,
-                      px: 2,
-                      transition: "all 0.2s ease",
-                      color: isActive ? "primary.contrastText" : "text.secondary",
-                      bg: isActive ? "primary.main" : "transparent",
-                      backgroundImage: isActive ? "linear-gradient(to right, #2563eb, #1d4ed8)" : "none",
-                      boxShadow: isActive ? "0 4px 12px rgba(37, 99, 235, 0.2)" : "none",
-                      "&.Mui-selected": {
-                        color: "primary.contrastText",
-                        backgroundImage: "linear-gradient(to right, #2563eb, #1d4ed8)",
-                        "&:hover": {
-                          backgroundImage: "linear-gradient(to right, #1d4ed8, #1e40af)",
-                        },
-                      },
+                <ListItemButton
+                  component={Link}
+                  href={item.href}
+                  prefetch={false}
+                  onClick={onLinkClick}
+                  selected={isActive}
+                  sx={{
+                    borderRadius: 2,
+                    py: 1,
+                    px: 2,
+                    transition: "all 0.2s ease",
+                    color: isActive ? "primary.contrastText" : "text.secondary",
+                    bgcolor: isActive ? "primary.main" : "transparent",
+                    boxShadow: isActive ? "0 4px 12px rgba(26, 178, 147, 0.2)" : "none",
+                    "&.Mui-selected": {
+                      color: "primary.contrastText",
+                      bgcolor: "primary.main",
                       "&:hover": {
-                        bgcolor: isActive ? "none" : "action.hover",
-                        color: isActive ? "primary.contrastText" : "text.primary",
-                        transform: "translateX(4px)",
+                        bgcolor: "primary.dark",
                       },
-                    }}
-                  >
-                    <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
-                      <item.icon className="h-4 w-4" />
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontSize: "0.875rem",
-                            fontWeight: isActive ? 700 : 500,
-                          }}
-                        >
-                          {item.label}
-                        </Typography>
-                      }
-                    />
-                  </ListItemButton>
-                </Link>
+                    },
+                    "&:hover": {
+                      bgcolor: isActive ? "primary.dark" : "action.hover",
+                      color: isActive ? "primary.contrastText" : "text.primary",
+                      transform: "translateX(4px)",
+                    },
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
+                    <item.icon className="h-4 w-4" />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontSize: "0.875rem",
+                          fontWeight: isActive ? 700 : 500,
+                          color: isActive ? "#ffffff" : "inherit",
+                        }}
+                      >
+                        {item.label}
+                      </Typography>
+                    }
+                  />
+                </ListItemButton>
               </ListItem>
             );
           })}
@@ -169,35 +171,55 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
       <Divider />
 
       {/* Footer Account Links */}
-      <Box sx={{ p: 2, spaceY: 1 }}>
-        <Link href="/admin/settings" prefetch={false} style={{ textDecoration: "none" }} onClick={onLinkClick}>
-          <ListItemButton sx={{ borderRadius: 2, py: 0.75, px: 2, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
-            <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
-              <Settings className="h-4 w-4" />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography variant="body2" sx={{ fontSize: "0.8125rem", fontWeight: 500 }}>
-                  Settings
-                </Typography>
-              }
-            />
-          </ListItemButton>
-        </Link>
-        <Link href="/about" prefetch={false} style={{ textDecoration: "none" }} onClick={onLinkClick}>
-          <ListItemButton sx={{ borderRadius: 2, py: 0.75, px: 2, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
-            <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
-              <Info className="h-4 w-4" />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Typography variant="body2" sx={{ fontSize: "0.8125rem", fontWeight: 500 }}>
-                  About
-                </Typography>
-              }
-            />
-          </ListItemButton>
-        </Link>
+      <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 0.5 }}>
+        <ListItemButton
+          component={Link}
+          href="/admin/settings"
+          prefetch={false}
+          onClick={onLinkClick}
+          selected={pathname === "/admin/settings"}
+          sx={{
+            borderRadius: 2,
+            py: 0.75,
+            px: 2,
+            color: pathname === "/admin/settings" ? "primary.main" : "text.secondary",
+            bgcolor: pathname === "/admin/settings" ? "rgba(26, 178, 147, 0.08)" : "transparent",
+            "&.Mui-selected": {
+              color: "primary.main",
+              bgcolor: "rgba(26, 178, 147, 0.1)",
+            },
+            "&:hover": { color: "text.primary" },
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
+            <Settings className="h-4 w-4" />
+          </ListItemIcon>
+          <ListItemText
+            primary={
+              <Typography variant="body2" sx={{ fontSize: "0.8125rem", fontWeight: pathname === "/admin/settings" ? 700 : 500 }}>
+                Settings
+              </Typography>
+            }
+          />
+        </ListItemButton>
+        <ListItemButton
+          component={Link}
+          href="/about"
+          prefetch={false}
+          onClick={onLinkClick}
+          sx={{ borderRadius: 2, py: 0.75, px: 2, color: "text.secondary", "&:hover": { color: "text.primary" } }}
+        >
+          <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
+            <Info className="h-4 w-4" />
+          </ListItemIcon>
+          <ListItemText
+            primary={
+              <Typography variant="body2" sx={{ fontSize: "0.8125rem", fontWeight: 500 }}>
+                About
+              </Typography>
+            }
+          />
+        </ListItemButton>
         <ListItemButton
           onClick={() => signOut({ callbackUrl: "/login" })}
           sx={{
@@ -206,7 +228,7 @@ function SidebarContent({ onLinkClick, user }: SidebarContentProps) {
             px: 2,
             color: "error.main",
             "&:hover": {
-              bgcolor: "error.lighter",
+              bgcolor: "rgba(239, 68, 68, 0.08)",
             },
           }}
         >

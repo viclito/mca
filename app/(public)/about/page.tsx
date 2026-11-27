@@ -1,10 +1,5 @@
 import React from "react";
-import { GraduationCap, BookOpen, Layers, Users, Shield, Github } from "lucide-react";
-
-export const metadata = {
-  title: "About | MCA Hub",
-  description: "Learn more about MCA Hub - your ultimate platform for MCA study materials.",
-};
+import { GraduationCap, BookOpen, Layers, Users } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -58,9 +53,6 @@ export default function AboutPage() {
       {/* Detailed Info */}
       <section className="space-y-12">
         <div className="bg-[#e6f7f3] rounded-2xl p-12 text-[#1c2421] overflow-hidden relative group border border-primary/15 shadow-sm shadow-primary/5">
-          {/* Subtle depth effect */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none"></div>
-          
           <div className="relative z-10 space-y-8 max-w-2xl">
             <h2 className="text-4xl font-extrabold tracking-tight text-[#1c2421]">The Vision</h2>
             <p className="text-[#687771] text-lg leading-relaxed font-semibold">
@@ -71,9 +63,9 @@ export default function AboutPage() {
         </div>
 
         {/* Key Contributors Section - Separate Box */}
-        <div className="bg-white p-10 rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5">
+        <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#e2eae6] shadow-sm shadow-primary/5">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
-            <div className="space-y-2">
+            <div className="space-y-2 md:w-1/3 shrink-0">
               <h3 className="text-2xl font-bold flex items-center gap-3 text-[#1c2421]">
                 <Users className="h-6 w-6 text-primary" />
                 Key Contributors
@@ -81,7 +73,7 @@ export default function AboutPage() {
               <p className="text-[#687771] font-semibold">The talented individuals behind the data and platform.</p>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-4 flex-1">
               <div className="flex items-center gap-6 p-6 bg-[#f3f8f6] rounded-2xl border border-[#e2eae6]">
                 <div className="h-14 w-14 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-md shadow-primary/10 border-4 border-white">
                   FS
@@ -117,13 +109,6 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Footer info */}
-      <section className="text-center pt-8 border-t border-[#e2eae6]">
-        <p className="text-sm text-[#687771] font-semibold">
-          &copy; {new Date().getFullYear()} MCA Hub. All rights reserved.
-        </p>
       </section>
     </div>
   );

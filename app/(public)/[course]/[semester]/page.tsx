@@ -14,9 +14,12 @@ import { generateBreadcrumbSchema, generateCourseSchema } from "@/lib/structured
 import Degree from "@/lib/models/Degree";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-async function getSemesterData(semesterSlug: string) {
+async function getSemesterData(courseSlug: string, semesterSlug: string) {
     await dbConnect();
-    const semester = await Semester.findOne({ slug: semesterSlug }).populate('degreeId');
+    const degree = await Degree.findOne({ slug: courseSlug });
+    if (!degree) return null;
+
+    const semester = await Semester.findOne({ slug: semesterSlug, degreeId: degree._id }).populate('degreeId');
     if (!semester) return null;
 
     const subjects = await Subject.find({ semesterId: semester._id }).sort({ name: 1 });
@@ -34,7 +37,7 @@ async function getSemesterData(semesterSlug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ course: string; semester: string }> }): Promise<Metadata> {
   const { course, semester } = await params;
-  const data = await getSemesterData(semester);
+  const data = await getSemesterData(course, semester);
 
   if (!data) {
     return generatePageMetadata({
@@ -70,7 +73,7 @@ export default async function SemesterDetailsPage({
   params: Promise<{ course: string; semester: string }>;
 }) {
   const { course, semester } = await params;
-  const data = await getSemesterData(semester);
+  const data = await getSemesterData(course, semester);
 
   if (!data) return notFound();
 
@@ -103,7 +106,7 @@ export default async function SemesterDetailsPage({
           __html: JSON.stringify(courseSchema),
         }}
       />
-    <div className="min-h-screen bg-background p-8">
+    <div className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Bar with Breadcrumbs */}
@@ -134,6 +137,12 @@ export default async function SemesterDetailsPage({
               <h2 className="text-lg font-bold text-[#1c2421]">Available Subjects</h2>
             </div>
 
+            {subjects.length === 0 ? (
+              <Card className="border border-dashed border-[#e2eae6] bg-white rounded-2xl p-12 text-center text-[#687771]">
+                <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-25 text-primary" />
+                <p className="font-semibold text-sm">No subjects have been added for {semesterData.name} yet.</p>
+              </Card>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {subjects.map((sub: any) => (
                 <Link key={sub._id.toString()} href={`/${course}/${semester}/${sub.slug}`} className="block group h-full">
@@ -169,6 +178,7 @@ export default async function SemesterDetailsPage({
                 </Link>
               ))}
             </div>
+            )}
           </div>
 
           {/* Sidebar Area */}
@@ -179,12 +189,12 @@ export default async function SemesterDetailsPage({
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 <p className="text-sm text-[#687771] leading-relaxed font-semibold">
-                  This semester focuses on advanced subject matters and specialized topics within the {course.toUpperCase()} curriculum.
+                  This semester focuses on advanced subject matters and specialized topics within the {degreeName} curriculum.
                 </p>
                 <div className="p-4 bg-[#f3f8f6] rounded-xl border border-[#e2eae6] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#687771]">Academic Year</span>
-                    <span className="text-xs font-bold text-[#1c2421]">2025-26</span>
+                    <span className="text-xs font-semibold text-[#687771]">Subjects</span>
+                    <span className="text-xs font-bold text-[#1c2421]">{subjects.length}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#687771]">Evaluation Type</span>
@@ -200,13 +210,15 @@ export default async function SemesterDetailsPage({
                    <ChevronRight className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="font-bold text-lg leading-tight text-[#1c2421]">Exam Schedule</h4>
+                  <h3 className="font-bold text-lg leading-tight text-[#1c2421]">Exam Schedule</h3>
                   <p className="text-[#687771] text-xs font-semibold leading-relaxed">
-                    Check the latest examination portal updates for this semester's finals and internals.
+                    Check the latest examination portal updates and notices for this semester&apos;s finals and internals.
                   </p>
                 </div>
-                <Button variant="default" className="w-full font-bold bg-primary hover:bg-primary-dark text-white border-none mt-2 rounded-xl">
-                  View Schedule
+                <Button asChild variant="default" className="w-full font-bold bg-primary hover:bg-primary-dark text-white border-none mt-2 rounded-xl">
+                  <Link href="/">
+                    View Exam Notices
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

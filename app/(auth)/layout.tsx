@@ -7,11 +7,11 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <div className="flex-1 flex items-center justify-center p-4">
+      <main className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md space-y-8">
             {children}
         </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

@@ -22,7 +22,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 export default function SemestersPage() {
   const [newSemesterName, setNewSemesterName] = useState("");
   const [selectedDegree, setSelectedDegree] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingSemester, setEditingSemester] = useState<Semester | null>(null);
   const [editName, setEditName] = useState("");
   const [editDegreeId, setEditDegreeId] = useState("");
@@ -35,15 +35,13 @@ export default function SemestersPage() {
 
   function handleCreate() {
     if (!newSemesterName.trim() || !selectedDegree) return;
-    setIsCreating(true);
-    createMutation.mutate({ name: newSemesterName, degreeId: selectedDegree }, {
+    createMutation.mutate({ name: newSemesterName.trim(), degreeId: selectedDegree }, {
       onSuccess: () => {
         setNewSemesterName("");
-        setIsCreating(false);
+        setIsCreateOpen(false);
       },
-      onError: () => {
-        alert("Failed to create semester");
-        setIsCreating(false);
+      onError: (error) => {
+        alert((error as Error).message || "Failed to create semester");
       }
     });
   }
@@ -52,7 +50,7 @@ export default function SemestersPage() {
     if (!editingSemester || !editName.trim() || !editDegreeId) return;
     updateMutation.mutate({
       id: editingSemester._id,
-      name: editName,
+      name: editName.trim(),
       degreeId: editDegreeId,
     }, {
       onSuccess: () => {
@@ -67,12 +65,12 @@ export default function SemestersPage() {
   function handleDelete(id: string) {
     if (
       !confirm(
-        "Are you sure you want to delete this semester? This will cascade to all related subjects and units."
+        "Are you sure you want to delete this semester? Existing subjects linked to it will become orphaned."
       )
     )
       return;
     deleteMutation.mutate(id, {
-      onError: () => alert("Failed to delete semester")
+      onError: (error) => alert((error as Error).message || "Failed to delete semester")
     });
   }
 
@@ -83,7 +81,7 @@ export default function SemestersPage() {
            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Semesters</h2>
            <p className="text-sm md:text-base text-muted-foreground">Manage semesters within degrees.</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
             <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Semester
@@ -123,7 +121,7 @@ export default function SemestersPage() {
                 <SheetClose asChild>
                     <Button variant="outline">Cancel</Button>
                 </SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedDegree || !newSemesterName}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedDegree || !newSemesterName.trim()}>
                     {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Create Semester
                 </Button>
@@ -165,7 +163,7 @@ export default function SemestersPage() {
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingSemester(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editDegreeId || !editName}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editDegreeId || !editName.trim()}>
                     {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Update Semester
                 </Button>

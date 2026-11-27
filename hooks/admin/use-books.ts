@@ -59,7 +59,10 @@ export function useCreateBook() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, url, subjectId }),
       });
-      if (!res.ok) throw new Error("Failed to create book");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create book");
+      }
       return res.json();
     },
     onSuccess: () => {

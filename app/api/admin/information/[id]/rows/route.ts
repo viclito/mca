@@ -2,9 +2,15 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Information from "@/lib/models/Information";
 import InformationRow from "@/lib/models/InformationRow";
+import { auth } from "@/auth";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { id } = await params;
 
@@ -26,8 +32,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
-    const { id } = await params;
+    await params;
     const body = await req.json();
     const { rowId, data } = body;
 
@@ -39,7 +50,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       rowId,
       {
         data,
-        lastEditedBy: null, // Removed session dependency
+        lastEditedBy: session.user.id,
         lastEditedAt: new Date(),
       },
       { new: true }
@@ -58,8 +69,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
-    // const { id } = await params; // id not needed here but good to keep pattern consistent if needed
+    await params;
     const { searchParams } = new URL(req.url);
     const rowId = searchParams.get("rowId");
 

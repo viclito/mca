@@ -31,7 +31,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen">
-      <AppSidebar />
+      <AppSidebar courses={courses} user={session?.user} />
       <div className="flex-1 flex flex-col min-w-0">
          <MobileHeader courses={courses} user={session?.user} />
          <main className="flex-1">

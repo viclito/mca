@@ -9,7 +9,6 @@ const UnitSchema = new Schema(
     slug: {
       type: String,
       required: true,
-      unique: true,
     },
     subjectId: {
       type: Schema.Types.ObjectId,
@@ -21,6 +20,7 @@ const UnitSchema = new Schema(
 );
 
 UnitSchema.index({ subjectId: 1 });
+UnitSchema.index({ subjectId: 1, slug: 1 }, { unique: true });
 
 const Unit = models.Unit || model("Unit", UnitSchema);
 

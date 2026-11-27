@@ -25,8 +25,10 @@ export const authConfig = {
         if (isLoggedIn) {
           return true;
         }
-        // Manual redirect for student pages to student login
-        return Response.redirect(new URL("/student/login", nextUrl));
+        // Manual redirect for student pages to student login with callbackUrl
+        const loginUrl = new URL("/student/login", nextUrl);
+        loginUrl.searchParams.set("callbackUrl", `${nextUrl.pathname}${nextUrl.search}`);
+        return Response.redirect(loginUrl);
       }
 
       return true;

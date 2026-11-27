@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Trash, GripVertical, Save, ArrowLeft, Loader2 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash, GripVertical, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd"; // using dnd for sorting
@@ -30,7 +30,7 @@ interface FormField {
   options?: string[]; // strings for simplicity
 }
 
-export default function FormBuilderPage() {
+function FormBuilderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const formId = searchParams.get("id");
@@ -40,34 +40,68 @@ export default function FormBuilderPage() {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<"draft" | "active" | "closed">("draft");
   const [fields, setFields] = useState<FormField[]>([]);
+  const [optionsDraft, setOptionsDraft] = useState<Record<string, string>>({});
   const [assignedStudents, setAssignedStudents] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [availableStudents, setAvailableStudents] = useState<any[]>([]);
   const [studentSearch, setStudentSearch] = useState("");
 
   // Fetch Logic if editing an existing form
   useEffect(() => {
-    // Fetch available students
+    let active = true;
+
     fetch("/api/admin/students/eligible")
-      .then(res => res.json())
-      .then(data => setAvailableStudents(data));
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load eligible students");
+        return res.json();
+      })
+      .then((data) => {
+        if (active && Array.isArray(data)) setAvailableStudents(data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch students:", err);
+      });
 
     if (formId) {
       setLoading(true);
+      setLoadError("");
       fetch("/api/admin/forms")
-        .then((res) => res.json())
+        .then((res) => {
+          if (!res.ok) throw new Error("Failed to load form details");
+          return res.json();
+        })
         .then((forms) => {
-          const form = forms.find((f: any) => f._id === formId);
+          if (!active) return;
+          const form = Array.isArray(forms) ? forms.find((f: any) => f._id === formId) : null;
           if (form) {
-            setTitle(form.title);
-            setDescription(form.description);
-            setStatus(form.status);
-            setFields(form.fields || []);
+            setTitle(form.title || "");
+            setDescription(form.description || "");
+            setStatus(form.status || "draft");
+            const loadedFields: FormField[] = form.fields || [];
+            setFields(loadedFields);
+            const drafts: Record<string, string> = {};
+            loadedFields.forEach((f) => {
+              if (f.options) drafts[f.id] = f.options.join(", ");
+            });
+            setOptionsDraft(drafts);
             setAssignedStudents(form.assignedStudents || []);
+          } else {
+            setLoadError("Form not found.");
           }
-           setLoading(false);
+        })
+        .catch((err) => {
+          if (active) setLoadError(err.message || "Failed to load form.");
+        })
+        .finally(() => {
+          if (active) setLoading(false);
         });
     }
+
+    return () => {
+      active = false;
+    };
   }, [formId]);
 
   const saveMutation = useMutation({
@@ -88,10 +122,43 @@ export default function FormBuilderPage() {
       return res.json();
     },
     onSuccess: () => {
+      setSaveError("");
       queryClient.invalidateQueries({ queryKey: ["admin-forms"] });
       router.push("/admin/forms");
     },
+    onError: (err: Error) => {
+      setSaveError(err.message || "Failed to save form.");
+    },
   });
+
+  const handleSave = () => {
+    setSaveError("");
+    if (!title.trim()) {
+      setSaveError("Form title is required.");
+      return;
+    }
+    if (fields.length === 0) {
+      setSaveError("Please add at least one field to the form.");
+      return;
+    }
+    for (const f of fields) {
+      if (!f.label.trim()) {
+        setSaveError("Every field must have a non-empty label.");
+        return;
+      }
+      if (f.type === "select" && (!f.options || f.options.length === 0)) {
+        setSaveError(`Dropdown field "${f.label}" requires at least one option.`);
+        return;
+      }
+    }
+    saveMutation.mutate({
+      title: title.trim(),
+      description,
+      status,
+      fields,
+      assignedStudents,
+    });
+  };
 
   const addField = () => {
     const newField: FormField = {
@@ -124,34 +191,38 @@ export default function FormBuilderPage() {
     setFields(items);
   };
 
-  // Need to use session for createdBy?
-  // Let's implement a quick session check or update the API to use the session user.
-  // For now I will assume the API (from step 309) requires `createdBy` in body for POST.
-  // I will fetch the session user to pass it.
-  
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-2">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground font-medium">Loading form builder...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
       <div className="flex items-center gap-4 mb-6">
-        <Link href="/admin/forms">
-          <Button variant="ghost" size="icon">
+        <Button asChild variant="ghost" size="icon" aria-label="Back to forms">
+          <Link href="/admin/forms">
             <ArrowLeft className="h-4 w-4" />
-          </Button>
-        </Link>
+          </Link>
+        </Button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{formId ? "Edit Form" : "Create Form"}</h1>
         </div>
-        <Button onClick={() => saveMutation.mutate({ 
-            title, 
-            description, 
-            status, 
-            fields, 
-            assignedStudents
-        })} disabled={saveMutation.isPending || !title}>
+        <Button onClick={handleSave} disabled={saveMutation.isPending || !title.trim()}>
           {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Form
         </Button>
       </div>
+
+      {(loadError || saveError) && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm font-semibold flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{loadError || saveError}</span>
+        </div>
+      )}
 
       <div className="grid gap-6 md:grid-cols-3">
         {/* Sidebar Settings */}
@@ -217,7 +288,7 @@ export default function FormBuilderPage() {
                                             setAssignedStudents(assignedStudents.filter(id => id !== student._id));
                                         }
                                     }}
-                                    className="h-3 w-3 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    className="h-3 w-3 rounded border-border accent-primary focus:ring-primary"
                                 />
                                 <label htmlFor={student._id} className="text-xs truncate cursor-pointer select-none">
                                     {student.name}
@@ -257,7 +328,7 @@ export default function FormBuilderPage() {
                     </div>
                 )}
                 {assignedStudents.length === 0 && (
-                     <div className="p-2 bg-blue-50 text-blue-700 rounded text-[10px] font-medium text-center">
+                     <div className="p-2 bg-primary/10 text-primary rounded-lg text-[10px] font-medium text-center">
                         Visible to all students.
                     </div>
                 )}
@@ -318,10 +389,18 @@ export default function FormBuilderPage() {
 
                                                 {field.type === "select" && (
                                                     <div className="space-y-2 pt-2 border-t border-dashed">
-                                                        <Label className="text-xs">Options (Reference Only - Comma separated)</Label>
+                                                        <Label className="text-xs">Options (Comma separated)</Label>
                                                         <Input 
-                                                            value={field.options?.join(", ") || ""} 
-                                                            onChange={(e) => updateField(index, "options", e.target.value.split(",").map(s => s.trim()).filter(s => s !== ""))} 
+                                                            value={optionsDraft[field.id] ?? (field.options?.join(", ") || "")} 
+                                                            onChange={(e) => {
+                                                              const raw = e.target.value;
+                                                              setOptionsDraft((prev) => ({ ...prev, [field.id]: raw }));
+                                                              updateField(
+                                                                index,
+                                                                "options",
+                                                                raw.split(",").map((s) => s.trim()).filter((s) => s !== "")
+                                                              );
+                                                            }} 
                                                             placeholder="Option 1, Option 2, Option 3"
                                                             className="h-8 text-xs"
                                                         />
@@ -344,5 +423,19 @@ export default function FormBuilderPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function FormBuilderPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <FormBuilderContent />
+    </Suspense>
   );
 }

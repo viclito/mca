@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -43,7 +44,7 @@ export default function RegisterPage() {
     },
     onSuccess: () => {
       setSuccess(
-        "Registration successful! Please check your email for approval status (mocked). Wait for admin approval."
+        "Registration submitted! An administrator will review and approve your access request."
       );
       setName("");
       setEmail("");
@@ -60,18 +61,28 @@ export default function RegisterPage() {
     setError("");
     setSuccess("");
 
+    if (!name.trim()) {
+      setError("Full name is required");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
     }
 
-    registerMutation.mutate({ name, email, password });
+    registerMutation.mutate({ name: name.trim(), email: email.trim(), password });
   }
 
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Admin Register
         </CardTitle>
         <CardDescription className="text-center">
@@ -81,7 +92,7 @@ export default function RegisterPage() {
       <CardContent>
         {success ? (
           <div className="text-center space-y-4">
-             <div className="text-green-600 bg-green-100 p-3 rounded-md dark:bg-green-900/30 dark:text-green-400">
+             <div className="text-green-700 bg-green-100 p-3 rounded-md">
                 {success}
              </div>
              <Button variant="outline" className="w-full" onClick={() => router.push('/login')}>
@@ -90,44 +101,54 @@ export default function RegisterPage() {
           </div>
         ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="reg-name">Full Name</Label>
             <Input
+              id="reg-name"
               type="text"
               placeholder="Full Name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="reg-email">Email</Label>
             <Input
+              id="reg-email"
               type="email"
               placeholder="Email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="reg-password">Password</Label>
             <Input
+              id="reg-password"
               type="password"
-              placeholder="Password"
+              placeholder="Password (min. 6 characters)"
               required
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="reg-confirm-password">Confirm Password</Label>
             <Input
+              id="reg-confirm-password"
               type="password"
               placeholder="Confirm Password"
               required
+              minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="bg-white/50 dark:bg-gray-800/50"
+              className="bg-white/50"
             />
           </div>
            {error && <p className="text-sm text-red-500 text-center">{error}</p>}

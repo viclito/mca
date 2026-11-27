@@ -36,24 +36,34 @@ interface TabsListProps extends Omit<React.ComponentPropsWithoutRef<typeof MuiTa
 
 const TabsList = ({ children, className, ...props }: TabsListProps) => {
   const { value, onValueChange } = React.useContext(TabsContext);
+  const hasHeight = !!className && /\b(?:h-|min-h-)/.test(className);
+  const isGrid = !!className && /\bgrid\b/.test(className);
 
   return (
     <MuiTabs
       value={value}
       onChange={(_, val: string) => onValueChange && onValueChange(val)}
-      variant="scrollable"
+      variant={isGrid ? "fullWidth" : "scrollable"}
       scrollButtons="auto"
+      allowScrollButtonsMobile
       className={className}
       sx={{
         borderBottom: 1,
         borderColor: "divider",
         mb: 2,
-        minHeight: 40,
-        height: 40,
+        ...(hasHeight ? { minHeight: "auto" } : { minHeight: 40, height: 40 }),
         "& .MuiTabs-indicator": {
           height: 3,
           borderRadius: "3px 3px 0 0",
-        }
+        },
+        ...(isGrid
+          ? {
+              "& .MuiTabs-flexContainer": {
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))",
+              },
+            }
+          : {}),
       }}
       {...props}
     >
@@ -68,24 +78,31 @@ interface TabsTriggerProps extends Omit<React.ComponentPropsWithoutRef<typeof Mu
 }
 
 const TabsTrigger = React.forwardRef<any, TabsTriggerProps>(
-  ({ className, value, children, ...props }, ref) => (
-    <MuiTab
-      value={value}
-      label={children}
-      ref={ref}
-      className={className}
-      sx={{
-        textTransform: "none",
-        fontWeight: 600,
-        minWidth: "auto",
-        minHeight: 40,
-        height: 40,
-        px: 3,
-        py: 0,
-      }}
-      {...props}
-    />
-  )
+  ({ className, value, children, ...props }, ref) => {
+    const context = React.useContext(TabsContext);
+    const isActive = context.value === value;
+    const hasHeight = !!className && /\b(?:h-|min-h-)/.test(className);
+    const hasPadding = !!className && /\b(?:p-|px-|py-|pt-|pb-)/.test(className);
+
+    return (
+      <MuiTab
+        value={value}
+        label={children}
+        ref={ref}
+        data-state={isActive ? "active" : "inactive"}
+        className={className}
+        sx={{
+          textTransform: "none",
+          fontWeight: 600,
+          minWidth: "auto",
+          ...(hasHeight ? { minHeight: "auto" } : { minHeight: 40, height: 40 }),
+          ...(hasPadding ? {} : { px: { xs: 2, sm: 3 }, py: 0 }),
+          ...(isActive ? { color: "primary.main" } : {}),
+        }}
+        {...props}
+      />
+    );
+  }
 )
 TabsTrigger.displayName = "TabsTrigger"
 
@@ -99,7 +116,7 @@ const TabsContent = ({ className, value, children, ...props }: TabsContentProps)
 
   if (!active) return null;
   return (
-    <Box className={className} {...props}>
+    <Box role="tabpanel" className={className} {...props}>
       {children}
     </Box>
   )

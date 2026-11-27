@@ -11,10 +11,9 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Loader2, FileText, BarChart3, Pencil, Trash } from "lucide-react";
+import { Plus, FileText, BarChart3, Pencil, Trash, AlertCircle } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 interface Form {
   _id: string;
@@ -26,10 +25,9 @@ interface Form {
 }
 
 export default function AdminFormsPage() {
-  const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: forms = [], isLoading } = useQuery<Form[]>({
+  const { data: forms = [], isLoading, isError, error } = useQuery<Form[]>({
     queryKey: ["admin-forms"],
     queryFn: async () => {
       const res = await fetch("/api/admin/forms");
@@ -40,37 +38,49 @@ export default function AdminFormsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await fetch(`/api/admin/forms?id=${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/forms?id=${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const msg = await res.text().catch(() => "");
+        throw new Error(msg || "Failed to delete form");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-forms"] });
+    },
+    onError: (err: Error) => {
+      alert(err.message || "Failed to delete form");
     },
   });
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Forms</h2>
-          <p className="text-muted-foreground">Create and manage data collection forms.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Forms</h2>
+          <p className="text-sm md:text-base text-muted-foreground">Create and manage data collection forms.</p>
         </div>
-        <Link href="/admin/forms/builder">
-          <Button>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/admin/forms/builder">
             <Plus className="mr-2 h-4 w-4" /> Create Form
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <p>Loading forms...</p>
+        ) : isError ? (
+          <div className="col-span-full flex flex-col items-center justify-center p-12 border rounded-lg text-red-600 bg-red-50/40">
+            <AlertCircle className="h-8 w-8 mb-2" />
+            <p className="font-semibold">{(error as Error)?.message || "Failed to load forms"}</p>
+          </div>
         ) : forms.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg text-muted-foreground bg-gray-50/50">
+          <div className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-border rounded-2xl text-muted-foreground bg-muted/30">
             <FileText className="h-12 w-12 mb-4 opacity-20" />
             <p>No forms created yet.</p>
-            <Link href="/admin/forms/builder" className="mt-4">
-               <Button variant="outline">Create your first form</Button>
-            </Link>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/admin/forms/builder">Create your first form</Link>
+            </Button>
           </div>
         ) : (
           forms.map((form) => (
@@ -96,20 +106,22 @@ export default function AdminFormsPage() {
               </CardContent>
               <CardFooter className="flex justify-between gap-2 border-t pt-4">
                  <div className="flex gap-2">
-                    <Link href={`/admin/forms/builder?id=${form._id}`}>
-                        <Button variant="outline" size="sm">
-                            <Pencil className="h-3 w-3 mr-1" /> Edit
-                        </Button>
-                    </Link>
-                    <Link href={`/admin/forms/${form._id}`}>
-                        <Button variant="outline" size="sm">
-                            <BarChart3 className="h-3 w-3 mr-1" /> Results
-                        </Button>
-                    </Link>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/admin/forms/builder?id=${form._id}`}>
+                        <Pencil className="h-3 w-3 mr-1" /> Edit
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/admin/forms/${form._id}`}>
+                        <BarChart3 className="h-3 w-3 mr-1" /> Results
+                      </Link>
+                    </Button>
                  </div>
                  <Button 
                     variant="ghost" 
                     size="icon" 
+                    aria-label={`Delete ${form.title}`}
+                    disabled={deleteMutation.isPending}
                     className="text-red-500 hover:text-red-600 hover:bg-red-50"
                     onClick={() => {
                         if(confirm("Delete this form?")) deleteMutation.mutate(form._id);

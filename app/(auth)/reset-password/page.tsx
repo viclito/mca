@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2, Lock, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -17,6 +18,7 @@ import {
 function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const loginPath = searchParams.get("from") === "student" ? "/student/login" : "/login";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,11 +29,21 @@ function ResetPasswordContent() {
   useEffect(() => {
     const tokenParam = searchParams.get("token");
     if (!tokenParam) {
+      setToken(null);
       setError("Invalid reset link");
     } else {
       setToken(tokenParam);
+      setError("");
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => {
+      router.push(loginPath);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [success, router, loginPath]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,9 +75,6 @@ function ResetPasswordContent() {
         setError(data.message || "Failed to reset password");
       } else {
         setSuccess(true);
-        setTimeout(() => {
-          router.push("/login");
-        }, 3000);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -92,7 +101,7 @@ function ResetPasswordContent() {
         <div className="bg-primary/10 p-3 rounded-full mb-2">
           <Lock className="h-8 w-8 text-primary" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <CardTitle component="h1" className="text-2xl font-bold tracking-tight text-center">
           Reset Password
         </CardTitle>
         <CardDescription className="text-center">
@@ -102,7 +111,7 @@ function ResetPasswordContent() {
       <CardContent>
         {success ? (
           <div className="space-y-4">
-            <div className="text-green-600 bg-green-100 p-4 rounded-md dark:bg-green-900/30 dark:text-green-400 text-center">
+            <div className="text-green-700 bg-green-100 p-4 rounded-md text-center">
               <CheckCircle className="h-8 w-8 mx-auto mb-2" />
               <p className="font-medium">Password Reset Successful!</p>
               <p className="text-sm mt-2">
@@ -112,21 +121,27 @@ function ResetPasswordContent() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="reset-password">New Password</Label>
               <Input
+                id="reset-password"
                 type="password"
                 placeholder="New Password"
                 required
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={!!error && !token}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="reset-confirm-password">Confirm New Password</Label>
               <Input
+                id="reset-confirm-password"
                 type="password"
                 placeholder="Confirm New Password"
                 required
+                minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={!!error && !token}
@@ -141,12 +156,13 @@ function ResetPasswordContent() {
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Reset Password
             </Button>
-            <div className="text-center">
-              <Link
-                href="/login"
-                className="text-sm text-muted-foreground hover:text-primary"
-              >
-                Back to Login
+            <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+              <Link href="/student/login" className="hover:text-primary">
+                Student Login
+              </Link>
+              <span>&middot;</span>
+              <Link href="/login" className="hover:text-primary">
+                Admin Login
               </Link>
             </div>
           </form>
@@ -159,7 +175,7 @@ function ResetPasswordContent() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <Card className="w-full max-w-md p-8">
+      <Card className="w-full max-w-md">
         <CardContent className="pt-6">
           <div className="text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />

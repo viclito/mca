@@ -27,10 +27,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, Loader2, Trash, Download, Upload, FileSpreadsheet, CheckCircle, XCircle } from "lucide-react";
+import { Plus, Loader2, Trash, Download, FileSpreadsheet, CheckCircle, XCircle, Pencil } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { parseCSV, validateCSV } from "@/lib/csvParser";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 
 interface Information {
   _id: string;
@@ -45,17 +46,22 @@ interface Information {
 
 interface ChangeRequestItem {
   _id: string;
-  informationId: { _id: string; title: string };
+  informationId?: { _id: string; title: string } | null;
   rowId: any;
   proposedChanges: Record<string, any>;
   proofImages: string[];
-  requestedBy: { name: string; email: string };
+  requestedBy?: { name: string; email: string } | null;
   status: string;
   createdAt: string;
 }
 
 export default function InformationPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingInfo, setEditingInfo] = useState<Information | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editPermissionMode, setEditPermissionMode] = useState<"view-only" | "editable" | "edit-with-proof">("view-only");
+  const [editActive, setEditActive] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsedData, setParsedData] = useState<{ columns: string[]; rows: Record<string, any>[] } | null>(null);
   const [title, setTitle] = useState("");
@@ -98,7 +104,24 @@ export default function InformationPage() {
       queryClient.invalidateQueries({ queryKey: ["adminInformation"] });
       handleDialogClose();
     },
-    onError: () => alert("Failed to create information"),
+    onError: (err: Error) => alert(err.message || "Failed to create information"),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch("/api/admin/information", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update information");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminInformation"] });
+      setEditingInfo(null);
+    },
+    onError: (err: Error) => alert(err.message || "Failed to update information"),
   });
 
   const deleteMutation = useMutation({
@@ -110,7 +133,9 @@ export default function InformationPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["adminInformation"] });
+      queryClient.invalidateQueries({ queryKey: ["changeRequests"] });
     },
+    onError: (err: Error) => alert(err.message || "Failed to delete information"),
   });
 
   const changeRequestMutation = useMutation({
@@ -127,6 +152,7 @@ export default function InformationPage() {
       queryClient.invalidateQueries({ queryKey: ["changeRequests"] });
       setSelectedChangeRequest(null);
     },
+    onError: (err: Error) => alert(err.message || "Failed to process change request"),
   });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,8 +185,15 @@ export default function InformationPage() {
         setUploading(false);
       }
     };
+    reader.onerror = () => {
+      alert("Failed to read the CSV file");
+      setSelectedFile(null);
+      setParsedData(null);
+      setUploading(false);
+    };
 
     reader.readAsText(file);
+    e.target.value = "";
   };
 
   const handleCreate = () => {
@@ -209,28 +242,28 @@ export default function InformationPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Information</h2>
-          <p className="text-muted-foreground">Manage CSV-based information for students.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Information</h2>
+          <p className="text-sm md:text-base text-muted-foreground">Manage CSV-based information for students.</p>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => setIsDialogOpen(true)} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" /> Upload CSV
         </Button>
       </div>
 
       {changeRequests.length > 0 && (
-        <Card className="border-orange-200 bg-orange-50">
+        <Card className="border-amber-200 bg-amber-50/70">
           <CardHeader>
-            <CardTitle className="text-orange-900">Pending Change Requests ({changeRequests.length})</CardTitle>
+            <CardTitle className="text-amber-900">Pending Change Requests ({changeRequests.length})</CardTitle>
             <CardDescription>Students have requested changes that require your approval.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {changeRequests.map((cr) => (
               <div key={cr._id} className="flex items-center justify-between p-3 bg-white rounded-lg border">
                 <div>
-                  <p className="font-medium">{cr.informationId.title}</p>
-                  <p className="text-sm text-muted-foreground">Requested by {cr.requestedBy.name}</p>
+                  <p className="font-medium">{cr.informationId?.title || "Deleted Table"}</p>
+                  <p className="text-sm text-muted-foreground">Requested by {cr.requestedBy?.name || "Unknown User"}</p>
                 </div>
                 <Button size="sm" onClick={() => setSelectedChangeRequest(cr)}>
                   Review
@@ -271,7 +304,31 @@ export default function InformationPage() {
                     <Button size="sm" variant="outline" onClick={() => handleDownload(info._id, info.title)}>
                       <Download className="h-4 w-4 mr-1" /> CSV
                     </Button>
-                    <Button size="sm" variant="destructive" onClick={() => deleteMutation.mutate(info._id)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Edit ${info.title}`}
+                      onClick={() => {
+                        setEditingInfo(info);
+                        setEditTitle(info.title);
+                        setEditDescription(info.description || "");
+                        setEditPermissionMode(info.permissionMode);
+                        setEditActive(info.active);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      aria-label={`Delete ${info.title}`}
+                      disabled={deleteMutation.isPending}
+                      onClick={() => {
+                        if (confirm(`Delete "${info.title}" and all its rows?`)) {
+                          deleteMutation.mutate(info._id);
+                        }
+                      }}
+                    >
                       <Trash className="h-4 w-4" />
                     </Button>
                   </div>
@@ -338,13 +395,69 @@ export default function InformationPage() {
         </DialogContent>
       </Dialog>
 
+      {editingInfo && (
+        <Dialog open={!!editingInfo} onOpenChange={(open) => !open && setEditingInfo(null)}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Edit Information Settings</DialogTitle>
+              <DialogDescription>Update table visibility, title, or edit permissions.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-info-title">Title</Label>
+                <Input id="edit-info-title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-info-desc">Description</Label>
+                <Textarea id="edit-info-desc" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Permission Mode</Label>
+                <Select value={editPermissionMode} onValueChange={(v: any) => setEditPermissionMode(v)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="view-only">View Only</SelectItem>
+                    <SelectItem value="editable">Editable</SelectItem>
+                    <SelectItem value="edit-with-proof">Edit with Proof</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center justify-between pt-2">
+                <Label htmlFor="edit-info-active">Active (Visible to Students)</Label>
+                <Switch id="edit-info-active" checked={editActive} onCheckedChange={setEditActive} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setEditingInfo(null)}>Cancel</Button>
+              <Button
+                disabled={!editTitle.trim() || updateMutation.isPending}
+                onClick={() =>
+                  updateMutation.mutate({
+                    id: editingInfo._id,
+                    title: editTitle.trim(),
+                    description: editDescription,
+                    permissionMode: editPermissionMode,
+                    active: editActive,
+                  })
+                }
+              >
+                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {selectedChangeRequest && (
         <Dialog open={!!selectedChangeRequest} onOpenChange={() => setSelectedChangeRequest(null)}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
               <DialogTitle>Review Change Request</DialogTitle>
               <DialogDescription>
-                {selectedChangeRequest.requestedBy.name} wants to update {selectedChangeRequest.informationId.title}
+                {selectedChangeRequest.requestedBy?.name || "Unknown User"} wants to update {selectedChangeRequest.informationId?.title || "Deleted Table"}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
@@ -366,10 +479,10 @@ export default function InformationPage() {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => handleChangeRequestAction("reject")}>
+              <Button variant="outline" disabled={changeRequestMutation.isPending} onClick={() => handleChangeRequestAction("reject")}>
                 <XCircle className="mr-2 h-4 w-4" /> Reject
               </Button>
-              <Button onClick={() => handleChangeRequestAction("approve")}>
+              <Button disabled={changeRequestMutation.isPending} onClick={() => handleChangeRequestAction("approve")}>
                 <CheckCircle className="mr-2 h-4 w-4" /> Approve
               </Button>
             </DialogFooter>

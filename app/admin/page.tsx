@@ -1,6 +1,7 @@
 import { GraduationCap, BookOpen, Users, FileVideo, Layers, LibraryBig, ArrowRight } from "lucide-react";
 import { PendingAdmins } from "@/components/PendingAdmins";
 import Link from "next/link";
+import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Degree from "@/lib/models/Degree";
 import Subject from "@/lib/models/Subject";
@@ -15,10 +16,10 @@ import {
   CardHeader,
   Typography,
   Grid,
-  Button,
   Stack,
   Avatar
 } from "@mui/material";
+import { AdminQuickActions } from "@/components/AdminQuickActions";
 
 async function getStats() {
     try {
@@ -89,14 +90,16 @@ function getRelativeTime(date: Date): string {
 }
 
 export default async function AdminDashboardPage() {
-  const [stats, recentActivity] = await Promise.all([
+  const [stats, recentActivity, session] = await Promise.all([
     getStats(),
-    getRecentActivity()
+    getRecentActivity(),
+    auth(),
   ]);
+  const isSuperAdmin = session?.user?.role === "super_admin";
 
   const statItems = [
-    { title: "Total Degrees", value: stats.degrees, icon: GraduationCap, color: "primary.main", bg: "rgba(37, 99, 235, 0.1)" },
-    { title: "Active Subjects", value: stats.subjects, icon: BookOpen, color: "secondary.main", bg: "rgba(124, 58, 237, 0.1)" },
+    { title: "Total Degrees", value: stats.degrees, icon: GraduationCap, color: "primary.main", bg: "rgba(26, 178, 147, 0.1)" },
+    { title: "Active Subjects", value: stats.subjects, icon: BookOpen, color: "secondary.main", bg: "rgba(14, 165, 233, 0.1)" },
     { title: "Content Items", value: stats.content, icon: FileVideo, color: "success.main", bg: "rgba(16, 185, 129, 0.1)" },
     { title: "Admins", value: stats.admins, icon: Users, color: "warning.main", bg: "rgba(245, 158, 11, 0.1)" },
   ];
@@ -114,7 +117,7 @@ export default async function AdminDashboardPage() {
       </Box>
 
       {/* Pending Admin Approvals */}
-      <PendingAdmins />
+      {isSuperAdmin && <PendingAdmins />}
 
       {/* Statistics Cards */}
       <Grid container spacing={3}>
@@ -147,8 +150,7 @@ export default async function AdminDashboardPage() {
         <Grid size={{ xs: 12, lg: 7 }}>
           <Card>
             <CardHeader 
-              title="Recent Activity" 
-              titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
+              title={<Typography variant="h6" sx={{ fontWeight: 700 }}>Recent Activity</Typography>}
               sx={{ borderBottom: 1, borderColor: "divider", py: 2.5, px: 3 }}
             />
             <CardContent sx={{ p: 3 }}>
@@ -189,7 +191,7 @@ export default async function AdminDashboardPage() {
                             }
                           }}
                         >
-                          <Avatar sx={{ bgcolor: "primary.lighter", color: "primary.main", width: 40, height: 40 }}>
+                          <Avatar sx={{ bgcolor: "rgba(26, 178, 147, 0.12)", color: "primary.main", width: 40, height: 40 }}>
                             <IconComponent className="h-5 w-5" />
                           </Avatar>
                           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -200,14 +202,19 @@ export default async function AdminDashboardPage() {
                               {getRelativeTime(activity.createdAt)}
                             </Typography>
                           </Box>
-                          <ArrowRight 
-                            className="arrow-icon h-4 w-4 text-primary" 
-                            style={{ 
-                              opacity: 0, 
-                              transform: "translateX(-4px)", 
-                              transition: "all 0.2s" 
-                            }} 
-                          />
+                          <Box
+                            component="span"
+                            className="arrow-icon"
+                            sx={{
+                              display: "inline-flex",
+                              color: "primary.main",
+                              opacity: { xs: 0.7, md: 0 },
+                              transform: { xs: "none", md: "translateX(-4px)" },
+                              transition: "all 0.2s",
+                            }}
+                          >
+                            <ArrowRight className="h-4 w-4" />
+                          </Box>
                         </Box>
                       </Link>
                     );
@@ -222,38 +229,11 @@ export default async function AdminDashboardPage() {
         <Grid size={{ xs: 12, lg: 5 }}>
           <Card sx={{ height: "100%" }}>
             <CardHeader 
-              title="Quick Actions" 
-              titleTypographyProps={{ variant: "h6", fontWeight: 700 }}
+              title={<Typography variant="h6" sx={{ fontWeight: 700 }}>Quick Actions</Typography>}
               sx={{ borderBottom: 1, borderColor: "divider", py: 2.5, px: 3 }}
             />
             <CardContent sx={{ p: 3 }}>
-              <Stack spacing={2}>
-                <Link href="/admin/degrees" style={{ textDecoration: "none", width: "100%" }}>
-                  <Button variant="outlined" fullWidth startIcon={<GraduationCap className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
-                    Add New Degree
-                  </Button>
-                </Link>
-                <Link href="/admin/semesters" style={{ textDecoration: "none", width: "100%" }}>
-                  <Button variant="outlined" fullWidth startIcon={<LibraryBig className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
-                    Add New Semester
-                  </Button>
-                </Link>
-                <Link href="/admin/subjects" style={{ textDecoration: "none", width: "100%" }}>
-                  <Button variant="outlined" fullWidth startIcon={<BookOpen className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
-                    Add New Subject
-                  </Button>
-                </Link>
-                <Link href="/admin/units" style={{ textDecoration: "none", width: "100%" }}>
-                  <Button variant="outlined" fullWidth startIcon={<Layers className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
-                    Add New Unit
-                  </Button>
-                </Link>
-                <Link href="/admin/content" style={{ textDecoration: "none", width: "100%" }}>
-                  <Button variant="outlined" fullWidth startIcon={<FileVideo className="h-4 w-4" />} sx={{ justifyContent: "flex-start", py: 1.25, px: 2 }}>
-                    Add New Content
-                  </Button>
-                </Link>
-              </Stack>
+              <AdminQuickActions />
             </CardContent>
           </Card>
         </Grid>

@@ -20,7 +20,7 @@ import {
   SheetClose
 } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, FileText, Video as VideoIcon, Filter, X, StickyNote, Layers, Link as LinkIcon } from "lucide-react";
+import { Plus, Loader2, Filter, X, Layers, Link as LinkIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useDegrees, Degree } from "@/hooks/admin/use-degrees";
 import { useSemesters, Semester } from "@/hooks/admin/use-semesters";
@@ -31,7 +31,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function ContentPage() {
   // Create State
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [type, setType] = useState<"video"|"pdf"|"note">("video");
   const [url, setUrl] = useState("");
@@ -124,19 +124,17 @@ export default function ContentPage() {
 
 
   function handleCreate() {
-    if (!title || !url || !selectedUnit) return;
-    setIsCreating(true);
+    if (!title.trim() || !url.trim() || !selectedUnit) return;
     createMutation.mutate(
-      { title, type, url, unitId: selectedUnit },
+      { title: title.trim(), type, url: url.trim(), unitId: selectedUnit },
       {
         onSuccess: () => {
           setTitle("");
           setUrl("");
-          setIsCreating(false);
+          setIsCreateOpen(false);
         },
-        onError: () => {
-           alert("Failed to create content");
-           setIsCreating(false);
+        onError: (error) => {
+           alert((error as Error).message || "Failed to create content");
         }
       }
     );
@@ -157,13 +155,13 @@ export default function ContentPage() {
   };
 
   function handleUpdate() {
-    if (!editingContent || !editTitle || !editUrl || !editUnitId) return;
+    if (!editingContent || !editTitle.trim() || !editUrl.trim() || !editUnitId) return;
     updateMutation.mutate(
       {
         id: editingContent._id,
-        title: editTitle,
+        title: editTitle.trim(),
         type: editType,
-        url: editUrl,
+        url: editUrl.trim(),
         unitId: editUnitId,
       },
       {
@@ -186,14 +184,14 @@ export default function ContentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-           <h2 className="text-3xl font-bold tracking-tight">Content</h2>
-           <p className="text-muted-foreground">Manage videos (Google Drive / YouTube) and PDFs.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Content</h2>
+           <p className="text-sm md:text-base text-muted-foreground">Manage videos (Google Drive / YouTube), PDFs, and notes.</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
-            <Button>
+            <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Content
             </Button>
           </SheetTrigger>
@@ -288,7 +286,13 @@ export default function ContentPage() {
                       </Select>
                    </div>
                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Video URL (Google Drive / YouTube)</label>
+                      <label className="text-sm font-medium">
+                        {type === "video"
+                          ? "Video URL (Google Drive / YouTube)"
+                          : type === "pdf"
+                          ? "PDF URL (Google Drive)"
+                          : "Note URL (Google Drive / Link)"}
+                      </label>
                       <Input placeholder="https://drive.google.com/... or https://youtube.com/..." value={url} onChange={(e) => setUrl(e.target.value)} />
                    </div>
                </div>
@@ -297,7 +301,7 @@ export default function ContentPage() {
                 <SheetClose asChild>
                     <Button variant="outline">Cancel</Button>
                 </SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedUnit || !title || !url}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedUnit || !title.trim() || !url.trim()}>
                     {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Add Content
                 </Button>
@@ -398,14 +402,20 @@ export default function ContentPage() {
                       </Select>
                    </div>
                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Video URL (Google Drive / YouTube)</label>
+                      <label className="text-sm font-medium">
+                        {editType === "video"
+                          ? "Video URL (Google Drive / YouTube)"
+                          : editType === "pdf"
+                          ? "PDF URL (Google Drive)"
+                          : "Note URL (Google Drive / Link)"}
+                      </label>
                       <Input placeholder="https://drive.google.com/... or https://youtube.com/..." value={editUrl} onChange={(e) => setEditUrl(e.target.value)} />
                    </div>
                </div>
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingContent(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editUnitId || !editTitle || !editUrl}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editUnitId || !editTitle.trim() || !editUrl.trim()}>
                     {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Update Content
                 </Button>
@@ -415,14 +425,14 @@ export default function ContentPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border-slate-200 shadow-sm overflow-hidden">
-        <CardHeader className="pb-3 bg-slate-50/50">
+      <Card className="border-border/80 shadow-sm overflow-hidden">
+        <CardHeader className="pb-3 bg-muted/40">
             <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-blue-600" /> 
+                    <Filter className="h-4 w-4 text-primary" /> 
                     <span>Filter Content</span>
                     {activeFiltersCount > 0 && (
-                        <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700 border-blue-200">
+                        <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary border-primary/20">
                             {activeFiltersCount}
                         </Badge>
                     )}
@@ -570,9 +580,7 @@ export default function ContentPage() {
         ) : contentList.length === 0 ? (
             <p className="text-muted-foreground col-span-full text-center py-10">No content found.</p>
         ) : (
-            contentList.map((c, i) => {
-              const TypeIcon = c.type === "video" ? VideoIcon : c.type === "note" ? StickyNote : FileText;
-              return (
+            contentList.map((c, i) => (
                 <AdminItemCard
                   key={c._id}
                   index={i}
@@ -594,8 +602,7 @@ export default function ContentPage() {
                     { icon: LinkIcon, label: "URL", value: c.url },
                   ]}
                 />
-              );
-            })
+              ))
         )}
       </div>
     </div>

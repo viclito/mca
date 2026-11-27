@@ -7,6 +7,11 @@ import { auth } from "@/auth";
 
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const notifications = await Notification.find({}).sort({ createdAt: -1 });
     return NextResponse.json(notifications);
@@ -18,6 +23,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { title, message, type, link, image, images, isMain, timetable } = body;
@@ -60,14 +70,11 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin;
     broadcastNotification(title, message, link, images || [], origin).catch(err => console.error("Broadcast failed:", err));
 
-    const session = await auth();
-    if (session?.user) {
-        await logger.info("Notification Created", { 
-            user: session.user.id, 
-            category: "ADMIN",
-            details: { title, type, notificationId: notification._id } 
-        });
-    }
+    await logger.info("Notification Created", { 
+        user: session.user.id, 
+        category: "ADMIN",
+        details: { title, type, notificationId: notification._id } 
+    });
 
     return NextResponse.json(notification);
   } catch (error) {
@@ -78,6 +85,11 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { id, title, message, type, link, image, images, active, isMain, timetable } = body;
@@ -104,18 +116,15 @@ export async function PUT(req: Request) {
 
     const changes = Logger.getDiff(originalNotification, { title, message, type, link, image, images, active, isMain, timetable });
 
-    const session = await auth();
-    if (session?.user) {
-        await logger.info("Notification Updated", { 
-            user: session.user.id, 
-            category: "ADMIN",
-            details: { 
-                notificationId: id,
-                resourceName: originalNotification.title,
-                changes: changes || "No changes detected"
-            } 
-        });
-    }
+    await logger.info("Notification Updated", { 
+        user: session.user.id, 
+        category: "ADMIN",
+        details: { 
+            notificationId: id,
+            resourceName: originalNotification.title,
+            changes: changes || "No changes detected"
+        } 
+    });
 
     return NextResponse.json(notification);
   } catch (error) {
@@ -126,6 +135,11 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -136,14 +150,11 @@ export async function DELETE(req: Request) {
 
     await Notification.findByIdAndDelete(id);
 
-    const session = await auth();
-    if (session?.user) {
-        await logger.info("Notification Deleted", { 
-            user: session.user.id, 
-            category: "ADMIN",
-            details: { notificationId: id } 
-        });
-    }
+    await logger.info("Notification Deleted", { 
+        user: session.user.id, 
+        category: "ADMIN",
+        details: { notificationId: id } 
+    });
 
     return NextResponse.json({ message: "Notification deleted successfully" });
   } catch (error) {

@@ -29,7 +29,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function BooksPage() {
   // Create State
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [selectedDegree, setSelectedDegree] = useState("");
@@ -92,27 +92,27 @@ export default function BooksPage() {
   const deleteMutation = useDeleteBook();
 
   function handleCreate() {
-    if (!title || !url || !selectedSubject) return;
+    if (!title.trim() || !url.trim() || !selectedSubject) return;
     createMutation.mutate(
-      { title, url, subjectId: selectedSubject },
+      { title: title.trim(), url: url.trim(), subjectId: selectedSubject },
       {
         onSuccess: () => {
           setTitle("");
           setUrl("");
-          // Keep subject selected for bulk adding if needed, or clear it
+          setIsCreateOpen(false);
         },
-        onError: () => alert("Failed to create book")
+        onError: (error) => alert((error as Error).message || "Failed to create book")
       }
     );
   }
 
   function handleUpdate() {
-    if (!editingBook || !editTitle || !editUrl || !editSubjectId) return;
+    if (!editingBook || !editTitle.trim() || !editUrl.trim() || !editSubjectId) return;
     updateMutation.mutate(
       {
         id: editingBook._id,
-        title: editTitle,
-        url: editUrl,
+        title: editTitle.trim(),
+        url: editUrl.trim(),
         subjectId: editSubjectId,
       },
       {
@@ -143,14 +143,14 @@ export default function BooksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-           <h2 className="text-3xl font-bold tracking-tight">Books</h2>
-           <p className="text-muted-foreground">Manage reference books (Google Drive PDF links).</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Books</h2>
+           <p className="text-sm md:text-base text-muted-foreground">Manage reference books (Google Drive PDF links).</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
-            <Button>
+            <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Book
             </Button>
           </SheetTrigger>
@@ -204,7 +204,7 @@ export default function BooksPage() {
             </div>
             <SheetFooter>
                 <SheetClose asChild><Button variant="outline">Cancel</Button></SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !title || !url}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !title.trim() || !url.trim()}>
                     {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Book
                 </Button>
             </SheetFooter>
@@ -259,7 +259,7 @@ export default function BooksPage() {
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingBook(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editTitle || !editUrl}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editTitle.trim() || !editUrl.trim()}>
                     {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Update Book
                 </Button>
             </SheetFooter>
@@ -267,11 +267,11 @@ export default function BooksPage() {
         </Sheet>
       </div>
 
-      <Card>
-        <CardHeader className="pb-3 bg-slate-50/50">
+      <Card className="border-border/80 shadow-sm overflow-hidden">
+        <CardHeader className="pb-3 bg-muted/40">
             <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-emerald-600" /> Filter Books
+                    <Filter className="h-4 w-4 text-primary" /> Filter Books
                 </CardTitle>
                 {activeFiltersCount > 0 && <Button variant="ghost" size="sm" onClick={clearFilters}><X className="mr-2 h-3 w-3" /> Clear</Button>}
             </div>

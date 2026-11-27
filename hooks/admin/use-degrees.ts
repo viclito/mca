@@ -27,7 +27,10 @@ export function useCreateDegree() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
-      if (!res.ok) throw new Error("Failed to create degree");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create degree");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -45,7 +48,10 @@ export function useUpdateDegree() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, name }),
       });
-      if (!res.ok) throw new Error("Failed to update degree");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to update degree");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -61,7 +67,10 @@ export function useDeleteDegree() {
       const res = await fetch(`/api/admin/degrees?id=${id}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("Failed to delete degree");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to delete degree");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["degrees"] });

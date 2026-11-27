@@ -30,7 +30,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function UnitsPage() {
   // Create State
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newUnitName, setNewUnitName] = useState("");
   const [selectedDegree, setSelectedDegree] = useState("");
   const [selectedSemester, setSelectedSemester] = useState("");
@@ -59,11 +59,11 @@ export default function UnitsPage() {
 
   // Derived Filter Lists
   const filterSemesters = (selectedFilterDegree && selectedFilterDegree !== "all") 
-    ? semesters.filter(s => s.degreeId === selectedFilterDegree || (s.degreeId as any)._id === selectedFilterDegree)
+    ? semesters.filter(s => s.degreeId === selectedFilterDegree || (s.degreeId as any)?._id === selectedFilterDegree)
     : [];
     
   const filterSubjects = (selectedFilterSemester && selectedFilterSemester !== "all")
-    ? subjects.filter(s => s.semesterId === selectedFilterSemester || (s.semesterId as any)._id === selectedFilterSemester)
+    ? subjects.filter(s => s.semesterId === selectedFilterSemester || (s.semesterId as any)?._id === selectedFilterSemester)
     : [];
 
   // Fetch Units
@@ -75,17 +75,17 @@ export default function UnitsPage() {
 
   // Derived Lists for Create/Edit
   const createSemesters = selectedDegree
-    ? semesters.filter(s => s.degreeId === selectedDegree || (s.degreeId as any)._id === selectedDegree)
+    ? semesters.filter(s => s.degreeId === selectedDegree || (s.degreeId as any)?._id === selectedDegree)
     : [];
   const createSubjects = selectedSemester
-    ? subjects.filter(s => s.semesterId === selectedSemester || (s.semesterId as any)._id === selectedSemester)
+    ? subjects.filter(s => s.semesterId === selectedSemester || (s.semesterId as any)?._id === selectedSemester)
     : [];
 
   const editSemesters = editDegreeId
-    ? semesters.filter(s => s.degreeId === editDegreeId || (s.degreeId as any)._id === editDegreeId)
+    ? semesters.filter(s => s.degreeId === editDegreeId || (s.degreeId as any)?._id === editDegreeId)
     : [];
   const editSubjects = editSemesterId
-    ? subjects.filter(s => s.semesterId === editSemesterId || (s.semesterId as any)._id === editSemesterId)
+    ? subjects.filter(s => s.semesterId === editSemesterId || (s.semesterId as any)?._id === editSemesterId)
     : [];
 
   // Create Unit
@@ -99,18 +99,16 @@ export default function UnitsPage() {
 
 
   function handleCreate() {
-    if (!newUnitName || !selectedSubject) return;
-    setIsCreating(true);
+    if (!newUnitName.trim() || !selectedSubject) return;
     createMutation.mutate(
-      { name: newUnitName, subjectId: selectedSubject },
+      { name: newUnitName.trim(), subjectId: selectedSubject },
       {
         onSuccess: () => {
           setNewUnitName("");
-          setIsCreating(false);
+          setIsCreateOpen(false);
         },
-        onError: () => {
-           alert("Failed to create unit");
-           setIsCreating(false);
+        onError: (error) => {
+           alert((error as Error).message || "Failed to create unit");
         }
       }
     );
@@ -129,11 +127,11 @@ export default function UnitsPage() {
   };
 
   function handleUpdate() {
-    if (!editingUnit || !editName || !editSubjectId) return;
+    if (!editingUnit || !editName.trim() || !editSubjectId) return;
     updateMutation.mutate(
       {
         id: editingUnit._id,
-        name: editName,
+        name: editName.trim(),
         subjectId: editSubjectId,
       },
       {
@@ -166,7 +164,7 @@ export default function UnitsPage() {
            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Units</h2>
            <p className="text-sm md:text-base text-muted-foreground">Manage units within subjects.</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
             <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Unit
@@ -246,7 +244,7 @@ export default function UnitsPage() {
                 <SheetClose asChild>
                     <Button variant="outline">Cancel</Button>
                 </SheetClose>
-                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !newUnitName}>
+                <Button onClick={handleCreate} disabled={createMutation.isPending || !selectedSubject || !newUnitName.trim()}>
                     {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Create Unit
                 </Button>
@@ -322,7 +320,7 @@ export default function UnitsPage() {
             </div>
             <SheetFooter>
                 <Button variant="outline" onClick={() => setEditingUnit(null)}>Cancel</Button>
-                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editName}>
+                <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editSubjectId || !editName.trim()}>
                     {updateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Update Unit
                 </Button>
@@ -332,14 +330,14 @@ export default function UnitsPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border-slate-200 shadow-sm overflow-hidden">
-        <CardHeader className="pb-3 bg-slate-50/50">
+      <Card className="border-border/80 shadow-sm overflow-hidden">
+        <CardHeader className="pb-3 bg-muted/40">
             <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-blue-600" /> 
+                    <Filter className="h-4 w-4 text-primary" /> 
                     <span>Filter Units</span>
                     {activeFiltersCount > 0 && (
-                        <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700 border-blue-200">
+                        <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary border-primary/20">
                             {activeFiltersCount}
                         </Badge>
                     )}
@@ -357,7 +355,7 @@ export default function UnitsPage() {
                     )}
                     
                     {/* Mobile Filter Trigger */}
-                    <Sheet>
+                    <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                         <SheetTrigger asChild>
                             <Button variant="outline" size="sm" className="sm:hidden h-9">
                                 <Filter className="mr-2 h-4 w-4" /> Filters

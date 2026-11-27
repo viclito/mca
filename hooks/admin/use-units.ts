@@ -51,7 +51,10 @@ export function useCreateUnit() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, subjectId }),
       });
-      if (!res.ok) throw new Error("Failed to create unit");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create unit");
+      }
       return res.json();
     },
     onSuccess: () => {

@@ -28,7 +28,10 @@ export function useCreateSemester() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, degreeId }),
       });
-      if (!res.ok) throw new Error("Failed to create semester");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create semester");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -46,7 +49,10 @@ export function useUpdateSemester() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, name, degreeId }),
       });
-      if (!res.ok) throw new Error("Failed to update semester");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to update semester");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -62,7 +68,10 @@ export function useDeleteSemester() {
       const res = await fetch(`/api/admin/semesters?id=${id}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("Failed to delete semester");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to delete semester");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["semesters"] });

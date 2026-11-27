@@ -3,12 +3,18 @@ import dbConnect from "@/lib/db";
 import Submission from "@/lib/models/Submission";
 import User from "@/lib/models/User";
 import Form from "@/lib/models/Form";
+import { auth } from "@/auth";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> } // Updated for Next.js 15+ params handling
 ) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { id: formId } = await params;
 

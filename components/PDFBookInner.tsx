@@ -16,7 +16,6 @@ interface BookViewerProps {
 
 export function BookViewer({ url }: BookViewerProps) {
   const [numPages, setNumPages] = useState<number>(0);
-  const [width, setWidth] = useState(400);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const flipBookRef = React.useRef<any>(null);
@@ -54,26 +53,38 @@ export function BookViewer({ url }: BookViewerProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (containerWidth) {
-        // Calculate page width (half of container for 2-page view)
-        // Ensure max width constraint
-        const newWidth = Math.min(500, (containerWidth - 80) / 2); // 80px padding
-        setWidth(newWidth > 300 ? newWidth : 300); // Min width
-    }
-  }, [containerWidth]);
+  const isSinglePage = containerWidth < 680;
+  const width = containerWidth
+    ? isSinglePage
+      ? Math.max(240, containerWidth - 48)
+      : Math.min(500, (containerWidth - 80) / 2)
+    : 400;
 
-  const goToNextPage = () => {
+  const goToNextPage = React.useCallback(() => {
     if (flipBookRef.current) {
       flipBookRef.current.pageFlip().flipNext();
     }
-  };
+  }, []);
 
-  const goToPrevPage = () => {
+  const goToPrevPage = React.useCallback(() => {
     if (flipBookRef.current) {
       flipBookRef.current.pageFlip().flipPrev();
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        goToNextPage();
+      } else if (e.key === "ArrowLeft") {
+        goToPrevPage();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [goToNextPage, goToPrevPage]);
 
   const onFlip = (e: any) => {
     setCurrentPage(e.data);
@@ -93,7 +104,11 @@ export function BookViewer({ url }: BookViewerProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute top-4 right-4 z-[60] bg-background/50 backdrop-blur-sm hover:bg-background/80"
+        aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        className={cn(
+          "absolute top-4 right-4 bg-background/50 backdrop-blur-sm hover:bg-background/80",
+          isFullscreen ? "z-[60]" : "z-20"
+        )}
         onClick={() => setIsFullscreen(!isFullscreen)}
       >
         {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
@@ -101,10 +116,14 @@ export function BookViewer({ url }: BookViewerProps) {
       
       {/* Navigation Controls */}
       {numPages > 0 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border">
+        <div className={cn(
+          "absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border",
+          isFullscreen ? "z-[60]" : "z-20"
+        )}>
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Previous page"
             onClick={goToPrevPage}
             disabled={currentPage === 0}
             className="h-8 w-8"
@@ -117,6 +136,7 @@ export function BookViewer({ url }: BookViewerProps) {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Next page"
             onClick={goToNextPage}
             disabled={currentPage >= numPages - 1}
             className="h-8 w-8"
@@ -148,14 +168,16 @@ export function BookViewer({ url }: BookViewerProps) {
         >
           {/* @ts-ignore - Types for react-pageflip can be tricky with children */}
           <HTMLFlipBook 
+              key={`${isSinglePage ? "single" : "double"}-${Math.round(width / 40)}`}
               ref={flipBookRef}
               width={width} 
               height={width * 1.41} // A4 aspect ratio approx
               size="stretch"
-              minWidth={300}
+              minWidth={240}
               maxWidth={500}
-              minHeight={400}
+              minHeight={340}
               maxHeight={700}
+              usePortrait={isSinglePage}
               maxShadowOpacity={0.5}
               showCover={true}
               mobileScrollSupport={true}
@@ -163,7 +185,7 @@ export function BookViewer({ url }: BookViewerProps) {
               onFlip={onFlip}
           >
                {Array.from(new Array(numPages), (el, index) => (
-                  <div key={`page_${index + 1}`} className="bg-white shadow-sm overflow-hidden border-r border-gray-100">
+                  <div key={`page_${index + 1}`} className="relative bg-white shadow-sm overflow-hidden border-r border-gray-100">
                       <Page 
                           pageNumber={index + 1} 
                           width={width} 

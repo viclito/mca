@@ -64,13 +64,17 @@ const DialogClose = ({ children }: { children: React.ReactElement<{ onClick?: (e
 interface DialogContentProps {
   children?: React.ReactNode;
   className?: string;
+  hideCloseButton?: boolean;
   /** Radix compat: called when user clicks outside or presses Escape. Call e.preventDefault() to block closing. */
   onInteractOutside?: (e: { preventDefault: () => void }) => void;
 }
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
-  ({ children, onInteractOutside }, ref) => {
+  ({ children, className, hideCloseButton = false, onInteractOutside }, ref) => {
     const { open, onOpenChange } = React.useContext(DialogContext);
+    const hasMaxWidth = !!className && /\b(?:max-w-|sm:max-w-|md:max-w-)/.test(className);
+    const hasPadding = !!className && /\b(?:p-|px-|py-|pt-|pb-)/.test(className);
+    const hasGap = !!className && /\bgap-/.test(className);
 
     const handleClose = (_event: object, reason: string) => {
       if (reason === "backdropClick" || reason === "escapeKeyDown") {
@@ -87,37 +91,42 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
       <MuiDialog
         open={!!open}
         onClose={handleClose}
-        maxWidth="sm"
-        fullWidth
+        maxWidth={hasMaxWidth ? false : "sm"}
+        fullWidth={!hasMaxWidth}
         slotProps={{
           paper: {
+            ref,
+            className,
             sx: {
               borderRadius: "16px",
-              p: 3.5,
+              ...(hasPadding ? {} : { p: 3.5 }),
               display: "flex",
               flexDirection: "column",
-              gap: 2.5,
+              ...(hasGap ? {} : { gap: 2.5 }),
               boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04)",
               boxSizing: "border-box",
               maxHeight: "calc(100vh - 64px)",
               overflowY: "auto",
+              width: "100%",
             }
           }
         }}
       >
-        <div ref={ref} style={{ display: "none" }} />
-        <IconButton
-          aria-label="close"
-          onClick={() => onOpenChange && onOpenChange(false)}
-          sx={{
-            position: "absolute",
-            right: 16,
-            top: 16,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
+        {!hideCloseButton && (
+          <IconButton
+            aria-label="close"
+            onClick={() => onOpenChange && onOpenChange(false)}
+            sx={{
+              position: "absolute",
+              right: 16,
+              top: 16,
+              zIndex: 10,
+              color: (theme) => theme.palette.grey[500],
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        )}
         {children}
       </MuiDialog>
     )

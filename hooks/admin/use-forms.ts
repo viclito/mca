@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-interface FormElement {
+interface FormField {
   id: string;
   type: string;
   label: string;
+  placeholder?: string;
   options?: string[];
   required: boolean;
 }
@@ -11,43 +12,33 @@ interface FormElement {
 export interface Form {
   _id: string;
   title: string;
-  elements: FormElement[];
-  acceptingResponses: boolean;
+  description?: string;
+  fields: FormField[];
+  status: "draft" | "active" | "closed";
+  assignedStudents?: string[];
   createdAt: string;
 }
 
 export function useAdminForms() {
   return useQuery<Form[]>({
-    queryKey: ["forms"],
+    queryKey: ["admin-forms"],
     queryFn: async () => {
-      const res = await fetch("/api/admin/forms/templates");
+      const res = await fetch("/api/admin/forms");
       if (!res.ok) throw new Error("Failed to fetch forms");
       return res.json();
     },
   });
 }
 
-export function useAdminForm(id: string) {
-  return useQuery<Form>({
-    queryKey: ["form", id],
-    queryFn: async () => {
-      const res = await fetch(`/api/admin/forms/templates/${id}`);
-      if (!res.ok) throw new Error("Failed to fetch form");
-      return res.json();
-    },
-    enabled: !!id,
-  });
-}
-
 export function useSaveForm() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ id, title, elements, acceptingResponses }: { id?: string, title: string, elements: FormElement[], acceptingResponses: boolean }) => {
+        mutationFn: async ({ id, title, description, fields, status, assignedStudents }: { id?: string; title: string; description?: string; fields: FormField[]; status: "draft" | "active" | "closed"; assignedStudents?: string[] }) => {
             const method = id ? "PUT" : "POST";
-            const body: any = { title, elements, acceptingResponses };
+            const body: any = { title, description, fields, status, assignedStudents };
             if (id) body.id = id;
 
-            const res = await fetch("/api/admin/forms/templates", {
+            const res = await fetch("/api/admin/forms", {
                 method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
@@ -57,7 +48,7 @@ export function useSaveForm() {
             return res.json();
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["forms"] });
+            queryClient.invalidateQueries({ queryKey: ["admin-forms"] });
         }
     });
 }
@@ -66,22 +57,22 @@ export function useDeleteForm() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`/api/admin/forms/templates?id=${id}`, {
+      const res = await fetch(`/api/admin/forms?id=${id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete form");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["forms"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-forms"] });
     },
   });
 }
 
 export function useFormSubmissions(formId: string) {
-    return useQuery<any[]>({
-        queryKey: ["formSubmissions", formId],
+    return useQuery<any>({
+        queryKey: ["form-results", formId],
         queryFn: async () => {
-            const res = await fetch(`/api/admin/forms/submissions?formId=${formId}`);
+            const res = await fetch(`/api/admin/forms/${formId}/submissions`);
             if (!res.ok) throw new Error("Failed to fetch submissions");
             return res.json();
         },

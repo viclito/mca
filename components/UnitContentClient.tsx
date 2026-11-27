@@ -56,39 +56,39 @@ export function UnitContentClient({ videos, pdfs, notes, basePath }: UnitContent
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <Tabs defaultValue="pdfs" className="w-full">
-          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#e2eae6] rounded-none gap-6">
+          <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-b border-[#e2eae6] rounded-none gap-2 sm:gap-6">
             <TabsTrigger 
               value="pdfs" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3.5 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <FileText className="h-4 w-4" />
                 <span>Study Material</span>
-                <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                   {filteredPdfs.length}
                 </span>
               </div>
             </TabsTrigger>
             <TabsTrigger 
               value="videos" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3.5 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <VideoIcon className="h-4 w-4" />
                 <span>Videos</span>
-                <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                   {filteredVideos.length}
                 </span>
               </div>
             </TabsTrigger>
             <TabsTrigger 
               value="notes" 
-              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 pb-3.5 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-2 sm:px-3 pb-3 pt-2 font-bold text-[#687771] shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <StickyNote className="h-4 w-4" />
                 <span>Notes</span>
-                <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="ml-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                   {filteredNotes.length}
                 </span>
               </div>

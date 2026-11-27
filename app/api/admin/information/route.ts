@@ -3,9 +3,15 @@ import dbConnect from "@/lib/db";
 import Information from "@/lib/models/Information";
 import InformationRow from "@/lib/models/InformationRow";
 import { broadcastInformation } from "@/lib/mail";
+import { auth } from "@/auth";
 
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const information = await Information.find({}).sort({ createdAt: -1 }).populate("createdBy", "name email");
     return NextResponse.json(information);
@@ -17,6 +23,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { title, description, columns, rows, permissionMode } = body;
@@ -35,6 +46,7 @@ export async function POST(req: Request) {
       description,
       columns,
       permissionMode: permissionMode || "view-only",
+      createdBy: session.user.id,
     });
 
     // Create information rows
@@ -58,6 +70,11 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const body = await req.json();
     const { id, title, description, permissionMode, active } = body;
@@ -85,6 +102,11 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || !["admin", "super_admin"].includes(session.user.role || "")) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
     await dbConnect();
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

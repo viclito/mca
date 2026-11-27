@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Sheet,
   SheetContent,
@@ -20,7 +21,7 @@ import { AdminItemCard } from "@/components/AdminItemCard";
 
 export default function DegreesPage() {
   const [newDegreeName, setNewDegreeName] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingDegree, setEditingDegree] = useState<Degree | null>(null);
   const [editName, setEditName] = useState("");
 
@@ -31,22 +32,20 @@ export default function DegreesPage() {
 
   function handleCreate() {
     if (!newDegreeName.trim()) return;
-    setIsCreating(true);
-    createMutation.mutate(newDegreeName, {
+    createMutation.mutate(newDegreeName.trim(), {
       onSuccess: () => {
         setNewDegreeName("");
-        setIsCreating(false);
+        setIsCreateOpen(false);
       },
-      onError: () => {
-        alert("Failed to create degree");
-        setIsCreating(false);
+      onError: (error) => {
+        alert((error as Error).message || "Failed to create degree");
       }
     });
   }
 
   function handleUpdate() {
     if (!editingDegree || !editName.trim()) return;
-    updateMutation.mutate({ id: editingDegree._id, name: editName }, {
+    updateMutation.mutate({ id: editingDegree._id, name: editName.trim() }, {
       onSuccess: () => {
         setEditingDegree(null);
       },
@@ -59,12 +58,12 @@ export default function DegreesPage() {
   function handleDelete(id: string) {
     if (
       !confirm(
-        "Are you sure you want to delete this degree? This will cascade to all related semesters, subjects, and units."
+        "Are you sure you want to delete this degree? Existing semesters linked to it will become orphaned."
       )
     )
       return;
     deleteMutation.mutate(id, {
-      onError: () => alert("Failed to delete degree")
+      onError: (error) => alert((error as Error).message || "Failed to delete degree")
     });
   }
 
@@ -79,7 +78,7 @@ export default function DegreesPage() {
             Manage the educational degrees available.
           </p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
             <Button className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Degree
@@ -94,7 +93,9 @@ export default function DegreesPage() {
             </SheetHeader>
             <div className="py-6 space-y-4">
               <div className="space-y-2">
+                <Label htmlFor="create-degree-name">Degree Name</Label>
                 <Input
+                  id="create-degree-name"
                   placeholder="Degree Name (e.g. Master of Computer Applications)"
                   value={newDegreeName}
                   onChange={(e) => setNewDegreeName(e.target.value)}
@@ -105,7 +106,7 @@ export default function DegreesPage() {
               <SheetClose asChild>
                 <Button variant="outline">Cancel</Button>
               </SheetClose>
-              <Button onClick={handleCreate} disabled={createMutation.isPending}>
+              <Button onClick={handleCreate} disabled={createMutation.isPending || !newDegreeName.trim()}>
                 {createMutation.isPending ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : null}
@@ -141,7 +142,7 @@ export default function DegreesPage() {
               <Button variant="outline" onClick={() => setEditingDegree(null)}>
                 Cancel
               </Button>
-              <Button onClick={handleUpdate} disabled={updateMutation.isPending}>
+              <Button onClick={handleUpdate} disabled={updateMutation.isPending || !editName.trim()}>
                 {updateMutation.isPending ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : null}

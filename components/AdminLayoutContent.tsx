@@ -14,10 +14,21 @@ const pageTitles: Record<string, string> = {
   "/admin/units": "Units",
   "/admin/content": "Content",
   "/admin/forms": "Forms",
+  "/admin/forms/builder": "Form Builder",
   "/admin/books": "Books",
   "/admin/question-papers": "Question Papers",
+  "/admin/notifications": "Notices",
+  "/admin/information": "Information",
+  "/admin/users": "Users",
+  "/admin/logs": "System Logs",
   "/admin/settings": "Settings",
 };
+
+function getMobileTitle(pathname: string): string {
+  if (pageTitles[pathname]) return pageTitles[pathname];
+  if (pathname.startsWith("/admin/forms/")) return "Form Results";
+  return "Admin";
+}
 
 interface AdminLayoutContentProps {
   children: React.ReactNode;
@@ -29,7 +40,7 @@ export function AdminLayoutContent({
   user
 }: AdminLayoutContentProps) {
   const pathname = usePathname();
-  const mobileTitle = pageTitles[pathname] || "Admin";
+  const mobileTitle = getMobileTitle(pathname);
 
   return (
     <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, minHeight: "100vh", bgcolor: "background.default" }}>

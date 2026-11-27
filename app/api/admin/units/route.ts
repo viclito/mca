@@ -63,6 +63,14 @@ export async function POST(req: Request) {
     await dbConnect();
 
     const slug = slugify(name, { lower: true, strict: true });
+
+    const existing = await Unit.findOne({ slug, subjectId });
+    if (existing) {
+      return NextResponse.json(
+        { message: "Unit with this name already exists in this subject" },
+        { status: 400 }
+      );
+    }
     
     const unit = await Unit.create({
       name,
@@ -78,6 +86,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json(unit, { status: 201 });
   } catch (error: any) {
+    if (error?.code === 11000) {
+      return NextResponse.json({ message: "Unit with this slug already exists" }, { status: 400 });
+    }
     console.error(error);
     return NextResponse.json({ message: "Internal Server Error", error: error.message }, { status: 500 });
   }

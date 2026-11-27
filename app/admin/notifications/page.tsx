@@ -53,7 +53,7 @@ interface Notification {
 }
 
 export default function NotificationsPage() {
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingNotification, setEditingNotification] = useState<Notification | null>(null);
 
   // Form States
@@ -95,7 +95,7 @@ export default function NotificationsPage() {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({ queryKey: ["homeData"] });
       resetForm();
-      setIsCreating(false);
+      setIsCreateOpen(false);
     },
     onError: () => alert("Failed to create notification"),
   });
@@ -212,40 +212,37 @@ export default function NotificationsPage() {
   }
 
   function handleCreate() {
-    // For image type, title and images are required
-    // For other types, title and message are required
-    if (!title) return;
+    if (!title.trim()) return;
     if (type === "image" && images.length === 0) {
       alert("Please upload at least one image for image notifications");
       return;
     }
-    if (type !== "image" && !message) {
+    if (type !== "image" && !message.trim()) {
       alert("Message is required for non-image notifications");
       return;
     }
     
-    setIsCreating(true);
-    createMutation.mutate({ title, message, type, link, image, images, isMain, timetable });
+    createMutation.mutate({ title: title.trim(), message: message.trim(), type, link: link.trim(), image: image.trim(), images, isMain, timetable });
   }
 
   function handleUpdate() {
-    if (!editingNotification || !title) return;
+    if (!editingNotification || !title.trim()) return;
     if (type === "image" && images.length === 0) {
       alert("Please upload at least one image for image notifications");
       return;
     }
-    if (type !== "image" && !message) {
+    if (type !== "image" && !message.trim()) {
       alert("Message is required for non-image notifications");
       return;
     }
     
     updateMutation.mutate({
       id: editingNotification._id,
-      title,
-      message,
+      title: title.trim(),
+      message: message.trim(),
       type,
-      link,
-      image,
+      link: link.trim(),
+      image: image.trim(),
       images,
       active: isActive,
       isMain,
@@ -330,14 +327,14 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Notifications</h2>
-          <p className="text-muted-foreground">Manage announcements and alerts.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="hidden md:block">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Notifications</h2>
+          <p className="text-sm md:text-base text-muted-foreground">Manage announcements and alerts.</p>
         </div>
-        <Sheet>
+        <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
-            <Button onClick={resetForm}>
+            <Button onClick={resetForm} className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add Notification
             </Button>
           </SheetTrigger>
@@ -378,7 +375,8 @@ export default function NotificationsPage() {
                           <Button 
                             variant="destructive" 
                             size="icon" 
-                            className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label={`Remove image ${idx + 1}`}
+                            className="absolute top-1 right-1 h-6 w-6 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
                             onClick={() => removeImage(idx)}
                           >
                             <Trash className="h-3 w-3" />
@@ -428,7 +426,7 @@ export default function NotificationsPage() {
               <SheetClose asChild>
                  <Button variant="outline">Cancel</Button>
               </SheetClose>
-              <Button onClick={handleCreate} disabled={createMutation.isPending || !title || (type === "image" && images.length === 0) || (type !== "image" && !message)}>
+              <Button onClick={handleCreate} disabled={createMutation.isPending || uploading || !title.trim() || (type === "image" && images.length === 0) || (type !== "image" && !message.trim())}>
                 {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create
               </Button>
@@ -475,7 +473,8 @@ export default function NotificationsPage() {
                           <Button 
                             variant="destructive" 
                             size="icon" 
-                            className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label={`Remove image ${idx + 1}`}
+                            className="absolute top-1 right-1 h-6 w-6 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
                             onClick={() => removeImage(idx)}
                           >
                             <Trash className="h-3 w-3" />
@@ -527,7 +526,7 @@ export default function NotificationsPage() {
             </div>
             <SheetFooter>
               <Button variant="outline" onClick={() => setEditingNotification(null)}>Cancel</Button>
-              <Button onClick={handleUpdate} disabled={updateMutation.isPending || !title || (type === "image" && images.length === 0) || (type !== "image" && !message)}>
+              <Button onClick={handleUpdate} disabled={updateMutation.isPending || uploading || !title.trim() || (type === "image" && images.length === 0) || (type !== "image" && !message.trim())}>
                 {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Update
               </Button>

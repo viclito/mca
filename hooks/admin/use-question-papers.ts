@@ -62,7 +62,10 @@ export function useCreateQuestionPaper() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, year, link, subjectId }),
       });
-      if (!res.ok) throw new Error("Failed to create question paper");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to create question paper");
+      }
       return res.json();
     },
     onSuccess: () => {

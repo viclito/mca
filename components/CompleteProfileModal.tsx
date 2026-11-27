@@ -10,14 +10,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 
 export default function CompleteProfileModal() {
   const { data: session, update } = useSession();
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
+  const [name, setName] = useState("");
   const [batch, setBatch] = useState("");
   const [degree, setDegree] = useState("MCA");
   const [college, setCollege] = useState("CSI Institute of Technology, Thovalai");
@@ -43,11 +47,22 @@ export default function CompleteProfileModal() {
     enabled: !!session?.user,
   });
 
+  const needsName = userProfile && (!userProfile.name || userProfile.name === "Student");
+  const isStudent = userProfile?.role === "student";
+  const needsStudentFields = isStudent && (!userProfile.batch || !userProfile.degree || !userProfile.college);
+
   useEffect(() => {
-    if (userProfile && (!userProfile.batch || !userProfile.degree || !userProfile.college)) {
-      setIsOpen(true);
+    if (!userProfile) return;
+    if (userProfile.name && userProfile.name !== "Student") {
+      setName(userProfile.name);
     }
-  }, [userProfile, pathname]);
+    if (userProfile.batch) setBatch(userProfile.batch);
+    if (needsName || needsStudentFields) {
+      setIsOpen(true);
+    } else {
+      setIsOpen(false);
+    }
+  }, [userProfile, needsName, needsStudentFields, pathname]);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -59,9 +74,11 @@ export default function CompleteProfileModal() {
       if (!res.ok) throw new Error("Failed to update profile");
       return res.json();
     },
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       setIsOpen(false);
-      await update(); // Update session
+      setError("");
+      await queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+      await update(variables.name ? { name: variables.name } : undefined);
     },
     onError: () => {
         setError("Failed to update profile. Please try again.");
@@ -69,19 +86,41 @@ export default function CompleteProfileModal() {
   });
 
   const handleSubmit = () => {
-      if(!batch) {
+      setError("");
+      if (needsName && !name.trim()) {
+        setError("Please enter your full name.");
+        return;
+      }
+      if (isStudent && !batch) {
           setError("Please select your batch.");
           return;
       }
-      updateProfileMutation.mutate({ batch, degree, college });
+      const payload: Record<string, string> = {};
+      if (needsName) payload.name = name.trim();
+      if (isStudent) {
+        payload.batch = batch;
+        payload.degree = degree;
+        payload.college = college;
+      }
+      updateProfileMutation.mutate(payload);
   };
 
-  // If on login/register pages, don't show? Maybe.
-  if (pathname.startsWith("/student/login") || pathname.startsWith("/student/register")) return null;
+  // Don't block auth or admin pages
+  if (
+    pathname.startsWith("/student/login") ||
+    pathname.startsWith("/student/register") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password") ||
+    pathname.startsWith("/admin")
+  ) {
+    return null;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent hideCloseButton className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>Complete Your Profile</DialogTitle>
           <DialogDescription>
@@ -89,41 +128,59 @@ export default function CompleteProfileModal() {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-            <div className="space-y-2">
-                <label className="text-sm font-medium">Batch</label>
-                <select 
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                    value={batch}
-                    onChange={(e) => setBatch(e.target.value)}
-                >
-                    <option value="" disabled>Select Batch</option>
-                    {batchOptions.map(opt => (
-                        <option key={opt} value={opt}>{opt}</option>
-                    ))}
-                </select>
-            </div>
-            <div className="space-y-2">
-                <label className="text-sm font-medium">Degree</label>
-                <select 
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                    value={degree}
-                    onChange={(e) => setDegree(e.target.value)}
-                    disabled // Fixed for now
-                >
-                    <option value="MCA">MCA</option>
-                </select>
-            </div>
-            <div className="space-y-2">
-                <label className="text-sm font-medium">College</label>
-                <select 
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                    value={college}
-                    onChange={(e) => setCollege(e.target.value)}
-                    disabled // Fixed for now
-                >
-                    <option value="CSI Institute of Technology, Thovalai">CSI Institute of Technology, Thovalai</option>
-                </select>
-            </div>
+            {needsName && (
+              <div className="space-y-2">
+                <Label htmlFor="complete-profile-name">Full Name</Label>
+                <Input
+                  id="complete-profile-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your full name"
+                />
+              </div>
+            )}
+            {isStudent && (
+              <>
+                <div className="space-y-2">
+                    <Label htmlFor="complete-profile-batch">Batch</Label>
+                    <select 
+                        id="complete-profile-batch"
+                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:border-[#1ab293]"
+                        value={batch}
+                        onChange={(e) => setBatch(e.target.value)}
+                    >
+                        <option value="" disabled>Select Batch</option>
+                        {batchOptions.map(opt => (
+                            <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                    </select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="complete-profile-degree">Degree</Label>
+                    <select 
+                        id="complete-profile-degree"
+                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:opacity-60"
+                        value={degree}
+                        onChange={(e) => setDegree(e.target.value)}
+                        disabled
+                    >
+                        <option value="MCA">MCA</option>
+                    </select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="complete-profile-college">College</Label>
+                    <select 
+                        id="complete-profile-college"
+                        className="flex h-10 w-full rounded-[12px] border border-[#e2eae6] bg-white px-3 py-2 text-sm disabled:opacity-60"
+                        value={college}
+                        onChange={(e) => setCollege(e.target.value)}
+                        disabled
+                    >
+                        <option value="CSI Institute of Technology, Thovalai">CSI Institute of Technology, Thovalai</option>
+                    </select>
+                </div>
+              </>
+            )}
             {error && <p className="text-sm text-red-500">{error}</p>}
         </div>
         <Button onClick={handleSubmit} disabled={updateProfileMutation.isPending} className="w-full">

@@ -2,17 +2,19 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface Information {
   _id: string;
-  name: string;
-  description: string;
-  type: string;
-  url?: string;
-  semesterId: { _id: string; name: string };
-  subjectId: { _id: string; name: string };
+  title: string;
+  description?: string;
+  columns: string[];
+  permissionMode: "view-only" | "editable" | "edit-with-proof";
+  active: boolean;
+  createdAt: string;
 }
 
 interface InformationRow {
-  label: string;
-  value: string;
+  _id: string;
+  data: Record<string, any>;
+  lastEditedBy?: { name: string };
+  lastEditedAt?: string;
 }
 
 export function useStudentInformation() {
@@ -41,16 +43,16 @@ export function useStudentInformationDetail(id: string) {
 export function useUpdateStudentInformationMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data, type }: { id: string; data: any; type: string }) => {
+    mutationFn: async ({ id, rowId, data, proofImages }: { id: string; rowId: string; data: Record<string, any>; proofImages?: string[] }) => {
       const res = await fetch(`/api/student/information/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data, type }),
+        body: JSON.stringify({ rowId, data, proofImages }),
       });
       if (!res.ok) throw new Error("Failed to update information");
       return res.json();
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["studentInformationDetail", variables.id] });
     },
   });
