@@ -4,7 +4,6 @@ import { ArrowLeft, Download } from "lucide-react";
 import dbConnect from "@/lib/db";
 import Content from "@/lib/models/Content";
 import Unit from "@/lib/models/Unit";
-import { BookViewer } from "@/components/BookViewer";
 import { GoogleDriveViewer } from "@/components/GoogleDriveViewer";
 import { Button } from "@/components/ui/button";
 import { Metadata } from "next";
@@ -186,14 +185,14 @@ export default async function ReadPage({ params }: ReadPageProps) {
           </div>
        </div>
 
-       <div className="flex-1 bg-[#f3f8f6] p-4 md:p-8 flex items-center justify-center">
-          {content.type === 'video' ? (
-            <div className="w-full max-w-4xl">
-              <GoogleDriveViewer url={content.url} type="video" title={content.title} />
-            </div>
-          ) : (
-            <BookViewer url={content.url} />
-          )}
+       <div className="flex-1 bg-[#f3f8f6] p-4 md:p-6 flex items-start justify-center">
+          <div className={content.type === 'video' ? "w-full max-w-4xl" : "w-full max-w-5xl"}>
+            <GoogleDriveViewer
+              url={content.url}
+              type={content.type === 'video' ? 'video' : content.type === 'note' ? 'note' : 'pdf'}
+              title={content.title}
+            />
+          </div>
        </div>
     </div>
     </>

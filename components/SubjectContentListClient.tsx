@@ -150,9 +150,9 @@ export function SubjectContentListClient({
                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                      {filteredContents.map(content => (
                          content.type === 'video' ? (
-                             <VideoCard key={content.id} video={content} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
+                             <VideoCard key={content.id} video={content} />
                          ) : (
-                             <NoteCard key={content.id} note={content} courseId={courseId} semesterId={semesterId} subjectId={subjectId} />
+                             <NoteCard key={content.id} note={content} />
                          )
                      ))}
                  </div>
@@ -167,8 +167,7 @@ export function SubjectContentListClient({
   );
 }
 
-function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, courseId: string, semesterId: string, subjectId: string }) {
-    const readHref = `/${courseId}/${semesterId}/${subjectId}/read/${note.id}`;
+function NoteCard({ note }: { note: Content }) {
     return (
         <Card className="group flex flex-col h-full border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <CardHeader className="pb-3 flex-1">
@@ -185,7 +184,7 @@ function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, co
                 <CardDescription className="mb-6 line-clamp-2 text-sm leading-relaxed">{note.description}</CardDescription>
                 <div className="flex items-center gap-2">
                     <Button asChild className="flex-1 gap-2 bg-primary text-white hover:bg-primary-dark transition-all duration-200 shadow-sm shadow-primary/10">
-                        <Link href={readHref}>Read Now</Link>
+                        <a href={note.url} target="_blank" rel="noopener noreferrer">Read Now</a>
                     </Button>
                     {note.url && (
                         <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 bg-white hover:bg-primary/10 hover:text-primary border-[#e2eae6] transition-colors" title={`Download ${note.title}`}>
@@ -200,8 +199,7 @@ function NoteCard({ note, courseId, semesterId, subjectId }: { note: Content, co
     )
 }
 
-function VideoCard({ video, courseId, semesterId, subjectId }: { video: Content, courseId: string, semesterId: string, subjectId: string }) {
-    const watchHref = `/${courseId}/${semesterId}/${subjectId}/read/${video.id}`;
+function VideoCard({ video }: { video: Content }) {
     return (
         <Card className="group overflow-hidden border-border/60 bg-background/80 hover:bg-background transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1">
             <div className="aspect-video bg-muted relative block overflow-hidden">
@@ -219,7 +217,7 @@ function VideoCard({ video, courseId, semesterId, subjectId }: { video: Content,
             <CardContent className="pb-4">
                 <CardDescription className="mb-4 line-clamp-2 text-xs">{video.description}</CardDescription>
                 <Button asChild className="w-full text-sm h-9" variant="outline">
-                    <Link href={watchHref}>Watch Lecture</Link>
+                    <a href={video.url} target="_blank" rel="noopener noreferrer">Watch Lecture</a>
                 </Button>
             </CardContent>
         </Card>

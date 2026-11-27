@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Download } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 interface GoogleDriveViewerProps {
   url: string;
-  type: "video" | "pdf";
+  type: "video" | "pdf" | "note";
   title: string;
 }
 
@@ -37,30 +37,38 @@ export function GoogleDriveViewer({ url, type, title }: GoogleDriveViewerProps) 
        }
 
        return url; // Fallback
-    } catch (e) {
+    } catch {
         return url;
     }
   };
 
   const embedUrl = getEmbedUrl(url);
+  const isDrive = url.includes("drive.google.com");
 
   return (
     <div className="space-y-4">
-      <div className="aspect-video w-full bg-black/5 rounded-lg overflow-hidden border border-border/50 relative">
+      <div
+        className={
+          type === "video"
+            ? "aspect-video w-full bg-white rounded-2xl overflow-hidden border border-[#e2eae6] relative shadow-sm shadow-primary/5"
+            : "w-full h-[calc(100vh-11rem)] min-h-[600px] bg-white rounded-2xl overflow-hidden border border-[#e2eae6] relative shadow-sm shadow-primary/5"
+        }
+      >
         <iframe
           src={embedUrl}
-          className="w-full h-full absolute top-0 left-0"
+          className="w-full h-full absolute top-0 left-0 border-0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
           title={title}
         ></iframe>
       </div>
-      <div className="flex items-center justify-between">
-         <h3 className="font-medium truncate pr-4">{title}</h3>
-         <div className="flex gap-2">
+      <div className="flex items-center justify-between gap-4">
+         <h3 className="font-semibold text-[#1c2421] truncate pr-4">{title}</h3>
+         <div className="flex gap-2 shrink-0">
             <Button variant="outline" size="sm" asChild>
                 <a href={url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="mr-2 h-4 w-4" /> Open {type === "video" ? "Video" : "PDF"}
+                    <ExternalLink className="mr-2 h-4 w-4" />{" "}
+                    {isDrive ? "Open in Drive" : type === "video" ? "Open Video" : "Open PDF"}
                 </a>
             </Button>
          </div>

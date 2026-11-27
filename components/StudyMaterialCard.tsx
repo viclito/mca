@@ -1,18 +1,17 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, BookOpen, FileText, Download, ChevronRight, StickyNote } from "lucide-react";
+import { ExternalLink, BookOpen, FileText, Download, StickyNote } from "lucide-react";
 
 interface StudyMaterialCardProps {
   title: string;
   type: "video" | "pdf" | "note";
   url: string;
-  contentId: string;
-  basePath: string; // e.g., /course/sem/sub
+  contentId?: string;
+  basePath?: string; // e.g., /course/sem/sub
   isLast?: boolean;
 }
 
-export function StudyMaterialCard({ title, type, url, contentId, basePath, isLast }: StudyMaterialCardProps) {
+export function StudyMaterialCard({ title, type, url, isLast }: StudyMaterialCardProps) {
   const getDownloadUrl = (viewUrl: string) => {
     if (viewUrl.includes('drive.google.com')) {
       const match = viewUrl.match(/\/d\/(.+?)\//) || viewUrl.match(/id=(.+?)(&|$)/);
@@ -59,29 +58,17 @@ export function StudyMaterialCard({ title, type, url, contentId, basePath, isLas
             </a>
          </Button>
          
-         {basePath && contentId ? (
-           <Link 
-             href={`${basePath}/read/${contentId}`}
-             aria-label={`Read ${title} online`}
-             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold ml-2 border border-primary/10"
-           >
-             <BookOpen className="h-3.5 w-3.5" />
-             <span className="hidden sm:inline">Read Online</span>
-             <ChevronRight className="h-3.5 w-3.5" />
-           </Link>
-         ) : (
-           <a 
-             href={url}
-             target="_blank"
-             rel="noopener noreferrer"
-             aria-label={`Read ${title} online`}
-             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold ml-2 border border-primary/10"
-           >
-             <BookOpen className="h-3.5 w-3.5" />
-             <span className="hidden sm:inline">Read Online</span>
-             <ChevronRight className="h-3.5 w-3.5" />
-           </a>
-         )}
+         <a
+           href={url}
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label={`Read ${title} online in Drive`}
+           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold ml-2 border border-primary/10"
+         >
+           <BookOpen className="h-3.5 w-3.5" />
+           <span className="hidden sm:inline">Read Online</span>
+           <ExternalLink className="h-3.5 w-3.5" />
+         </a>
       </div>
     </div>
   );
